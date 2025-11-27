@@ -127,3 +127,48 @@ docs(readme): actualizar instrucciones de instalación
 - `.cursorrules`: Contiene las reglas para generar commits
 - `.cursor/commit-prompt.md`: Prompt detallado para referencia
 - `scripts/generate-commit.sh`: Script auxiliar (opcional)
+
+## ESLint y Prettier
+
+Este proyecto está configurado con **ESLint** y **Prettier** para mantener un código consistente y de calidad.
+
+### Scripts disponibles
+
+```bash
+# Ejecutar ESLint
+npm run lint
+
+# Ejecutar ESLint y corregir automáticamente
+npm run lint:fix
+
+# Formatear código con Prettier
+npm run format
+
+# Verificar formato sin modificar archivos
+npm run format:check
+
+# Verificar tipos TypeScript
+npm run typecheck
+```
+
+### Configuración
+
+- **ESLint**: Configurado con `@nuxt/eslint` e integrado con Prettier
+- **Prettier**: Configuración en `.prettierrc` con reglas para Vue/TypeScript
+- **Integración**: ESLint desactiva reglas de formato que entran en conflicto con Prettier
+
+### Reglas principales
+
+- **Prettier**: Sin punto y coma, comillas simples, 2 espacios de indentación
+- **ESLint**: Reglas de Vue 3, TypeScript estricto, y mejores prácticas de Nuxt
+
+### Formato automático
+
+Si usas VS Code, la configuración en `.vscode/settings.json` formatea automáticamente al guardar.
+
+### Archivos de configuración
+
+- `eslint.config.mjs`: Configuración de ESLint
+- `.prettierrc`: Configuración de Prettier
+- `.prettierignore`: Archivos excluidos del formateo
+- `.vscode/settings.json`: Configuración del editor (opcional)
