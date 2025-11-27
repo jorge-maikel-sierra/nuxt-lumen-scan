@@ -38,15 +38,24 @@ export const useAuthStore = defineStore('auth', {
      */
     init() {
       if (import.meta.client) {
-        const storedToken = localStorage.getItem('auth_token')
-        const storedUser = localStorage.getItem('auth_user')
-        const storedRefreshToken = localStorage.getItem('auth_refresh_token')
+        try {
+          const storedToken = localStorage.getItem('auth_token')
+          const storedUser = localStorage.getItem('auth_user')
+          const storedRefreshToken = localStorage.getItem('auth_refresh_token')
 
-        if (storedToken && storedUser) {
-          this.token = storedToken
-          this.refreshToken = storedRefreshToken
-          this.user = JSON.parse(storedUser)
-          this.isAuthenticated = true
+          // Validar que los valores no sean null, undefined o "undefined" como string
+          if (storedToken && storedUser && storedUser !== 'undefined' && storedUser !== 'null') {
+            this.token = storedToken
+            this.refreshToken = storedRefreshToken || null
+            this.user = JSON.parse(storedUser)
+            this.isAuthenticated = true
+          }
+        } catch (error) {
+          // Si hay error al parsear, limpiar localStorage
+          console.error('Error al inicializar auth store:', error)
+          localStorage.removeItem('auth_token')
+          localStorage.removeItem('auth_user')
+          localStorage.removeItem('auth_refresh_token')
         }
       }
     },
@@ -95,7 +104,7 @@ export const useAuthStore = defineStore('auth', {
       const { $api } = useNuxtApp()
 
       try {
-        const response = await $api.post<AuthResponse>('/auth/register', data)
+        const response = await $api.post<AuthResponse>('/users', data)
         this.setAuth(response.data)
         return response.data
       } catch (error: unknown) {

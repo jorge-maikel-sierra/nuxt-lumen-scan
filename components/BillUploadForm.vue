@@ -12,8 +12,8 @@
       @drop.prevent="handleDrop"
     >
       <input
-        ref="fileInput"
         id="file-upload"
+        ref="fileInput"
         name="file-upload"
         type="file"
         accept="image/*"
@@ -393,13 +393,30 @@ const handleUpload = async () => {
 
       emit('uploaded', response.data.bill)
     } else {
+      // Loguear respuesta inesperada para debug
+
+      console.warn('[BillUploadForm] unexpected response', {
+        status: response.status,
+        data: response.data
+      })
+
       errorMessage.value = 'Error al procesar la factura. Por favor, intenta de nuevo.'
     }
   } catch (error: unknown) {
-    const message =
-      (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-      'Error al subir la factura. Por favor, intenta de nuevo.'
-    errorMessage.value = message
+    // Log completo para depuración
+
+    console.error('[BillUploadForm] upload error', error)
+
+    const resp = (error as { response?: { status?: number; data?: any } })?.response
+    if (resp) {
+      console.error('[BillUploadForm] response status/data', resp.status, resp.data)
+
+      // Preferir mensaje enviado por el servidor si existe
+      const serverMessage = resp.data?.message || `Error del servidor (${resp.status})`
+      errorMessage.value = serverMessage
+    } else {
+      errorMessage.value = 'Error al subir la factura. Por favor, intenta de nuevo.'
+    }
   } finally {
     uploading.value = false
     emit('uploading', false)

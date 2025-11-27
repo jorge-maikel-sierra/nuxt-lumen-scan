@@ -24,9 +24,45 @@ export const useAuth = () => {
 
       return { success: true, data: response.data }
     } catch (error: unknown) {
-      const message =
-        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        'Error al iniciar sesión'
+      // Extraer mensaje de error con mejor manejo
+      const axiosError = error as {
+        response?: {
+          data?: {
+            message?: string
+            errors?: Record<string, string[]>
+            error?: string
+          }
+          status?: number
+        }
+      }
+
+      let message = 'Error al iniciar sesión'
+
+      if (axiosError.response?.data) {
+        const errorData = axiosError.response.data
+        
+        // Si hay errores de validación específicos
+        if (errorData.errors) {
+          const firstError = Object.values(errorData.errors)[0]
+          message = Array.isArray(firstError) ? (firstError[0] || 'Error de validación') : String(firstError)
+        } 
+        // Si hay un mensaje general
+        else if (errorData.message) {
+          message = errorData.message
+        }
+        // Si hay un campo error
+        else if (errorData.error) {
+          message = errorData.error
+        }
+        
+        // Mensajes específicos según el código de estado
+        if (axiosError.response.status === 401) {
+          message = 'Email o contraseña incorrectos'
+        } else if (axiosError.response.status === 422) {
+          message = 'Por favor, verifica los datos ingresados'
+        }
+      }
+
       return { success: false, error: message }
     }
   }
@@ -36,7 +72,7 @@ export const useAuth = () => {
    */
   const register = async (data: RegisterData) => {
     try {
-      const response = await $api.post('/auth/register', data)
+      const response = await $api.post('/users', data)
       authStore.setAuth(response.data)
 
       // Redirigir al dashboard después del registro
@@ -44,9 +80,43 @@ export const useAuth = () => {
 
       return { success: true, data: response.data }
     } catch (error: unknown) {
-      const message =
-        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        'Error al registrar usuario'
+      // Extraer mensaje de error con mejor manejo
+      const axiosError = error as {
+        response?: {
+          data?: {
+            message?: string
+            errors?: Record<string, string[]>
+            error?: string
+          }
+          status?: number
+        }
+      }
+
+      let message = 'Error al registrar usuario'
+
+      if (axiosError.response?.data) {
+        const errorData = axiosError.response.data
+        
+        // Si hay errores de validación específicos
+        if (errorData.errors) {
+          const firstError = Object.values(errorData.errors)[0]
+          message = Array.isArray(firstError) ? (firstError[0] || 'Error de validación') : String(firstError)
+        } 
+        // Si hay un mensaje general
+        else if (errorData.message) {
+          message = errorData.message
+        }
+        // Si hay un campo error
+        else if (errorData.error) {
+          message = errorData.error
+        }
+        
+        // Mensaje específico para email duplicado
+        if (axiosError.response.status === 409 || message.includes('email')) {
+          message = 'Este email ya está registrado. Por favor, usa otro email o inicia sesión.'
+        }
+      }
+
       return { success: false, error: message }
     }
   }
@@ -56,8 +126,8 @@ export const useAuth = () => {
    */
   const logout = async () => {
     try {
-      // Opcional: llamar al endpoint de logout del backend
-      // await $api.post('/auth/logout')
+      // Llamar al endpoint de logout del backend (DELETE)
+      await $api.delete('/auth/logout')
 
       authStore.logout()
 
@@ -70,6 +140,22 @@ export const useAuth = () => {
       authStore.logout()
       await router.push('/login')
       return { success: true }
+    }
+  }
+
+  /**
+   * Obtiene el perfil del usuario autenticado desde el backend
+   */
+  const fetchProfile = async () => {
+    try {
+      const response = await $api.get('/auth/me')
+      authStore.updateUser(response.data)
+      return { success: true, data: response.data }
+    } catch (error: unknown) {
+      const message =
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Error al obtener el perfil'
+      return { success: false, error: message }
     }
   }
 
@@ -92,6 +178,7 @@ export const useAuth = () => {
     login,
     register,
     logout,
+    fetchProfile,
     isAuthenticated,
     user,
     token

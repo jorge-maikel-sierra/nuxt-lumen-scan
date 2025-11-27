@@ -1,12 +1,17 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import tsconfigPaths from 'vite-tsconfig-paths'
+import { resolve } from 'node:path'
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
+  // Habilitar páginas explícitamente
+  pages: true,
+
   // Módulos
   modules: [
     '@pinia/nuxt',
-    '@nuxtjs/tailwindcss',
     '@nuxt/content',
     '@nuxt/eslint',
     '@nuxt/hints',
@@ -17,7 +22,8 @@ export default defineNuxtConfig({
   ],
 
   // Configuración de CSS
-  css: ['~/assets/css/main.css'],
+  // Pasar la ruta absoluta al archivo CSS para evitar ambigüedades de resolución en Vite
+  css: [resolve(process.cwd(), 'assets/css/main.css')],
 
   // Configuración de runtime
   runtimeConfig: {
@@ -33,15 +39,30 @@ export default defineNuxtConfig({
   // Configuración de TypeScript
   typescript: {
     strict: true,
-    typeCheck: true
+    typeCheck: false // Deshabilitado temporalmente por problemas con vite-plugin-checker
   },
 
-  // Configuración de Tailwind
-  tailwindcss: {
-    cssPath: '~/assets/css/main.css',
-    configPath: 'tailwind.config',
-    exposeConfig: false,
-    injectPosition: 0,
-    viewer: true
+  // Configuración de PostCSS
+  postcss: {
+    plugins: {
+      '@tailwindcss/postcss': {}
+    }
+  }
+,
+  // Configuración explícita de Vite/HMR para evitar conflictos de puerto WebSocket
+  vite: {
+    plugins: [
+      tsconfigPaths({
+        // Evitar que fallos al parsear tsconfig (por referencias a .nuxt/*) detengan Vite
+        ignoreConfigErrors: true
+      })
+    ],
+    server: {
+      hmr: {
+        // Usar puerto dinámico para evitar conflictos (0 = asignado por el sistema)
+        port: 0,
+        host: 'localhost'
+      }
+    }
   }
 })
