@@ -40,22 +40,24 @@ const sidebarOpen = ref(false)
 
 const currentYear = new Date().getFullYear()
 
-// Inicializar el store de autenticación al montar
-onMounted(() => {
+// Inicializar el store de autenticación inmediatamente si estamos en el cliente
+if (import.meta.client) {
   authStore.init()
+}
 
-  // Cerrar sidebar en mobile cuando se redimensiona a desktop
-  if (import.meta.client) {
-    const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        sidebarOpen.value = false
-      }
+// Cerrar sidebar en mobile cuando se redimensiona a desktop
+onMounted(() => {
+  const handleResize = () => {
+    if (window.innerWidth >= 1024) {
+      sidebarOpen.value = false
     }
-    window.addEventListener('resize', handleResize)
+  }
 
-    return () => {
-      window.removeEventListener('resize', handleResize)
-    }
+  window.addEventListener('resize', handleResize)
+
+  // Cleanup en onBeforeUnmount
+  return () => {
+    window.removeEventListener('resize', handleResize)
   }
 })
 </script>

@@ -163,6 +163,19 @@
             </span>
           </button>
         </div>
+
+        <!-- Divisor "O" -->
+        <div class="relative my-6">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-gray-300"></div>
+          </div>
+          <div class="relative flex justify-center text-sm">
+            <span class="px-2 bg-gray-50 text-gray-500">O regístrate con</span>
+          </div>
+        </div>
+
+        <!-- Botón de Google -->
+        <GoogleLoginButton />
       </form>
     </div>
   </div>
@@ -173,6 +186,7 @@ import { ref } from 'vue'
 import { useForm, Field, ErrorMessage } from 'vee-validate'
 import * as yup from 'yup'
 import { useAuth } from '~/composables/useAuth'
+import GoogleLoginButton from '~/components/auth/GoogleLoginButton.vue'
 
 // Meta tags
 definePageMeta({

@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { useAuthStore } from '~/stores/auth'
-import type { LoginCredentials, RegisterData } from '~/types/auth'
+import type { LoginCredentials, RegisterData, User } from '~/types/auth'
 
 /**
  * Composable para manejar la autenticación
@@ -40,12 +40,14 @@ export const useAuth = () => {
 
       if (axiosError.response?.data) {
         const errorData = axiosError.response.data
-        
+
         // Si hay errores de validación específicos
         if (errorData.errors) {
           const firstError = Object.values(errorData.errors)[0]
-          message = Array.isArray(firstError) ? (firstError[0] || 'Error de validación') : String(firstError)
-        } 
+          message = Array.isArray(firstError)
+            ? firstError[0] || 'Error de validación'
+            : String(firstError)
+        }
         // Si hay un mensaje general
         else if (errorData.message) {
           message = errorData.message
@@ -54,7 +56,7 @@ export const useAuth = () => {
         else if (errorData.error) {
           message = errorData.error
         }
-        
+
         // Mensajes específicos según el código de estado
         if (axiosError.response.status === 401) {
           message = 'Email o contraseña incorrectos'
@@ -96,12 +98,14 @@ export const useAuth = () => {
 
       if (axiosError.response?.data) {
         const errorData = axiosError.response.data
-        
+
         // Si hay errores de validación específicos
         if (errorData.errors) {
           const firstError = Object.values(errorData.errors)[0]
-          message = Array.isArray(firstError) ? (firstError[0] || 'Error de validación') : String(firstError)
-        } 
+          message = Array.isArray(firstError)
+            ? firstError[0] || 'Error de validación'
+            : String(firstError)
+        }
         // Si hay un mensaje general
         else if (errorData.message) {
           message = errorData.message
@@ -110,7 +114,7 @@ export const useAuth = () => {
         else if (errorData.error) {
           message = errorData.error
         }
-        
+
         // Mensaje específico para email duplicado
         if (axiosError.response.status === 409 || message.includes('email')) {
           message = 'Este email ya está registrado. Por favor, usa otro email o inicia sesión.'
@@ -160,6 +164,64 @@ export const useAuth = () => {
   }
 
   /**
+   * Procesa el callback de OAuth (Google, etc.)
+   * @param token - Token JWT recibido del backend después de la autenticación OAuth
+   */
+  const handleOAuthCallback = async (token: string) => {
+    try {
+      // Validar que el token no esté vacío
+      if (!token || token.trim() === '') {
+        return { success: false, error: 'Token inválido' }
+      }
+
+      // Obtener el perfil del usuario usando el token recibido
+      // Primero guardamos el token temporalmente para que $api lo use
+      // Creamos un usuario temporal que será reemplazado
+      const tempUser: User = {
+        id: '',
+        email: '',
+        name: ''
+      }
+
+      authStore.setAuth({
+        token,
+        user: tempUser,
+        refreshToken: undefined
+      })
+
+      // Obtener los datos del usuario autenticado
+      const profileResult = await fetchProfile()
+
+      if (!profileResult.success) {
+        // Si falla, limpiar el token
+        authStore.logout()
+        return { success: false, error: profileResult.error || 'Error al obtener perfil' }
+      }
+
+      return { success: true, data: profileResult.data }
+    } catch (error: unknown) {
+      authStore.logout()
+      const message =
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Error al procesar autenticación OAuth'
+      return { success: false, error: message }
+    }
+  }
+
+  /**
+   * Inicia el flujo de autenticación con Google
+   * Redirige al usuario al endpoint del backend
+   */
+  const loginWithGoogle = () => {
+    const config = useRuntimeConfig()
+    const backendUrl = config.public.apiUrl || 'http://localhost:3333'
+    const googleRedirectUrl = `${backendUrl}/auth/google/redirect`
+
+    // Redirigir al backend que maneja OAuth
+    window.location.href = googleRedirectUrl
+  }
+
+  /**
    * Verifica si el usuario está autenticado
    */
   const isAuthenticated = computed(() => authStore.isLoggedIn)
@@ -179,6 +241,8 @@ export const useAuth = () => {
     register,
     logout,
     fetchProfile,
+    handleOAuthCallback,
+    loginWithGoogle,
     isAuthenticated,
     user,
     token

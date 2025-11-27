@@ -126,7 +126,8 @@ const ScanIcon = (props: { class?: string }) =>
     ]
   )
 
-const HistoryIcon = (props: { class?: string }) =>
+// Iconos comentados temporalmente (para rutas futuras)
+const _HistoryIcon = (props: { class?: string }) =>
   h(
     'svg',
     {
@@ -145,7 +146,7 @@ const HistoryIcon = (props: { class?: string }) =>
     ]
   )
 
-const SettingsIcon = (props: { class?: string }) =>
+const _SettingsIcon = (props: { class?: string }) =>
   h(
     'svg',
     {
@@ -178,20 +179,21 @@ const navigationItems: NavigationItem[] = [
     icon: HomeIcon
   },
   {
-    name: 'Escaneos',
-    to: '/scans',
+    name: 'Subir Factura',
+    to: '/bills/upload',
     icon: ScanIcon
-  },
-  {
-    name: 'Historial',
-    to: '/history',
-    icon: HistoryIcon
-  },
-  {
-    name: 'Configuración',
-    to: '/settings',
-    icon: SettingsIcon
   }
+  // TODO: Implementar estas páginas
+  // {
+  //   name: 'Historial',
+  //   to: '/history',
+  //   icon: HistoryIcon
+  // },
+  // {
+  //   name: 'Configuración',
+  //   to: '/settings',
+  //   icon: SettingsIcon
+  // }
 ]
 
 const isActive = (path: string): boolean => {

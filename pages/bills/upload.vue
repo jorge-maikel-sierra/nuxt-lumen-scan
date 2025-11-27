@@ -49,11 +49,6 @@ const handleUploading = (status: boolean) => {
   isProcessing.value = status
 }
 
-const handleUploaded = (bill: Bill) => {
-  isProcessing.value = false
-  // Opcional: mostrar notificación de éxito
-}
-
 const handleSaved = (bill: Bill) => {
   // Redirigir a la página de detalle o lista de facturas
   if (bill?.id) {

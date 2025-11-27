@@ -267,16 +267,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref } from 'vue'
 import type { Bill, BillFormData, BillUploadResponse } from '~/types/bill'
 
-interface Props {
-  billId?: string
-}
-
-const props = withDefaults(defineProps<Props>(), {
-  billId: undefined
-})
 
 const emit = defineEmits<{
   uploaded: [bill: Bill]
@@ -407,12 +400,14 @@ const handleUpload = async () => {
 
     console.error('[BillUploadForm] upload error', error)
 
-    const resp = (error as { response?: { status?: number; data?: any } })?.response
+    const resp = (error as { response?: { status?: number; data?: Record<string, unknown> } })
+      ?.response
     if (resp) {
       console.error('[BillUploadForm] response status/data', resp.status, resp.data)
 
       // Preferir mensaje enviado por el servidor si existe
-      const serverMessage = resp.data?.message || `Error del servidor (${resp.status})`
+      const serverMessage =
+        (resp.data?.message as string | undefined) || `Error del servidor (${resp.status})`
       errorMessage.value = serverMessage
     } else {
       errorMessage.value = 'Error al subir la factura. Por favor, intenta de nuevo.'

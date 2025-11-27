@@ -47,8 +47,7 @@ export default defineNuxtConfig({
     plugins: {
       '@tailwindcss/postcss': {}
     }
-  }
-,
+  },
   // Configuración explícita de Vite/HMR para evitar conflictos de puerto WebSocket
   vite: {
     plugins: [
