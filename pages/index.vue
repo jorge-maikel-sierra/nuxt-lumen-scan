@@ -85,6 +85,11 @@
 </template>
 
 <script setup lang="ts">
+// Proteger la ruta con middleware de autenticación
+definePageMeta({
+  middleware: 'auth'
+})
+
 // Meta tags para SEO
 useHead({
   title: 'Dashboard - Lumen Scan',
@@ -95,5 +100,8 @@ useHead({
     }
   ]
 })
+
+// Obtener información del usuario autenticado
+const authStore = useAuthStore()
 </script>
 

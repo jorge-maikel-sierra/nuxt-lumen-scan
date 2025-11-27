@@ -1,5 +1,11 @@
 import { defineStore } from 'pinia'
-import type { User, LoginCredentials, AuthResponse, AuthState } from '~/types/auth'
+import type {
+  User,
+  LoginCredentials,
+  RegisterData,
+  AuthResponse,
+  AuthState
+} from '~/types/auth'
 
 export const useAuthStore = defineStore('auth', {
   state: (): AuthState => ({
@@ -82,6 +88,21 @@ export const useAuthStore = defineStore('auth', {
         return response.data
       } catch (error: any) {
         throw new Error(error.response?.data?.message || 'Error al iniciar sesión')
+      }
+    },
+
+    /**
+     * Registra un nuevo usuario
+     */
+    async register(data: RegisterData): Promise<AuthResponse> {
+      const { $api } = useNuxtApp()
+      
+      try {
+        const response = await $api.post<AuthResponse>('/auth/register', data)
+        this.setAuth(response.data)
+        return response.data
+      } catch (error: any) {
+        throw new Error(error.response?.data?.message || 'Error al registrar usuario')
       }
     },
 
