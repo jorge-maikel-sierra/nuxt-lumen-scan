@@ -1,0 +1,119 @@
+import { defineStore } from 'pinia'
+import type { User, LoginCredentials, AuthResponse, AuthState } from '~/types/auth'
+
+export const useAuthStore = defineStore('auth', {
+  state: (): AuthState => ({
+    user: null,
+    token: null,
+    refreshToken: null,
+    isAuthenticated: false
+  }),
+
+  getters: {
+    /**
+     * Verifica si el usuario está autenticado
+     */
+    isLoggedIn: (state): boolean => {
+      return state.isAuthenticated && !!state.token
+    },
+
+    /**
+     * Obtiene el nombre del usuario
+     */
+    userName: (state): string => {
+      return state.user?.name || 'Usuario'
+    },
+
+    /**
+     * Obtiene el email del usuario
+     */
+    userEmail: (state): string => {
+      return state.user?.email || ''
+    }
+  },
+
+  actions: {
+    /**
+     * Inicializa el store desde localStorage
+     */
+    init() {
+      if (import.meta.client) {
+        const storedToken = localStorage.getItem('auth_token')
+        const storedUser = localStorage.getItem('auth_user')
+        const storedRefreshToken = localStorage.getItem('auth_refresh_token')
+
+        if (storedToken && storedUser) {
+          this.token = storedToken
+          this.refreshToken = storedRefreshToken
+          this.user = JSON.parse(storedUser)
+          this.isAuthenticated = true
+        }
+      }
+    },
+
+    /**
+     * Establece los datos de autenticación
+     */
+    setAuth(authData: AuthResponse) {
+      this.user = authData.user
+      this.token = authData.token
+      this.refreshToken = authData.refreshToken || null
+      this.isAuthenticated = true
+
+      // Guardar en localStorage
+      if (import.meta.client) {
+        localStorage.setItem('auth_token', authData.token)
+        localStorage.setItem('auth_user', JSON.stringify(authData.user))
+        if (authData.refreshToken) {
+          localStorage.setItem('auth_refresh_token', authData.refreshToken)
+        }
+      }
+    },
+
+    /**
+     * Realiza el login
+     */
+    async login(credentials: LoginCredentials): Promise<AuthResponse> {
+      const { $api } = useNuxtApp()
+      
+      try {
+        const response = await $api.post<AuthResponse>('/auth/login', credentials)
+        this.setAuth(response.data)
+        return response.data
+      } catch (error: any) {
+        throw new Error(error.response?.data?.message || 'Error al iniciar sesión')
+      }
+    },
+
+    /**
+     * Cierra la sesión
+     */
+    logout() {
+      this.user = null
+      this.token = null
+      this.refreshToken = null
+      this.isAuthenticated = false
+
+      // Limpiar localStorage
+      if (import.meta.client) {
+        localStorage.removeItem('auth_token')
+        localStorage.removeItem('auth_user')
+        localStorage.removeItem('auth_refresh_token')
+      }
+    },
+
+    /**
+     * Actualiza los datos del usuario
+     */
+    updateUser(userData: Partial<User>) {
+      if (this.user) {
+        this.user = { ...this.user, ...userData }
+        
+        if (import.meta.client) {
+          localStorage.setItem('auth_user', JSON.stringify(this.user))
+        }
+      }
+    }
+  }
+})
+
