@@ -23,7 +23,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     // Variables privadas (solo servidor)
     apiSecret: '',
-    
+
     // Variables públicas (cliente y servidor)
     public: {
       apiUrl: process.env.NUXT_PUBLIC_API_URL || 'http://localhost:3333'

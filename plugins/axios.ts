@@ -1,5 +1,4 @@
 import axios, { type AxiosInstance } from 'axios'
-import { useAuthStore } from '~/stores/auth'
 
 /**
  * Plugin de Axios para Nuxt
@@ -24,44 +23,46 @@ export default defineNuxtPlugin(() => {
 
   // Interceptor de peticiones: adjuntar token Bearer
   api.interceptors.request.use(
-    (requestConfig) => {
+    requestConfig => {
       // Obtener el store dentro del interceptor
+      // @ts-ignore - useAuthStore es proporcionado por Pinia/Nuxt
       const authStore = useAuthStore()
       const token = authStore.token
-      
+
       if (token && requestConfig.headers) {
         requestConfig.headers.Authorization = `Bearer ${token}`
       }
-      
+
       return requestConfig
     },
-    (error) => {
+    error => {
       return Promise.reject(error)
     }
   )
 
   // Interceptor de respuestas: manejar errores de autenticación
   api.interceptors.response.use(
-    (response) => {
+    response => {
       return response
     },
-    (error) => {
+    error => {
       // Si el error es 401 (No autorizado), limpiar la sesión
       if (error.response?.status === 401) {
+        // @ts-ignore - useAuthStore es proporcionado por Pinia/Nuxt
         const authStore = useAuthStore()
         authStore.logout()
-        
+
         // Redirigir al login si no estamos ya ahí
         if (import.meta.client) {
           // @ts-ignore - useRoute y navigateTo son proporcionados por Nuxt
           const route = useRoute()
           if (route.path !== '/login') {
-            // @ts-ignore
+            // @ts-ignore - navigateTo es proporcionado por Nuxt
             navigateTo('/login')
           }
         }
       }
-      
+
       return Promise.reject(error)
     }
   )
@@ -86,4 +87,3 @@ declare module 'vue' {
     $api: AxiosInstance
   }
 }
-

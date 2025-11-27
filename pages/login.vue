@@ -3,28 +3,21 @@
     <div class="max-w-md w-full space-y-8">
       <!-- Header -->
       <div>
-        <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
-          Iniciar sesión
-        </h2>
+        <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Iniciar sesión</h2>
         <p class="mt-2 text-center text-sm text-gray-600">
           O
-          <NuxtLink
-            to="/register"
-            class="font-medium text-blue-600 hover:text-blue-500"
-          >
+          <NuxtLink to="/register" class="font-medium text-blue-600 hover:text-blue-500">
             crea una cuenta nueva
           </NuxtLink>
         </p>
       </div>
 
       <!-- Formulario -->
-      <form class="mt-8 space-y-6" @submit.prevent="handleSubmit">
+      <form class="mt-8 space-y-6" @submit.prevent="onSubmit">
         <div class="rounded-md shadow-sm space-y-4">
           <!-- Email -->
           <div>
-            <label for="email" class="block text-sm font-medium text-gray-700">
-              Email
-            </label>
+            <label for="email" class="block text-sm font-medium text-gray-700"> Email </label>
             <Field
               id="email"
               v-model="email"
@@ -42,10 +35,7 @@
 
           <!-- Contraseña -->
           <div>
-            <label
-              for="password"
-              class="block text-sm font-medium text-gray-700"
-            >
+            <label for="password" class="block text-sm font-medium text-gray-700">
               Contraseña
             </label>
             <Field
@@ -74,19 +64,13 @@
               type="checkbox"
               class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
             />
-            <label
-              for="remember-me"
-              class="ml-2 block text-sm text-gray-900"
-            >
+            <label for="remember-me" class="ml-2 block text-sm text-gray-900">
               Recordar sesión
             </label>
           </div>
 
           <div class="text-sm">
-            <a
-              href="#"
-              class="font-medium text-blue-600 hover:text-blue-500"
-            >
+            <a href="#" class="font-medium text-blue-600 hover:text-blue-500">
               ¿Olvidaste tu contraseña?
             </a>
           </div>
@@ -96,11 +80,7 @@
         <div v-if="errorMessage" class="rounded-md bg-red-50 p-4">
           <div class="flex">
             <div class="flex-shrink-0">
-              <svg
-                class="h-5 w-5 text-red-400"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
+              <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
                 <path
                   fill-rule="evenodd"
                   d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
@@ -182,10 +162,7 @@ const rememberMe = ref(false)
 
 // Esquema de validación
 const schema = yup.object({
-  email: yup
-    .string()
-    .required('El email es requerido')
-    .email('Debe ser un email válido'),
+  email: yup.string().required('El email es requerido').email('Debe ser un email válido'),
   password: yup
     .string()
     .required('La contraseña es requerida')
@@ -202,7 +179,7 @@ const email = ref('')
 const password = ref('')
 
 // Manejar el envío del formulario
-const onSubmit = handleSubmit(async (values) => {
+const onSubmit = handleSubmit(async values => {
   isSubmitting.value = true
   errorMessage.value = null
 
@@ -219,11 +196,10 @@ const onSubmit = handleSubmit(async (values) => {
     } else {
       errorMessage.value = result.error || 'Error al iniciar sesión'
     }
-  } catch (error) {
+  } catch {
     errorMessage.value = 'Ocurrió un error inesperado. Por favor, intenta de nuevo.'
   } finally {
     isSubmitting.value = false
   }
 })
 </script>
-

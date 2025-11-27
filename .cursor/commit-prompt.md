@@ -43,7 +43,7 @@ Analiza los cambios staged y genera un commit message en Conventional Commits.
 ## Uso
 
 Cuando necesites generar un commit:
+
 1. Haz `git add` de los archivos que quieres incluir
 2. En Cursor, usa el comando o pide: "Genera un mensaje de commit para los cambios staged"
 3. El AI usará este prompt para generar el mensaje en el formato correcto
-

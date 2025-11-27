@@ -81,6 +81,7 @@ Este proyecto está configurado para usar **Conventional Commits 1.0.0** en espa
 ### Generar mensajes de commit con Cursor
 
 1. **Prepara tus cambios:**
+
    ```bash
    git add .
    ```
@@ -91,11 +92,12 @@ Este proyecto está configurado para usar **Conventional Commits 1.0.0** en espa
    - O simplemente: "Genera commit message"
 
 3. **El AI generará un mensaje en formato:**
+
    ```
    <type>[optional scope]: <description>
-   
+
    [optional body]
-   
+
    [optional footer(s)]
    ```
 

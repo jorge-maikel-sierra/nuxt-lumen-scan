@@ -35,4 +35,3 @@ export interface AuthState {
   refreshToken: string | null
   isAuthenticated: boolean
 }
-

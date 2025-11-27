@@ -18,15 +18,15 @@ export const useAuth = () => {
     try {
       const response = await $api.post('/auth/login', credentials)
       authStore.setAuth(response.data)
-      
+
       // Redirigir al dashboard después del login
       await router.push('/')
-      
+
       return { success: true, data: response.data }
     } catch (error: unknown) {
       const message =
-        (error as { response?: { data?: { message?: string } } })?.response
-          ?.data?.message || 'Error al iniciar sesión'
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Error al iniciar sesión'
       return { success: false, error: message }
     }
   }
@@ -38,15 +38,15 @@ export const useAuth = () => {
     try {
       const response = await $api.post('/auth/register', data)
       authStore.setAuth(response.data)
-      
+
       // Redirigir al dashboard después del registro
       await router.push('/')
-      
+
       return { success: true, data: response.data }
     } catch (error: unknown) {
       const message =
-        (error as { response?: { data?: { message?: string } } })?.response
-          ?.data?.message || 'Error al registrar usuario'
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Error al registrar usuario'
       return { success: false, error: message }
     }
   }
@@ -58,12 +58,12 @@ export const useAuth = () => {
     try {
       // Opcional: llamar al endpoint de logout del backend
       // await $api.post('/auth/logout')
-      
+
       authStore.logout()
-      
+
       // Redirigir al login
       await router.push('/login')
-      
+
       return { success: true }
     } catch {
       // Aún así, limpiar la sesión local
@@ -97,4 +97,3 @@ export const useAuth = () => {
     token
   }
 }
-

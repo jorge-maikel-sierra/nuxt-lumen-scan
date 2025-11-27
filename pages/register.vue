@@ -3,22 +3,17 @@
     <div class="max-w-md w-full space-y-8">
       <!-- Header -->
       <div>
-        <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
-          Crear cuenta
-        </h2>
+        <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Crear cuenta</h2>
         <p class="mt-2 text-center text-sm text-gray-600">
           ¿Ya tienes una cuenta?
-          <NuxtLink
-            to="/login"
-            class="font-medium text-blue-600 hover:text-blue-500"
-          >
+          <NuxtLink to="/login" class="font-medium text-blue-600 hover:text-blue-500">
             Inicia sesión
           </NuxtLink>
         </p>
       </div>
 
       <!-- Formulario -->
-      <form class="mt-8 space-y-6" @submit.prevent="handleSubmit">
+      <form class="mt-8 space-y-6" @submit.prevent="onSubmit">
         <div class="rounded-md shadow-sm space-y-4">
           <!-- Nombre -->
           <div>
@@ -42,9 +37,7 @@
 
           <!-- Email -->
           <div>
-            <label for="email" class="block text-sm font-medium text-gray-700">
-              Email
-            </label>
+            <label for="email" class="block text-sm font-medium text-gray-700"> Email </label>
             <Field
               id="email"
               v-model="email"
@@ -62,10 +55,7 @@
 
           <!-- Contraseña -->
           <div>
-            <label
-              for="password"
-              class="block text-sm font-medium text-gray-700"
-            >
+            <label for="password" class="block text-sm font-medium text-gray-700">
               Contraseña
             </label>
             <Field
@@ -85,10 +75,7 @@
 
           <!-- Confirmar contraseña -->
           <div>
-            <label
-              for="passwordConfirmation"
-              class="block text-sm font-medium text-gray-700"
-            >
+            <label for="passwordConfirmation" class="block text-sm font-medium text-gray-700">
               Confirmar contraseña
             </label>
             <Field
@@ -99,16 +86,11 @@
               autocomplete="new-password"
               :class="[
                 'mt-1 appearance-none relative block w-full px-3 py-2 border rounded-md placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm',
-                errors.passwordConfirmation
-                  ? 'border-red-300'
-                  : 'border-gray-300'
+                errors.passwordConfirmation ? 'border-red-300' : 'border-gray-300'
               ]"
               placeholder="••••••••"
             />
-            <ErrorMessage
-              name="passwordConfirmation"
-              class="mt-1 text-sm text-red-600"
-            />
+            <ErrorMessage name="passwordConfirmation" class="mt-1 text-sm text-red-600" />
           </div>
         </div>
 
@@ -123,9 +105,7 @@
           />
           <label for="terms" class="ml-2 block text-sm text-gray-900">
             Acepto los
-            <a href="#" class="text-blue-600 hover:text-blue-500">
-              términos y condiciones
-            </a>
+            <a href="#" class="text-blue-600 hover:text-blue-500"> términos y condiciones </a>
           </label>
         </div>
         <ErrorMessage name="terms" class="text-sm text-red-600" />
@@ -134,11 +114,7 @@
         <div v-if="errorMessage" class="rounded-md bg-red-50 p-4">
           <div class="flex">
             <div class="flex-shrink-0">
-              <svg
-                class="h-5 w-5 text-red-400"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
+              <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
                 <path
                   fill-rule="evenodd"
                   d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
@@ -223,10 +199,7 @@ const schema = yup.object({
     .string()
     .required('El nombre es requerido')
     .min(2, 'El nombre debe tener al menos 2 caracteres'),
-  email: yup
-    .string()
-    .required('El email es requerido')
-    .email('Debe ser un email válido'),
+  email: yup.string().required('El email es requerido').email('Debe ser un email válido'),
   password: yup
     .string()
     .required('La contraseña es requerida')
@@ -235,9 +208,7 @@ const schema = yup.object({
     .string()
     .required('Debes confirmar la contraseña')
     .oneOf([yup.ref('password')], 'Las contraseñas no coinciden'),
-  terms: yup
-    .boolean()
-    .oneOf([true], 'Debes aceptar los términos y condiciones')
+  terms: yup.boolean().oneOf([true], 'Debes aceptar los términos y condiciones')
 })
 
 // Configuración del formulario con Vee-Validate
@@ -252,7 +223,7 @@ const password = ref('')
 const passwordConfirmation = ref('')
 
 // Manejar el envío del formulario
-const onSubmit = handleSubmit(async (values) => {
+const onSubmit = handleSubmit(async values => {
   isSubmitting.value = true
   errorMessage.value = null
 
@@ -269,11 +240,10 @@ const onSubmit = handleSubmit(async (values) => {
     } else {
       errorMessage.value = result.error || 'Error al crear la cuenta'
     }
-  } catch (error) {
+  } catch {
     errorMessage.value = 'Ocurrió un error inesperado. Por favor, intenta de nuevo.'
   } finally {
     isSubmitting.value = false
   }
 })
 </script>
-

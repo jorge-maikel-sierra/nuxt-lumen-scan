@@ -2,7 +2,7 @@
  * Tipos relacionados con la API
  */
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   data: T
   message?: string
   success: boolean
@@ -23,4 +23,3 @@ export interface PaginatedResponse<T> {
     totalPages: number
   }
 }
-

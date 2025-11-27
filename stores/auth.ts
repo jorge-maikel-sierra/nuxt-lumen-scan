@@ -1,11 +1,5 @@
 import { defineStore } from 'pinia'
-import type {
-  User,
-  LoginCredentials,
-  RegisterData,
-  AuthResponse,
-  AuthState
-} from '~/types/auth'
+import type { User, LoginCredentials, RegisterData, AuthResponse, AuthState } from '~/types/auth'
 
 export const useAuthStore = defineStore('auth', {
   state: (): AuthState => ({
@@ -81,13 +75,16 @@ export const useAuthStore = defineStore('auth', {
      */
     async login(credentials: LoginCredentials): Promise<AuthResponse> {
       const { $api } = useNuxtApp()
-      
+
       try {
         const response = await $api.post<AuthResponse>('/auth/login', credentials)
         this.setAuth(response.data)
         return response.data
-      } catch (error: any) {
-        throw new Error(error.response?.data?.message || 'Error al iniciar sesión')
+      } catch (error: unknown) {
+        const errorMessage =
+          (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          'Error al iniciar sesión'
+        throw new Error(errorMessage)
       }
     },
 
@@ -96,13 +93,16 @@ export const useAuthStore = defineStore('auth', {
      */
     async register(data: RegisterData): Promise<AuthResponse> {
       const { $api } = useNuxtApp()
-      
+
       try {
         const response = await $api.post<AuthResponse>('/auth/register', data)
         this.setAuth(response.data)
         return response.data
-      } catch (error: any) {
-        throw new Error(error.response?.data?.message || 'Error al registrar usuario')
+      } catch (error: unknown) {
+        const errorMessage =
+          (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          'Error al registrar usuario'
+        throw new Error(errorMessage)
       }
     },
 
@@ -129,7 +129,7 @@ export const useAuthStore = defineStore('auth', {
     updateUser(userData: Partial<User>) {
       if (this.user) {
         this.user = { ...this.user, ...userData }
-        
+
         if (import.meta.client) {
           localStorage.setItem('auth_user', JSON.stringify(this.user))
         }
@@ -137,4 +137,3 @@ export const useAuthStore = defineStore('auth', {
     }
   }
 })
-

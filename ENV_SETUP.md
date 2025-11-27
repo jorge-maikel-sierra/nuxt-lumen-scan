@@ -3,6 +3,7 @@
 ## Configuración Inicial
 
 1. Copia el archivo de ejemplo:
+
    ```bash
    cp .env.example .env
    ```
@@ -19,4 +20,3 @@
 ## Nota
 
 El archivo `.env` está en `.gitignore` y no se subirá al repositorio. Usa `.env.example` como referencia para otros desarrolladores.
-
