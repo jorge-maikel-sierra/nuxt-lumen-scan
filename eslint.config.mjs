@@ -11,7 +11,7 @@ export default withNuxt(
       'vue/multi-word-component-names': [
         'error',
         {
-          ignores: ['default', 'index', 'login', 'register']
+          ignores: ['default', 'index', 'login', 'register', 'upload']
         }
       ],
       // Permitir @ts-ignore en casos específicos (usar con cuidado)
