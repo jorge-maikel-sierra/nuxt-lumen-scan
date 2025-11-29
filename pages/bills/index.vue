@@ -66,36 +66,55 @@
     </div>
 
     <!-- Lista de facturas -->
-    <div v-else class="bg-white shadow overflow-hidden sm:rounded-md">
+    <div v-else class="bg-white shadow overflow-hidden sm:rounded-lg">
       <ul role="list" class="divide-y divide-gray-200">
         <li v-for="bill in bills" :key="bill.id">
-          <NuxtLink :to="`/bills/${bill.id}`" class="block hover:bg-gray-50">
+          <NuxtLink :to="`/bills/${bill.id}`" class="block hover:bg-gray-50 transition-colors">
             <div class="px-4 py-4 sm:px-6">
               <div class="flex items-center justify-between">
-                <div class="flex items-center">
+                <div class="flex items-center min-w-0 flex-1">
                   <div class="flex-shrink-0">
-                    <div class="h-10 w-10 rounded-lg bg-blue-100 flex items-center justify-center">
-                      <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    <div class="h-12 w-12 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-sm">
+                      <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                       </svg>
                     </div>
                   </div>
-                  <div class="ml-4">
-                    <p class="text-sm font-medium text-blue-600 truncate">
-                      {{ bill.invoiceNumber || `Factura #${bill.id}` }}
-                    </p>
-                    <p class="text-sm text-gray-500">
+                  <div class="ml-4 min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <p class="text-sm font-semibold text-gray-900 truncate">
+                        {{ bill.invoiceNumber ? `Factura #${bill.invoiceNumber}` : `Factura #${bill.id}` }}
+                      </p>
+                      <span v-if="bill.stratum" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                        {{ bill.stratum }}
+                      </span>
+                    </div>
+                    <p class="text-sm text-gray-600 truncate">
                       {{ bill.serviceProvider || 'Proveedor no especificado' }}
                     </p>
+                    <div class="flex items-center gap-3 mt-1">
+                      <p v-if="bill.accountHolder" class="text-xs text-gray-500 truncate">
+                        <span class="text-gray-400">Titular:</span> {{ bill.accountHolder }}
+                      </p>
+                      <p v-if="bill.kwhUsage" class="text-xs text-gray-500">
+                        <span class="text-gray-400">Consumo:</span> {{ bill.kwhUsage }} kWh
+                      </p>
+                    </div>
                   </div>
                 </div>
-                <div class="flex flex-col items-end">
-                  <p class="text-sm font-semibold text-gray-900">
+                <div class="flex flex-col items-end ml-4">
+                  <p class="text-lg font-bold text-blue-600">
                     {{ formatCurrency(bill.totalAmount) }}
                   </p>
-                  <p class="text-xs text-gray-500">
+                  <p v-if="bill.dueDate" class="text-xs text-gray-500 mt-1">
+                    <span class="text-gray-400">Pago:</span> {{ formatDate(bill.dueDate) }}
+                  </p>
+                  <p v-else-if="bill.issueDate" class="text-xs text-gray-500 mt-1">
                     {{ formatDate(bill.issueDate) }}
                   </p>
+                  <span v-if="bill.billingPeriod" class="mt-1 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">
+                    {{ bill.billingPeriod }}
+                  </span>
                 </div>
               </div>
             </div>
@@ -118,6 +137,7 @@ useHead({
 })
 
 const { $api } = useNuxtApp()
+const { extractBillData } = useBillExtractor()
 
 const bills = ref<Bill[]>([])
 const loading = ref(true)
@@ -151,7 +171,16 @@ const fetchBills = async () => {
   try {
     const response = await $api.get<Bill[] | { data: Bill[] }>('/api/bills')
     // El backend puede devolver un array directamente o { data: [...] }
-    bills.value = Array.isArray(response.data) ? response.data : (response.data.data || [])
+    const rawBills = Array.isArray(response.data) ? response.data : (response.data.data || [])
+    
+    // Extraer datos del OCR para cada factura que lo necesite
+    bills.value = rawBills.map((rawBill: Bill) => {
+      if (rawBill.fullTextDetected && !rawBill.serviceProvider) {
+        const extractedData = extractBillData(rawBill.fullTextDetected)
+        return { ...rawBill, ...extractedData }
+      }
+      return rawBill
+    })
   } catch (err: unknown) {
     console.error('Error al cargar facturas:', err)
     const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message

@@ -351,6 +351,7 @@ definePageMeta({
 
 const route = useRoute()
 const { $api } = useNuxtApp()
+const { extractBillData } = useBillExtractor()
 
 const billId = computed(() => route.params.id as string)
 const bill = ref<Bill | null>(null)
@@ -448,7 +449,19 @@ const fetchBill = async () => {
   try {
     const response = await $api.get<Bill | { data: Bill }>(`/api/bills/${billId.value}`)
     // El backend puede devolver el objeto directamente o { data: {...} }
-    bill.value = 'data' in response.data && response.data.data ? response.data.data : response.data as Bill
+    const rawBill = 'data' in response.data && response.data.data ? response.data.data : response.data as Bill
+    
+    // Si la factura tiene fullTextDetected pero no tiene campos extraídos,
+    // extraer los datos del texto OCR
+    if (rawBill.fullTextDetected && !rawBill.serviceProvider) {
+      const extractedData = extractBillData(rawBill.fullTextDetected)
+      bill.value = {
+        ...rawBill,
+        ...extractedData,
+      }
+    } else {
+      bill.value = rawBill
+    }
     
     // Cargar la imagen de la factura si existe
     if (bill.value?.imagePath) {
