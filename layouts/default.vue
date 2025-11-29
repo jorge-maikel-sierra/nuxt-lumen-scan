@@ -19,7 +19,7 @@
         </div>
       </main>
 
-      <!-- Footer (opcional) -->
+      <!-- Footer -->
       <footer class="bg-white border-t border-gray-200 mt-auto">
         <div class="px-4 sm:px-6 lg:px-8 py-4">
           <p class="text-center text-sm text-gray-500">
@@ -40,13 +40,12 @@ const sidebarOpen = ref(false)
 
 const currentYear = new Date().getFullYear()
 
-// Inicializar el store de autenticación inmediatamente si estamos en el cliente
-if (import.meta.client) {
-  authStore.init()
-}
-
-// Cerrar sidebar en mobile cuando se redimensiona a desktop
+// Inicializar el store de autenticación
 onMounted(() => {
+  // Inicializar autenticación desde localStorage
+  authStore.init()
+
+  // Cerrar sidebar en mobile cuando se redimensiona a desktop
   const handleResize = () => {
     if (window.innerWidth >= 1024) {
       sidebarOpen.value = false
@@ -55,7 +54,7 @@ onMounted(() => {
 
   window.addEventListener('resize', handleResize)
 
-  // Cleanup en onBeforeUnmount
+  // Cleanup
   return () => {
     window.removeEventListener('resize', handleResize)
   }

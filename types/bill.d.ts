@@ -3,17 +3,24 @@
  */
 
 export interface Bill {
-  id: string
+  id: number | string
   invoiceNumber?: string
   date?: string
+  // Campos del backend AdonisJS (camelCase)
+  issueDate?: string
+  totalAmount?: number
   total?: number
   tax?: number
   subtotal?: number
   vendor?: string
   items?: BillItem[]
   imageUrl?: string
-  ocrStatus: 'pending' | 'processing' | 'completed' | 'failed'
+  imagePath?: string
+  status?: 'pending' | 'processing' | 'completed' | 'failed'
+  ocrStatus?: 'pending' | 'processing' | 'completed' | 'failed'
   ocrData?: OCRData
+  rawResponse?: string
+  kwhUsage?: number | null
   createdAt?: string
   updatedAt?: string
 }
@@ -31,9 +38,10 @@ export interface OCRData {
   confidence?: number
 }
 
+// Respuesta del backend AdonisJS
 export interface BillUploadResponse {
-  bill: Bill
-  message?: string
+  message: string
+  data: Bill
 }
 
 export interface BillFormData {
@@ -43,5 +51,6 @@ export interface BillFormData {
   tax?: number
   subtotal?: number
   vendor?: string
+  kwhUsage?: number | null
   items?: BillItem[]
 }

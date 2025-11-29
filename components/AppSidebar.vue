@@ -1,68 +1,70 @@
 <template>
-  <aside
-    :class="[
-      'fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-gray-200 transform transition-transform duration-300 ease-in-out lg:translate-x-0',
-      isOpen ? 'translate-x-0' : '-translate-x-full'
-    ]"
-  >
-    <div class="flex flex-col h-full">
-      <!-- Logo (visible solo en mobile cuando está abierto) -->
-      <div class="flex items-center justify-between h-16 px-6 border-b border-gray-200 lg:hidden">
-        <h2 class="text-lg font-semibold text-gray-900">Menú</h2>
-        <button
-          class="p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100"
-          aria-label="Cerrar menú"
-          @click="$emit('close')"
-        >
-          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M6 18L18 6M6 6l12 12"
+  <div>
+    <aside
+      :class="[
+        'fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-gray-200 transform transition-transform duration-300 ease-in-out lg:translate-x-0',
+        isOpen ? 'translate-x-0' : '-translate-x-full'
+      ]"
+    >
+      <div class="flex flex-col h-full">
+        <!-- Logo (visible solo en mobile cuando está abierto) -->
+        <div class="flex items-center justify-between h-16 px-6 border-b border-gray-200 lg:hidden">
+          <h2 class="text-lg font-semibold text-gray-900">Menú</h2>
+          <button
+            class="p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100"
+            aria-label="Cerrar menú"
+            @click="$emit('close')"
+          >
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Navegación -->
+        <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
+          <NuxtLink
+            v-for="item in navigationItems"
+            :key="item.name"
+            :to="item.to"
+            class="flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors"
+            :class="
+              isActive(item.to)
+                ? 'bg-blue-50 text-blue-700'
+                : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+            "
+            @click="$emit('navigate')"
+          >
+            <component
+              :is="item.icon"
+              class="mr-3 h-5 w-5"
+              :class="isActive(item.to) ? 'text-blue-600' : 'text-gray-400'"
             />
-          </svg>
-        </button>
-      </div>
+            {{ item.name }}
+          </NuxtLink>
+        </nav>
 
-      <!-- Navegación -->
-      <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
-        <NuxtLink
-          v-for="item in navigationItems"
-          :key="item.name"
-          :to="item.to"
-          class="flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors"
-          :class="
-            isActive(item.to)
-              ? 'bg-blue-50 text-blue-700'
-              : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
-          "
-          @click="$emit('navigate')"
-        >
-          <component
-            :is="item.icon"
-            class="mr-3 h-5 w-5"
-            :class="isActive(item.to) ? 'text-blue-600' : 'text-gray-400'"
-          />
-          {{ item.name }}
-        </NuxtLink>
-      </nav>
-
-      <!-- Footer del sidebar -->
-      <div class="p-4 border-t border-gray-200">
-        <div class="text-xs text-gray-500 text-center">
-          <p>Lumen Scan v1.0.0</p>
+        <!-- Footer del sidebar -->
+        <div class="p-4 border-t border-gray-200">
+          <div class="text-xs text-gray-500 text-center">
+            <p>Lumen Scan v1.0.0</p>
+          </div>
         </div>
       </div>
-    </div>
-  </aside>
+    </aside>
 
-  <!-- Overlay para mobile -->
-  <div
-    v-if="isOpen"
-    class="fixed inset-0 bg-gray-600 bg-opacity-75 z-30 lg:hidden"
-    @click="$emit('close')"
-  ></div>
+    <!-- Overlay para mobile -->
+    <div
+      v-if="isOpen"
+      class="fixed inset-0 bg-gray-600 bg-opacity-75 z-30 lg:hidden"
+      @click="$emit('close')"
+    ></div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -127,6 +129,25 @@ const ScanIcon = (props: { class?: string }) =>
   )
 
 // Iconos comentados temporalmente (para rutas futuras)
+const DocumentListIcon = (props: { class?: string }) =>
+  h(
+    'svg',
+    {
+      class: props.class,
+      fill: 'none',
+      viewBox: '0 0 24 24',
+      stroke: 'currentColor'
+    },
+    [
+      h('path', {
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        'stroke-width': '2',
+        d: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
+      })
+    ]
+  )
+
 const _HistoryIcon = (props: { class?: string }) =>
   h(
     'svg',
@@ -177,6 +198,11 @@ const navigationItems: NavigationItem[] = [
     name: 'Dashboard',
     to: '/',
     icon: HomeIcon
+  },
+  {
+    name: 'Mis Facturas',
+    to: '/bills',
+    icon: DocumentListIcon
   },
   {
     name: 'Subir Factura',

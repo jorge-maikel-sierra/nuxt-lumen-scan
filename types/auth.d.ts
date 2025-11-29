@@ -23,9 +23,15 @@ export interface RegisterData {
   name: string
 }
 
+export interface AuthToken {
+  type: string
+  value: string
+}
+
 export interface AuthResponse {
+  message?: string
   user: User
-  token: string
+  token: string | AuthToken  // Puede ser string o objeto { type, value }
   refreshToken?: string
 }
 

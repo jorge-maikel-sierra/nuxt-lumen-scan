@@ -6,6 +6,10 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
+  // Desactivar SSR - Esta es una aplicación SPA que depende de localStorage para autenticación
+  // Evita hydration mismatches causados por diferencias entre servidor y cliente
+  ssr: false,
+
   // Habilitar páginas explícitamente
   pages: true,
 

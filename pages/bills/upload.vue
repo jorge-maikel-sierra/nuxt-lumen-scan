@@ -9,7 +9,6 @@
 
     <div class="card">
       <BillUploadForm
-        @uploaded="handleUploaded"
         @saved="handleSaved"
         @uploading="handleUploading"
       />
@@ -50,9 +49,9 @@ const handleUploading = (status: boolean) => {
 }
 
 const handleSaved = (bill: Bill) => {
-  // Redirigir a la página de detalle o lista de facturas
+  // Redirigir a la página de detalle con indicador de éxito
   if (bill?.id) {
-    router.push(`/bills/${bill.id}`)
+    router.push(`/bills/${bill.id}?saved=true`)
   } else {
     router.push('/bills')
   }

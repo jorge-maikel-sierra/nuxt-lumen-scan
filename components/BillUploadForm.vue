@@ -106,13 +106,27 @@
           </div>
           <div class="ml-3">
             <p class="text-sm font-medium text-green-800">
-              Factura procesada correctamente. Revisa y edita los datos si es necesario.
+              ¡Factura procesada y guardada correctamente!
+              <span v-if="billData?.id" class="text-green-600">(ID: {{ billData.id }})</span>
+            </p>
+            <p class="text-xs text-green-600 mt-1">
+              Los datos extraídos se muestran a continuación. Puedes revisarlos o subir otra factura.
             </p>
           </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <!-- Preview de la imagen procesada -->
+      <div v-if="billData.imagePath || imagePreview" class="relative">
+        <p class="text-sm font-medium text-gray-700 mb-2">Imagen de la factura</p>
+        <img
+          :src="imagePreview || getImageUrl(billData.imagePath)"
+          alt="Factura procesada"
+          class="w-full h-auto rounded-lg border border-gray-300 max-h-64 object-contain bg-gray-50"
+        />
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <!-- Número de factura -->
         <div>
           <label for="invoiceNumber" class="block text-sm font-medium text-gray-700">
@@ -148,6 +162,21 @@
           />
         </div>
 
+        <!-- Consumo kWh -->
+        <div>
+          <label for="kwhUsage" class="block text-sm font-medium text-gray-700">
+            Consumo (kWh)
+          </label>
+          <input
+            id="kwhUsage"
+            v-model.number="formData.kwhUsage"
+            type="number"
+            step="0.01"
+            placeholder="Consumo en kWh"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+          />
+        </div>
+
         <!-- Subtotal -->
         <div>
           <label for="subtotal" class="block text-sm font-medium text-gray-700"> Subtotal </label>
@@ -174,12 +203,16 @@
 
         <!-- Total -->
         <div>
-          <label for="total" class="block text-sm font-medium text-gray-700"> Total </label>
+          <label for="total" class="block text-sm font-medium text-gray-700">
+            Total
+            <span class="text-red-500">*</span>
+          </label>
           <input
             id="total"
             v-model.number="formData.total"
             type="number"
             step="0.01"
+            required
             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
           />
         </div>
@@ -233,13 +266,15 @@
         >
           Subir otra factura
         </button>
+        <!-- Solo mostrar botón guardar si tenemos un ID válido (el backend soporta actualizaciones) -->
         <button
+          v-if="billData?.id"
           type="button"
           :disabled="saving"
           class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
           @click="handleSave"
         >
-          {{ saving ? 'Guardando...' : 'Guardar factura' }}
+          {{ saving ? 'Guardando...' : 'Guardar cambios' }}
         </button>
       </div>
     </div>
@@ -268,7 +303,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { Bill, BillFormData, BillUploadResponse } from '~/types/bill'
+import type { Bill, BillFormData } from '~/types/bill'
 
 
 const emit = defineEmits<{
@@ -297,138 +332,324 @@ const formData = ref<BillFormData>({
   tax: undefined,
   subtotal: undefined,
   vendor: '',
+  kwhUsage: undefined,
   items: []
 })
 
+// Obtener URL de imagen del backend
+const getImageUrl = (imagePath?: string): string => {
+  if (!imagePath) return ''
+  const config = useRuntimeConfig()
+  const apiUrl = config.public.apiUrl as string
+  // Si ya es una URL completa, devolverla
+  if (imagePath.startsWith('http')) return imagePath
+  // Construir URL completa
+  return `${apiUrl}/${imagePath}`
+}
+
 // Manejar drag & drop
 const handleDrop = (event: DragEvent) => {
+  console.log('🔵 [handleDrop] Archivo soltado via drag & drop')
   isDragging.value = false
   const files = event.dataTransfer?.files
+  console.log('🔵 [handleDrop] Archivos recibidos:', files?.length || 0)
   if (files && files.length > 0) {
-    processFile(files[0])
+    const file = files[0]
+    if (file) {
+      console.log('🔵 [handleDrop] Procesando archivo:', file.name)
+      processFile(file)
+    }
   }
 }
 
 // Manejar selección de archivo
 const handleFileSelect = (event: Event) => {
+  console.log('🔵 [handleFileSelect] Archivo seleccionado via input')
   const target = event.target as HTMLInputElement
   const files = target.files
+  console.log('🔵 [handleFileSelect] Archivos recibidos:', files?.length || 0)
   if (files && files.length > 0) {
-    processFile(files[0])
+    const file = files[0]
+    if (file) {
+      console.log('🔵 [handleFileSelect] Procesando archivo:', file.name)
+      processFile(file)
+    }
   }
 }
 
 // Procesar archivo seleccionado
 const processFile = (file: File) => {
+  console.log('🟢 [processFile] Iniciando procesamiento de archivo')
+  console.log('🟢 [processFile] Nombre:', file.name)
+  console.log('🟢 [processFile] Tipo:', file.type)
+  console.log('🟢 [processFile] Tamaño:', file.size, 'bytes')
+
   // Validar tipo de archivo
   if (!file.type.startsWith('image/')) {
+    console.log('🔴 [processFile] ERROR: Tipo de archivo inválido')
     errorMessage.value = 'Por favor, selecciona un archivo de imagen válido'
     return
   }
 
   // Validar tamaño (10MB)
   if (file.size > 10 * 1024 * 1024) {
+    console.log('🔴 [processFile] ERROR: Archivo muy grande')
     errorMessage.value = 'El archivo es demasiado grande. Máximo 10MB'
     return
   }
 
+  console.log('🟢 [processFile] Validaciones pasadas, guardando archivo')
   selectedFile.value = file
   errorMessage.value = null
 
   // Crear preview
+  console.log('🟢 [processFile] Creando preview...')
   const reader = new FileReader()
   reader.onload = e => {
     imagePreview.value = e.target?.result as string
+    console.log('🟢 [processFile] Preview creado exitosamente')
   }
   reader.readAsDataURL(file)
 }
 
 // Limpiar archivo seleccionado
 const clearFile = () => {
+  console.log('🟡 [clearFile] Limpiando archivo seleccionado')
   selectedFile.value = null
   imagePreview.value = null
   if (fileInput.value) {
     fileInput.value.value = ''
   }
+  console.log('🟡 [clearFile] Archivo limpiado')
 }
 
 // Subir archivo y procesar OCR
 const handleUpload = async () => {
-  if (!selectedFile.value) return
+  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
+  console.log('🚀 [handleUpload] INICIO - Botón "Subir y procesar" clickeado')
+  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
+
+  if (!selectedFile.value) {
+    console.log('🔴 [handleUpload] ERROR: No hay archivo seleccionado')
+    return
+  }
+
+  console.log('🚀 [handleUpload] Archivo a subir:', {
+    nombre: selectedFile.value.name,
+    tipo: selectedFile.value.type,
+    tamaño: selectedFile.value.size
+  })
 
   uploading.value = true
   errorMessage.value = null
   emit('uploading', true)
+  console.log('🚀 [handleUpload] Estado: uploading = true')
 
   try {
-    const formData = new FormData()
-    formData.append('file', selectedFile.value)
-
-    const response = await $api.post<BillUploadResponse>('/api/bills', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
+    // Verificar token ANTES de la petición
+    const token = localStorage.getItem('auth_token')
+    console.log('🔑 [handleUpload] Token en localStorage:', token ? 'EXISTE' : 'NO EXISTE')
+    
+    if (!token) {
+      console.error('🔴 [handleUpload] No hay token de autenticación')
+      errorMessage.value = 'No hay sesión activa. Por favor, inicia sesión nuevamente.'
+      return
+    }
+    
+    console.log('🔑 [handleUpload] Token (primeros 50 chars):', token.substring(0, 50) + '...')
+    
+    // Decodificar token para ver si es JWT (opcional, solo para debug)
+    try {
+      const parts = token.split('.')
+      if (parts.length === 3 && parts[1]) {
+        const payload = JSON.parse(atob(parts[1]))
+        const expDate = new Date(payload.exp * 1000)
+        const isExpired = Date.now() > payload.exp * 1000
+        console.log('🔑 [handleUpload] Token expira:', expDate.toISOString())
+        console.log('🔑 [handleUpload] Token expirado:', isExpired ? '⚠️ SÍ' : '✅ NO')
       }
-    })
+    } catch {
+      console.log('🔑 [handleUpload] Token no es JWT (probablemente opaque token)')
+    }
 
-    if (response.status === 201 && response.data.bill) {
-      billData.value = response.data.bill
+    // Crear FormData
+    const uploadData = new FormData()
+    // El backend AdonisJS espera el campo 'bill_image' según el validador
+    // Crear un nuevo Blob con el tipo MIME correcto para asegurar compatibilidad
+    const fileBlob = new Blob([selectedFile.value], { type: selectedFile.value.type })
+    uploadData.append('bill_image', fileBlob, selectedFile.value.name)
+    console.log('📦 [handleUpload] FormData creado con campo "bill_image" (como Blob)')
+    
+    // DEBUG: Verificar que el archivo está correctamente en FormData
+    const formDataFile = uploadData.get('bill_image')
+    console.log('📦 [handleUpload] Verificación FormData.get("bill_image"):', formDataFile)
+    if (formDataFile instanceof File) {
+      console.log('📦 [handleUpload] ✅ Es un File:', {
+        name: formDataFile.name,
+        type: formDataFile.type,
+        size: formDataFile.size
+      })
+    }
+
+    // Mostrar contenido del FormData
+    console.log('📦 [handleUpload] Contenido de FormData:')
+    for (const [key, value] of uploadData.entries()) {
+      if (value instanceof File) {
+        console.log(`   - ${key}: File(name="${value.name}", type="${value.type}", size=${value.size})`)
+      } else {
+        console.log(`   - ${key}:`, value)
+      }
+    }
+
+    console.log('📤 [handleUpload] Enviando petición POST a /api/bills...')
+    
+    // SOLUCIÓN: Usar fetch nativo en lugar de Axios para FormData
+    // Axios tiene un bug conocido donde no maneja correctamente el Content-Type para FormData
+    const config = useRuntimeConfig()
+    const apiUrl = config.public.apiUrl as string
+    
+    console.log('📤 [handleUpload] Usando fetch nativo para evitar bug de Axios con FormData')
+    console.log('📤 [handleUpload] URL:', `${apiUrl}/api/bills`)
+    
+    // DEBUG: Mostrar todo el contenido de FormData antes de enviar
+    console.log('📤 [handleUpload] FormData entries antes de fetch:')
+    for (const pair of uploadData.entries()) {
+      const [key, val] = pair
+      if (val instanceof File) {
+        console.log(`   ${key}: File(${val.name}, ${val.type}, ${val.size} bytes)`)
+      } else {
+        console.log(`   ${key}: ${val}`)
+      }
+    }
+    
+    const fetchResponse = await fetch(`${apiUrl}/api/bills`, {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${token}`
+        // NO establecer Content-Type - fetch lo hará automáticamente para FormData
+      },
+      body: uploadData
+    })
+    
+    console.log('📥 [handleUpload] Fetch response status:', fetchResponse.status)
+    
+    if (!fetchResponse.ok) {
+      const errorData = await fetchResponse.json()
+      console.error('🔴 [handleUpload] Error response:', errorData)
+      throw { response: { status: fetchResponse.status, data: errorData } }
+    }
+    
+    const responseData = await fetchResponse.json()
+    console.log('📥 [handleUpload] Response data:', responseData)
+    
+    // El backend AdonisJS devuelve { message, data: {...} }
+    // Extraer los datos de la factura
+    const billResponse = responseData.data || responseData.bill || responseData
+    console.log('📥 [handleUpload] Datos de factura extraídos:', billResponse)
+
+    if (fetchResponse.status === 201 && billResponse) {
+      console.log('✅ [handleUpload] ÉXITO: Factura procesada correctamente')
+      
+      // Mapear campos del backend a nuestro formato
+      // Backend: invoiceNumber, issueDate, totalAmount, kwhUsage
+      // Frontend: invoiceNumber, date, total, tax, subtotal, vendor, kwhUsage
+      const mappedBill: Bill = {
+        id: billResponse.id,
+        invoiceNumber: billResponse.invoiceNumber || billResponse.invoice_number || '',
+        date: billResponse.issueDate || billResponse.issue_date || billResponse.date || '',
+        total: billResponse.totalAmount || billResponse.total_amount || billResponse.total,
+        tax: billResponse.tax || billResponse.taxAmount || billResponse.tax_amount,
+        subtotal: billResponse.subtotal || billResponse.subTotal,
+        vendor: billResponse.vendor || billResponse.provider || '',
+        kwhUsage: billResponse.kwhUsage || billResponse.kwh_usage || null,
+        items: billResponse.items || [],
+        imagePath: billResponse.imagePath || billResponse.image_path,
+        status: billResponse.status || 'completed',
+        createdAt: billResponse.createdAt || billResponse.created_at,
+        updatedAt: billResponse.updatedAt || billResponse.updated_at
+      }
+      
+      billData.value = mappedBill
 
       // Llenar formulario con datos extraídos
       formData.value = {
-        invoiceNumber: response.data.bill.invoiceNumber || '',
-        date: response.data.bill.date || '',
-        total: response.data.bill.total,
-        tax: response.data.bill.tax,
-        subtotal: response.data.bill.subtotal,
-        vendor: response.data.bill.vendor || '',
-        items: response.data.bill.items || []
+        invoiceNumber: mappedBill.invoiceNumber || '',
+        date: mappedBill.date || '',
+        total: mappedBill.total,
+        tax: mappedBill.tax,
+        subtotal: mappedBill.subtotal,
+        vendor: mappedBill.vendor || '',
+        kwhUsage: mappedBill.kwhUsage,
+        items: mappedBill.items || []
       }
+      console.log('✅ [handleUpload] Formulario llenado con datos extraídos:', formData.value)
 
-      emit('uploaded', response.data.bill)
+      emit('uploaded', mappedBill)
     } else {
-      // Loguear respuesta inesperada para debug
-
-      console.warn('[BillUploadForm] unexpected response', {
-        status: response.status,
-        data: response.data
+      console.warn('⚠️ [handleUpload] Respuesta inesperada:', {
+        status: fetchResponse.status,
+        data: responseData
       })
 
       errorMessage.value = 'Error al procesar la factura. Por favor, intenta de nuevo.'
     }
   } catch (error: unknown) {
-    // Log completo para depuración
+    console.error('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
+    console.error('🔴 [handleUpload] ERROR CAPTURADO')
+    console.error('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
+    console.error('🔴 [handleUpload] Error completo:', error)
 
-    console.error('[BillUploadForm] upload error', error)
-
-    const resp = (error as { response?: { status?: number; data?: Record<string, unknown> } })
+    const resp = (error as { response?: { status?: number; data?: Record<string, unknown>; headers?: Record<string, string> } })
       ?.response
+
     if (resp) {
-      console.error('[BillUploadForm] response status/data', resp.status, resp.data)
+      console.error('🔴 [handleUpload] Response status:', resp.status)
+      console.error('🔴 [handleUpload] Response data:', resp.data)
+      console.error('🔴 [handleUpload] Response headers:', resp.headers)
+
+      // Si es 401, mostrar mensaje específico (el interceptor manejará el redirect)
+      if (resp.status === 401) {
+        console.error('🔴 [handleUpload] ERROR 401 - Sesión expirada o token inválido')
+        console.error('🔴 [handleUpload] El interceptor de Axios debería redirigir a /login')
+        errorMessage.value = 'Sesión expirada. Redirigiendo al login...'
+        return
+      }
 
       // Preferir mensaje enviado por el servidor si existe
       const serverMessage =
         (resp.data?.message as string | undefined) || `Error del servidor (${resp.status})`
       errorMessage.value = serverMessage
     } else {
+      console.error('🔴 [handleUpload] Error sin respuesta del servidor (network error?)')
       errorMessage.value = 'Error al subir la factura. Por favor, intenta de nuevo.'
     }
   } finally {
+    console.log('🏁 [handleUpload] FIN - Limpiando estado')
     uploading.value = false
     emit('uploading', false)
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
   }
 }
 
 // Guardar factura editada
 const handleSave = async () => {
-  if (!billData.value) return
+  console.log('💾 [handleSave] Iniciando guardado de factura')
+  if (!billData.value) {
+    console.log('🔴 [handleSave] ERROR: No hay datos de factura')
+    return
+  }
 
   saving.value = true
   errorMessage.value = null
+  console.log('💾 [handleSave] Datos a guardar:', formData.value)
 
   try {
+    console.log('💾 [handleSave] Enviando PUT a /api/bills/' + billData.value.id)
     const response = await $api.put<Bill>(`/api/bills/${billData.value.id}`, formData.value)
 
     if (response.data) {
+      console.log('✅ [handleSave] Factura guardada:', response.data)
       billData.value = response.data
       emit('saved', response.data)
 
@@ -436,17 +657,20 @@ const handleSave = async () => {
       errorMessage.value = null
     }
   } catch (error: unknown) {
+    console.error('🔴 [handleSave] Error:', error)
     const message =
       (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
       'Error al guardar la factura. Por favor, intenta de nuevo.'
     errorMessage.value = message
   } finally {
     saving.value = false
+    console.log('💾 [handleSave] Proceso finalizado')
   }
 }
 
 // Resetear formulario
 const handleReset = () => {
+  console.log('🔄 [handleReset] Reseteando formulario completo')
   billData.value = null
   selectedFile.value = null
   imagePreview.value = null
@@ -457,12 +681,14 @@ const handleReset = () => {
     tax: undefined,
     subtotal: undefined,
     vendor: '',
+    kwhUsage: undefined,
     items: []
   }
   errorMessage.value = null
   if (fileInput.value) {
     fileInput.value.value = ''
   }
+  console.log('🔄 [handleReset] Formulario reseteado')
 }
 
 // Exponer métodos para uso externo
