@@ -85,16 +85,16 @@
                       {{ bill.invoiceNumber || `Factura #${bill.id}` }}
                     </p>
                     <p class="text-sm text-gray-500">
-                      {{ bill.vendor || 'Proveedor no especificado' }}
+                      {{ bill.serviceProvider || 'Proveedor no especificado' }}
                     </p>
                   </div>
                 </div>
                 <div class="flex flex-col items-end">
                   <p class="text-sm font-semibold text-gray-900">
-                    {{ formatCurrency(bill.total || bill.totalAmount) }}
+                    {{ formatCurrency(bill.totalAmount) }}
                   </p>
                   <p class="text-xs text-gray-500">
-                    {{ formatDate(bill.date || bill.issueDate) }}
+                    {{ formatDate(bill.issueDate) }}
                   </p>
                 </div>
               </div>

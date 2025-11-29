@@ -52,7 +52,7 @@
     <div v-if="selectedFile && !billData" class="space-y-4">
       <div class="relative">
         <img
-          :src="imagePreview"
+          :src="imagePreview ?? undefined"
           alt="Preview"
           class="w-full h-auto rounded-lg border border-gray-300 max-h-96 object-contain bg-gray-50"
         />
@@ -127,6 +127,110 @@
       </div>
 
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <!-- SECCIÓN: Empresa de Servicios -->
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <div class="sm:col-span-2 lg:col-span-3">
+          <h3 class="text-lg font-medium text-gray-900 border-b border-gray-200 pb-2 mb-4">
+            🏢 Empresa de Servicios
+          </h3>
+        </div>
+
+        <!-- Operador de Red -->
+        <div class="sm:col-span-2">
+          <label for="serviceProvider" class="block text-sm font-medium text-gray-700">
+            Operador de Red
+          </label>
+          <input
+            id="serviceProvider"
+            v-model="formData.serviceProvider"
+            type="text"
+            placeholder="Ej: Air-e S.A.S. E.S.P."
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+          />
+        </div>
+
+        <!-- NIT -->
+        <div>
+          <label for="providerNit" class="block text-sm font-medium text-gray-700">
+            NIT
+          </label>
+          <input
+            id="providerNit"
+            v-model="formData.providerNit"
+            type="text"
+            placeholder="Ej: 901.380.930-2"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+          />
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <!-- SECCIÓN: Datos del Suscriptor -->
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <div class="sm:col-span-2 lg:col-span-3 mt-4">
+          <h3 class="text-lg font-medium text-gray-900 border-b border-gray-200 pb-2 mb-4">
+            👤 Datos del Suscriptor
+          </h3>
+        </div>
+
+        <!-- Titular de Pago -->
+        <div class="sm:col-span-2">
+          <label for="accountHolder" class="block text-sm font-medium text-gray-700">
+            Titular de Pago / Usuario
+          </label>
+          <input
+            id="accountHolder"
+            v-model="formData.accountHolder"
+            type="text"
+            placeholder="Nombre del titular"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+          />
+        </div>
+
+        <!-- Estrato/Clasificación -->
+        <div>
+          <label for="stratum" class="block text-sm font-medium text-gray-700">
+            Estrato / Clasificación
+          </label>
+          <input
+            id="stratum"
+            v-model="formData.stratum"
+            type="text"
+            placeholder="Ej: Comercial, Estrato 3"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+          />
+        </div>
+
+        <!-- NIU -->
+        <div>
+          <label for="niu" class="block text-sm font-medium text-gray-700">
+            NIU
+            <span class="text-xs text-gray-500">(Número Identificación Único)</span>
+          </label>
+          <input
+            id="niu"
+            v-model="formData.niu"
+            type="text"
+            placeholder="Ej: 18604606"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+          />
+        </div>
+
+        <!-- NIC -->
+        <div>
+          <label for="nic" class="block text-sm font-medium text-gray-700">
+            NIC
+            <span class="text-xs text-gray-500">(Número Identificación Contrato)</span>
+          </label>
+          <input
+            id="nic"
+            v-model="formData.nic"
+            type="text"
+            placeholder="Ej: 6854207"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+          />
+        </div>
+
         <!-- Número de factura -->
         <div>
           <label for="invoiceNumber" class="block text-sm font-medium text-gray-700">
@@ -140,125 +244,209 @@
           />
         </div>
 
-        <!-- Fecha -->
-        <div>
-          <label for="date" class="block text-sm font-medium text-gray-700"> Fecha </label>
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <!-- SECCIÓN: Direcciones -->
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <div class="sm:col-span-2 lg:col-span-3 mt-4">
+          <h3 class="text-lg font-medium text-gray-900 border-b border-gray-200 pb-2 mb-4">
+            📍 Direcciones
+          </h3>
+        </div>
+
+        <!-- Dirección de Suministro -->
+        <div class="sm:col-span-2 lg:col-span-2">
+          <label for="serviceAddress" class="block text-sm font-medium text-gray-700">
+            Dirección de Suministro
+          </label>
           <input
-            id="date"
-            v-model="formData.date"
+            id="serviceAddress"
+            v-model="formData.serviceAddress"
+            type="text"
+            placeholder="Dirección donde se presta el servicio"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+          />
+        </div>
+
+        <!-- Dirección de Correspondencia -->
+        <div class="lg:col-span-1">
+          <label for="mailingAddress" class="block text-sm font-medium text-gray-700">
+            Dirección de Correspondencia
+          </label>
+          <input
+            id="mailingAddress"
+            v-model="formData.mailingAddress"
+            type="text"
+            placeholder="Dirección para envío de facturas"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+          />
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <!-- SECCIÓN: Fechas Importantes -->
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <div class="sm:col-span-2 lg:col-span-3 mt-4">
+          <h3 class="text-lg font-medium text-gray-900 border-b border-gray-200 pb-2 mb-4">
+            📅 Fechas Importantes
+          </h3>
+        </div>
+
+        <!-- Fecha de Emisión -->
+        <div>
+          <label for="issueDate" class="block text-sm font-medium text-gray-700">
+            Fecha de Emisión
+          </label>
+          <input
+            id="issueDate"
+            v-model="formData.issueDate"
             type="date"
             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
           />
         </div>
 
-        <!-- Proveedor -->
+        <!-- Fecha Oportuna de Pago -->
         <div>
-          <label for="vendor" class="block text-sm font-medium text-gray-700"> Proveedor </label>
+          <label for="dueDate" class="block text-sm font-medium text-gray-700">
+            Fecha Oportuna de Pago
+          </label>
           <input
-            id="vendor"
-            v-model="formData.vendor"
-            type="text"
+            id="dueDate"
+            v-model="formData.dueDate"
+            type="date"
             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
           />
         </div>
 
-        <!-- Consumo kWh -->
+        <!-- Suspensión a partir de -->
+        <div>
+          <label for="suspensionDate" class="block text-sm font-medium text-gray-700">
+            Suspensión a partir de
+          </label>
+          <input
+            id="suspensionDate"
+            v-model="formData.suspensionDate"
+            type="date"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+          />
+        </div>
+
+        <!-- Periodo de Consumo -->
+        <div>
+          <label for="billingPeriod" class="block text-sm font-medium text-gray-700">
+            Periodo de Consumo
+          </label>
+          <input
+            id="billingPeriod"
+            v-model="formData.billingPeriod"
+            type="text"
+            placeholder="Ej: Sep.-25"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+          />
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <!-- SECCIÓN: Valores y Consumo -->
+        <!-- ═══════════════════════════════════════════════════════════════ -->
+        <div class="sm:col-span-2 lg:col-span-3 mt-4">
+          <h3 class="text-lg font-medium text-gray-900 border-b border-gray-200 pb-2 mb-4">
+            💰 Valores y Consumo
+          </h3>
+        </div>
+
+        <!-- Consumo del Mes (kWh) -->
         <div>
           <label for="kwhUsage" class="block text-sm font-medium text-gray-700">
-            Consumo (kWh)
+            Consumo del Mes (kWh)
           </label>
           <input
             id="kwhUsage"
-            v-model.number="formData.kwhUsage"
-            type="number"
-            step="0.01"
-            placeholder="Consumo en kWh"
+            v-model="formattedKwhUsage"
+            type="text"
+            inputmode="numeric"
+            placeholder="Ej: 445"
             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
           />
         </div>
 
-        <!-- Subtotal -->
+        <!-- Energía Mes -->
         <div>
-          <label for="subtotal" class="block text-sm font-medium text-gray-700"> Subtotal </label>
+          <label for="energyCharge" class="block text-sm font-medium text-gray-700">
+            Energía Mes ($)
+          </label>
           <input
-            id="subtotal"
-            v-model.number="formData.subtotal"
-            type="number"
-            step="0.01"
+            id="energyCharge"
+            v-model="formattedEnergyCharge"
+            type="text"
+            inputmode="numeric"
+            placeholder="Ej: 472.931"
             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
           />
         </div>
 
-        <!-- Impuestos -->
+        <!-- Otros Servicios (Aseo) -->
         <div>
-          <label for="tax" class="block text-sm font-medium text-gray-700"> Impuestos </label>
+          <label for="cleaningService" class="block text-sm font-medium text-gray-700">
+            Otros Servicios (Aseo) ($)
+          </label>
           <input
-            id="tax"
-            v-model.number="formData.tax"
-            type="number"
-            step="0.01"
+            id="cleaningService"
+            v-model="formattedCleaningService"
+            type="text"
+            inputmode="numeric"
+            placeholder="Ej: 175.991"
             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
           />
         </div>
 
-        <!-- Total -->
+        <!-- Impuesto Alumbrado Público -->
         <div>
-          <label for="total" class="block text-sm font-medium text-gray-700">
-            Total
+          <label for="publicLighting" class="block text-sm font-medium text-gray-700">
+            Alumbrado Público ($)
+          </label>
+          <input
+            id="publicLighting"
+            v-model="formattedPublicLighting"
+            type="text"
+            inputmode="numeric"
+            placeholder="Ej: 723.620"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+          />
+        </div>
+
+        <!-- Tasa de Seguridad -->
+        <div>
+          <label for="securityFee" class="block text-sm font-medium text-gray-700">
+            Tasa de Seguridad ($)
+          </label>
+          <input
+            id="securityFee"
+            v-model="formattedSecurityFee"
+            type="text"
+            inputmode="numeric"
+            placeholder="Ej: 0"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+          />
+        </div>
+
+        <!-- TOTAL A PAGAR -->
+        <div class="sm:col-span-2 lg:col-span-1">
+          <label for="totalAmount" class="block text-sm font-medium text-gray-700">
+            TOTAL A PAGAR ($)
             <span class="text-red-500">*</span>
           </label>
           <input
-            id="total"
-            v-model.number="formData.total"
-            type="number"
-            step="0.01"
+            id="totalAmount"
+            v-model="formattedTotalAmount"
+            type="text"
+            inputmode="numeric"
             required
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            placeholder="Ej: 723.620"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm font-bold text-lg"
           />
-        </div>
-      </div>
-
-      <!-- Items de la factura -->
-      <div v-if="formData.items && formData.items.length > 0">
-        <label class="block text-sm font-medium text-gray-700 mb-2"> Items </label>
-        <div class="space-y-2">
-          <div
-            v-for="(item, index) in formData.items"
-            :key="index"
-            class="grid grid-cols-1 gap-4 sm:grid-cols-4 p-4 border border-gray-200 rounded-lg"
-          >
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-medium text-gray-500 mb-1"> Descripción </label>
-              <input
-                v-model="item.description"
-                type="text"
-                class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-              />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-gray-500 mb-1"> Cantidad </label>
-              <input
-                v-model.number="item.quantity"
-                type="number"
-                step="0.01"
-                class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-              />
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-gray-500 mb-1"> Precio Unitario </label>
-              <input
-                v-model.number="item.unitPrice"
-                type="number"
-                step="0.01"
-                class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-              />
-            </div>
-          </div>
         </div>
       </div>
 
       <!-- Botones de acción -->
-      <div class="flex justify-end space-x-3">
+      <div class="flex justify-end space-x-3 mt-6">
         <button
           type="button"
           class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300"
@@ -302,9 +490,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch, onMounted, computed } from 'vue'
 import type { Bill, BillFormData } from '~/types/bill'
 
+// Composable para formateo de moneda
+const { formatCurrency, parseCurrency, formatKwh } = useCurrencyFormat()
+
+// 🔍 DEBUG: Log cuando se carga el componente
+console.log('🏁 [BillUploadForm] Componente inicializándose...')
 
 const emit = defineEmits<{
   uploaded: [bill: Bill]
@@ -326,14 +519,106 @@ const errorMessage = ref<string | null>(null)
 // Datos de la factura
 const billData = ref<Bill | null>(null)
 const formData = ref<BillFormData>({
+  // Empresa de servicios
+  serviceProvider: '',
+  providerNit: '',
+  // Datos del suscriptor
+  accountHolder: '',
+  stratum: '',
+  niu: '',
+  nic: '',
   invoiceNumber: '',
-  date: '',
-  total: undefined,
-  tax: undefined,
-  subtotal: undefined,
-  vendor: '',
+  // Direcciones
+  serviceAddress: '',
+  mailingAddress: '',
+  // Fechas
+  issueDate: '',
+  dueDate: '',
+  suspensionDate: '',
+  billingPeriod: '',
+  // Valores
+  totalAmount: undefined,
+  energyCharge: undefined,
+  cleaningService: undefined,
+  publicLighting: undefined,
+  securityFee: undefined,
   kwhUsage: undefined,
-  items: []
+})
+
+// ═══════════════════════════════════════════════════════════════
+// CAMPOS FORMATEADOS PARA MONEDA (separador de miles)
+// ═══════════════════════════════════════════════════════════════
+
+// Campos formateados para mostrar en inputs de texto
+const formattedKwhUsage = computed({
+  get: () => formData.value.kwhUsage !== undefined ? formatKwh(formData.value.kwhUsage) : '',
+  set: (val: string) => {
+    formData.value.kwhUsage = parseCurrency(val)
+  }
+})
+
+const formattedEnergyCharge = computed({
+  get: () => formData.value.energyCharge !== undefined ? formatCurrency(formData.value.energyCharge) : '',
+  set: (val: string) => {
+    formData.value.energyCharge = parseCurrency(val)
+  }
+})
+
+const formattedCleaningService = computed({
+  get: () => formData.value.cleaningService !== undefined ? formatCurrency(formData.value.cleaningService) : '',
+  set: (val: string) => {
+    formData.value.cleaningService = parseCurrency(val)
+  }
+})
+
+const formattedPublicLighting = computed({
+  get: () => formData.value.publicLighting !== undefined ? formatCurrency(formData.value.publicLighting) : '',
+  set: (val: string) => {
+    formData.value.publicLighting = parseCurrency(val)
+  }
+})
+
+const formattedSecurityFee = computed({
+  get: () => formData.value.securityFee !== undefined ? formatCurrency(formData.value.securityFee) : '',
+  set: (val: string) => {
+    formData.value.securityFee = parseCurrency(val)
+  }
+})
+
+const formattedTotalAmount = computed({
+  get: () => formData.value.totalAmount !== undefined ? formatCurrency(formData.value.totalAmount) : '',
+  set: (val: string) => {
+    formData.value.totalAmount = parseCurrency(val)
+  }
+})
+
+// 🔍 DEBUG: Watcher para detectar cambios en formData
+watch(
+  formData,
+  (newVal, oldVal) => {
+    console.log('👀 [WATCHER formData] formData ha cambiado!')
+    console.log('   - Valor anterior:', JSON.stringify(oldVal, null, 2))
+    console.log('   - Valor nuevo:', JSON.stringify(newVal, null, 2))
+  },
+  { deep: true }
+)
+
+// 🔍 DEBUG: Watcher para detectar cambios en billData
+watch(
+  billData,
+  (newVal, oldVal) => {
+    console.log('👀 [WATCHER billData] billData ha cambiado!')
+    console.log('   - Valor anterior:', oldVal)
+    console.log('   - Valor nuevo:', newVal)
+  },
+  { deep: true }
+)
+
+// 🔍 DEBUG: onMounted
+onMounted(() => {
+  console.log('🏁 [BillUploadForm] Componente montado')
+  console.log('   - formData inicial:', JSON.stringify(formData.value, null, 2))
+  console.log('   - billData inicial:', billData.value)
 })
 
 // Obtener URL de imagen del backend
@@ -542,48 +827,67 @@ const handleUpload = async () => {
     
     const responseData = await fetchResponse.json()
     console.log('📥 [handleUpload] Response data:', responseData)
+    console.log('📥 [handleUpload] Response data keys:', Object.keys(responseData))
     
-    // El backend AdonisJS devuelve { message, data: {...} }
-    // Extraer los datos de la factura
-    const billResponse = responseData.data || responseData.bill || responseData
-    console.log('📥 [handleUpload] Datos de factura extraídos:', billResponse)
+    // El backend ahora solo devuelve: { id, fullTextDetected, imagePath, createdAt, updatedAt }
+    const billResponse = responseData.data || responseData
+    console.log('📥 [handleUpload] Datos de factura del backend:', billResponse)
+    console.log('📥 [handleUpload] fullTextDetected (primeros 500 chars):', billResponse.fullTextDetected?.substring(0, 500))
 
     if (fetchResponse.status === 201 && billResponse) {
-      console.log('✅ [handleUpload] ÉXITO: Factura procesada correctamente')
+      console.log('✅ [handleUpload] ÉXITO: Factura guardada en backend')
+      console.log('[handleUpload] Iniciando extraccion de datos desde fullTextDetected...')
       
-      // Mapear campos del backend a nuestro formato
-      // Backend: invoiceNumber, issueDate, totalAmount, kwhUsage
-      // Frontend: invoiceNumber, date, total, tax, subtotal, vendor, kwhUsage
+      // Usar el composable para extraer datos del texto OCR
+      const { extractBillData } = useBillExtractor()
+      const extractedData = extractBillData(billResponse.fullTextDetected || '')
+      
+      console.log('📊 [handleUpload] Datos extraídos:', extractedData)
+      console.log('📊 [handleUpload] Confianza de extracción:', extractedData.confidence, '%')
+      
+      // Crear el objeto Bill combinando datos del backend + datos extraídos
       const mappedBill: Bill = {
         id: billResponse.id,
-        invoiceNumber: billResponse.invoiceNumber || billResponse.invoice_number || '',
-        date: billResponse.issueDate || billResponse.issue_date || billResponse.date || '',
-        total: billResponse.totalAmount || billResponse.total_amount || billResponse.total,
-        tax: billResponse.tax || billResponse.taxAmount || billResponse.tax_amount,
-        subtotal: billResponse.subtotal || billResponse.subTotal,
-        vendor: billResponse.vendor || billResponse.provider || '',
-        kwhUsage: billResponse.kwhUsage || billResponse.kwh_usage || null,
-        items: billResponse.items || [],
+        // Datos del backend (OCR crudo)
+        fullTextDetected: billResponse.fullTextDetected,
         imagePath: billResponse.imagePath || billResponse.image_path,
-        status: billResponse.status || 'completed',
+        // Datos extraídos por el frontend
+        ...extractedData,
+        // Metadata
+        status: 'completed',
         createdAt: billResponse.createdAt || billResponse.created_at,
-        updatedAt: billResponse.updatedAt || billResponse.updated_at
+        updatedAt: billResponse.updatedAt || billResponse.updated_at,
       }
+      
+      console.log('🔍 [handleUpload] mappedBill final:', JSON.stringify(mappedBill, null, 2))
       
       billData.value = mappedBill
 
       // Llenar formulario con datos extraídos
+      console.log('📝 [handleUpload] Llenando formData con datos extraídos...')
       formData.value = {
-        invoiceNumber: mappedBill.invoiceNumber || '',
-        date: mappedBill.date || '',
-        total: mappedBill.total,
-        tax: mappedBill.tax,
-        subtotal: mappedBill.subtotal,
-        vendor: mappedBill.vendor || '',
-        kwhUsage: mappedBill.kwhUsage,
-        items: mappedBill.items || []
+        serviceProvider: extractedData.serviceProvider || '',
+        providerNit: extractedData.providerNit || '',
+        accountHolder: extractedData.accountHolder || '',
+        stratum: extractedData.stratum || '',
+        niu: extractedData.niu || '',
+        nic: extractedData.nic || '',
+        invoiceNumber: extractedData.invoiceNumber || '',
+        serviceAddress: extractedData.serviceAddress || '',
+        mailingAddress: extractedData.mailingAddress || '',
+        issueDate: extractedData.issueDate || '',
+        dueDate: extractedData.dueDate || '',
+        suspensionDate: extractedData.suspensionDate || '',
+        billingPeriod: extractedData.billingPeriod || '',
+        totalAmount: extractedData.totalAmount,
+        energyCharge: extractedData.energyCharge,
+        cleaningService: extractedData.cleaningService,
+        publicLighting: extractedData.publicLighting,
+        securityFee: extractedData.securityFee,
+        kwhUsage: extractedData.kwhUsage,
       }
-      console.log('✅ [handleUpload] Formulario llenado con datos extraídos:', formData.value)
+      
+      console.log('✅ [handleUpload] Formulario llenado:', JSON.stringify(formData.value, null, 2))
 
       emit('uploaded', mappedBill)
     } else {
@@ -675,14 +979,30 @@ const handleReset = () => {
   selectedFile.value = null
   imagePreview.value = null
   formData.value = {
+    // Empresa de servicios
+    serviceProvider: '',
+    providerNit: '',
+    // Datos del suscriptor
+    accountHolder: '',
+    stratum: '',
+    niu: '',
+    nic: '',
     invoiceNumber: '',
-    date: '',
-    total: undefined,
-    tax: undefined,
-    subtotal: undefined,
-    vendor: '',
+    // Direcciones
+    serviceAddress: '',
+    mailingAddress: '',
+    // Fechas
+    issueDate: '',
+    dueDate: '',
+    suspensionDate: '',
+    billingPeriod: '',
+    // Valores
+    totalAmount: undefined,
+    energyCharge: undefined,
+    cleaningService: undefined,
+    publicLighting: undefined,
+    securityFee: undefined,
     kwhUsage: undefined,
-    items: []
   }
   errorMessage.value = null
   if (fileInput.value) {
