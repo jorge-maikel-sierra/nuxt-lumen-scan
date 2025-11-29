@@ -136,11 +136,8 @@ defineEmits<{
   'toggle-sidebar': []
 }>()
 
-// DEBUG: Log inicial
 onMounted(() => {
-  console.log('🔵 [AppHeader] Componente montado')
-  console.log('🔵 [AppHeader] authStore.isLoggedIn:', authStore.isLoggedIn)
-  console.log('🔵 [AppHeader] authStore.user:', authStore.user)
+  // Componente inicializado
 })
 
 const userInitials = computed(() => {
@@ -155,22 +152,16 @@ const userInitials = computed(() => {
   return 'U'
 })
 
-// DEBUG: Función para toggle del menú
+// Función para toggle del menú
 const toggleUserMenu = (event: Event) => {
-  console.log('🟡 [AppHeader] toggleUserMenu llamado')
-  console.log('🟡 [AppHeader] showUserMenu antes:', showUserMenu.value)
-  
   // Detener la propagación para evitar que v-click-outside lo detecte
   event.stopPropagation()
   
   showUserMenu.value = !showUserMenu.value
-  console.log('🟡 [AppHeader] showUserMenu después:', showUserMenu.value)
 }
 
 const handleLogout = async () => {
-  console.log('🔴 [AppHeader] handleLogout llamado')
   if (isLoggingOut.value) {
-    console.log('🔴 [AppHeader] Ya se está cerrando sesión, ignorando')
     return
   }
   
@@ -178,11 +169,9 @@ const handleLogout = async () => {
   showUserMenu.value = false
   
   try {
-    console.log('🔴 [AppHeader] Llamando a logout()...')
     await logout()
-    console.log('🔴 [AppHeader] Logout completado')
   } catch (error) {
-    console.error('🔴 [AppHeader] Error en logout:', error)
+    console.error('Error en logout:', error)
   } finally {
     isLoggingOut.value = false
   }
@@ -195,17 +184,14 @@ interface ClickOutsideElement extends HTMLElement {
 
 const vClickOutside = {
   mounted(el: ClickOutsideElement, binding: { value: () => void }) {
-    console.log('🟢 [vClickOutside] Directiva montada')
     el.clickOutsideEvent = (event: Event) => {
       if (!(el === event.target || el.contains(event.target as Node))) {
-        console.log('🟢 [vClickOutside] Click fuera detectado, cerrando menú')
         binding.value()
       }
     }
     document.addEventListener('click', el.clickOutsideEvent)
   },
   unmounted(el: ClickOutsideElement) {
-    console.log('🟢 [vClickOutside] Directiva desmontada')
     if (el.clickOutsideEvent) {
       document.removeEventListener('click', el.clickOutsideEvent)
     }

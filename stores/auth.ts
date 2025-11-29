@@ -64,10 +64,6 @@ export const useAuthStore = defineStore('auth', {
      * Establece los datos de autenticación
      */
     setAuth(authData: AuthResponse) {
-      console.log('🔐 [setAuth] Datos recibidos:', authData)
-      console.log('🔐 [setAuth] Tipo de authData.token:', typeof authData.token)
-      console.log('🔐 [setAuth] Valor de authData.token:', authData.token)
-
       // Extraer el token - puede venir como string directo o como objeto
       let tokenValue: string | null = null
       
@@ -89,15 +85,12 @@ export const useAuthStore = defineStore('auth', {
           // Formato OAuth: { access_token: 'token...' }
           tokenValue = tokenObj.access_token
         }
-        console.log('🔐 [setAuth] Token vino como objeto, extrayendo:', tokenValue ? tokenValue.substring(0, 30) + '...' : null)
       }
 
       if (!tokenValue) {
-        console.error('🔐 [setAuth] ERROR: No se pudo extraer un token válido')
+        console.error('Error: No se pudo extraer un token válido')
         return
       }
-
-      console.log('🔐 [setAuth] ✅ Token extraído correctamente:', tokenValue.substring(0, 30) + '...')
 
       this.user = authData.user
       this.token = tokenValue
@@ -106,13 +99,11 @@ export const useAuthStore = defineStore('auth', {
 
       // Guardar en localStorage
       if (import.meta.client) {
-        console.log('🔐 [setAuth] Guardando en localStorage...')
         localStorage.setItem('auth_token', tokenValue)
         localStorage.setItem('auth_user', JSON.stringify(authData.user))
         if (authData.refreshToken) {
           localStorage.setItem('auth_refresh_token', authData.refreshToken)
         }
-        console.log('🔐 [setAuth] ✅ Token guardado en localStorage')
       }
     },
 
@@ -123,18 +114,12 @@ export const useAuthStore = defineStore('auth', {
       const { $api } = useNuxtApp()
 
       try {
-        console.log('🔐 [login] Iniciando login para:', credentials.email)
         const response = await $api.post<AuthResponse>('/auth/login', credentials)
-        
-        console.log('🔐 [login] Respuesta completa del servidor:', response)
-        console.log('🔐 [login] response.data:', response.data)
-        console.log('🔐 [login] response.data.token:', response.data.token)
-        console.log('🔐 [login] Tipo de response.data.token:', typeof response.data.token)
         
         this.setAuth(response.data)
         return response.data
       } catch (error: unknown) {
-        console.error('🔐 [login] Error:', error)
+        console.error('Error en login:', error)
         const errorMessage =
           (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
           'Error al iniciar sesión'

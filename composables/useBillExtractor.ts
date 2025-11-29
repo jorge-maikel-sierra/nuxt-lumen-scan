@@ -18,11 +18,7 @@ export function useBillExtractor() {
    * Extrae todos los campos de una factura desde el texto OCR
    */
   const extractBillData = (fullText: string): ExtractedBillData => {
-    console.log('🔍 [BillExtractor] Iniciando extracción de datos...')
-    console.log('🔍 [BillExtractor] Texto recibido (primeros 500 chars):', fullText?.substring(0, 500))
-    
     if (!fullText) {
-      console.warn('⚠️ [BillExtractor] No hay texto para procesar')
       return { confidence: 0 }
     }
 
@@ -45,7 +41,6 @@ export function useBillExtractor() {
       if (match) {
         data.serviceProvider = cleanText(match[1])
         fieldsExtracted++
-        console.log('✅ [BillExtractor] serviceProvider:', data.serviceProvider)
         break
       }
     }
@@ -60,7 +55,6 @@ export function useBillExtractor() {
       if (match) {
         data.providerNit = cleanText(match[1])
         fieldsExtracted++
-        console.log('✅ [BillExtractor] providerNit:', data.providerNit)
         break
       }
     }
@@ -80,7 +74,6 @@ export function useBillExtractor() {
       if (match) {
         data.accountHolder = cleanText(match[1])
         fieldsExtracted++
-        console.log('✅ [BillExtractor] accountHolder:', data.accountHolder)
         break
       }
     }
@@ -96,7 +89,6 @@ export function useBillExtractor() {
       if (match) {
         data.stratum = cleanText(match[1])
         fieldsExtracted++
-        console.log('✅ [BillExtractor] stratum:', data.stratum)
         break
       }
     }
@@ -106,7 +98,6 @@ export function useBillExtractor() {
     if (niuMatch) {
       data.niu = niuMatch[1]
       fieldsExtracted++
-      console.log('✅ [BillExtractor] niu:', data.niu)
     }
 
     // NIC (Número de Identificación del Contrato)
@@ -114,7 +105,6 @@ export function useBillExtractor() {
     if (nicMatch) {
       data.nic = nicMatch[1]
       fieldsExtracted++
-      console.log('✅ [BillExtractor] nic:', data.nic)
     }
 
     // Número de factura / Documento Equivalente
@@ -130,7 +120,6 @@ export function useBillExtractor() {
       if (match) {
         data.invoiceNumber = match[1]
         fieldsExtracted++
-        console.log('✅ [BillExtractor] invoiceNumber:', data.invoiceNumber)
         break
       }
     }
@@ -149,7 +138,6 @@ export function useBillExtractor() {
       if (match) {
         data.serviceAddress = cleanText(match[1])
         fieldsExtracted++
-        console.log('✅ [BillExtractor] serviceAddress:', data.serviceAddress)
         break
       }
     }
@@ -164,7 +152,6 @@ export function useBillExtractor() {
       if (match) {
         data.mailingAddress = cleanText(match[1])
         fieldsExtracted++
-        console.log('✅ [BillExtractor] mailingAddress:', data.mailingAddress)
         break
       }
     }
@@ -184,38 +171,31 @@ export function useBillExtractor() {
     )
     
     if (fechasBlockMatch) {
-      console.log('🔍 [BillExtractor] Bloque de fechas encontrado:', fechasBlockMatch)
-      
       // Si no tenemos número de factura, usar el del bloque
       if (!data.invoiceNumber && fechasBlockMatch[1]) {
         data.invoiceNumber = fechasBlockMatch[1]
         fieldsExtracted++
-        console.log('✅ [BillExtractor] invoiceNumber (del bloque):', data.invoiceNumber)
       }
       
       // Fecha de emisión (segunda fecha en el bloque)
       if (fechasBlockMatch[2]) {
         data.issueDate = formatDate(fechasBlockMatch[2])
         fieldsExtracted++
-        console.log('✅ [BillExtractor] issueDate:', data.issueDate)
       }
       
       // Fecha oportuna de pago (tercera fecha en el bloque)
       if (fechasBlockMatch[3]) {
         data.dueDate = formatDate(fechasBlockMatch[3])
         fieldsExtracted++
-        console.log('✅ [BillExtractor] dueDate:', data.dueDate)
       }
       
       // Fecha de suspensión (cuarta fecha en el bloque)
       if (fechasBlockMatch[4]) {
         data.suspensionDate = formatDate(fechasBlockMatch[4])
         fieldsExtracted++
-        console.log('✅ [BillExtractor] suspensionDate:', data.suspensionDate)
       }
     } else {
       // Fallback: buscar fechas individualmente
-      console.log('⚠️ [BillExtractor] No se encontró bloque de fechas, buscando individualmente...')
       
       // Fecha de emisión
       const issueDatePatterns = [
@@ -227,7 +207,6 @@ export function useBillExtractor() {
         if (match) {
           data.issueDate = formatDate(match[1])
           fieldsExtracted++
-          console.log('✅ [BillExtractor] issueDate:', data.issueDate)
           break
         }
       }
@@ -243,7 +222,6 @@ export function useBillExtractor() {
         if (match) {
           data.dueDate = formatDate(match[1])
           fieldsExtracted++
-          console.log('✅ [BillExtractor] dueDate:', data.dueDate)
           break
         }
       }
@@ -257,7 +235,6 @@ export function useBillExtractor() {
         if (match) {
           data.suspensionDate = formatDate(match[1])
           fieldsExtracted++
-          console.log('✅ [BillExtractor] suspensionDate:', data.suspensionDate)
           break
         }
       }
@@ -277,7 +254,6 @@ export function useBillExtractor() {
       if (match) {
         data.billingPeriod = cleanText(match[1] || match[0])
         fieldsExtracted++
-        console.log('✅ [BillExtractor] billingPeriod:', data.billingPeriod)
         break
       }
     }
@@ -297,7 +273,6 @@ export function useBillExtractor() {
       if (match) {
         data.totalAmount = parseAmount(match[1])
         fieldsExtracted++
-        console.log('✅ [BillExtractor] totalAmount:', data.totalAmount)
         break
       }
     }
@@ -312,7 +287,6 @@ export function useBillExtractor() {
       if (match) {
         data.energyCharge = parseAmount(match[1])
         fieldsExtracted++
-        console.log('✅ [BillExtractor] energyCharge:', data.energyCharge)
         break
       }
     }
@@ -329,7 +303,6 @@ export function useBillExtractor() {
       if (match) {
         data.cleaningService = parseAmount(match[1])
         fieldsExtracted++
-        console.log('✅ [BillExtractor] cleaningService:', data.cleaningService)
         break
       }
     }
@@ -349,7 +322,6 @@ export function useBillExtractor() {
       if (match) {
         data.publicLighting = parseAmount(match[1])
         fieldsExtracted++
-        console.log('✅ [BillExtractor] publicLighting:', data.publicLighting)
         break
       }
     }
@@ -367,7 +339,6 @@ export function useBillExtractor() {
       if (match) {
         data.securityFee = parseAmount(match[1])
         fieldsExtracted++
-        console.log('✅ [BillExtractor] securityFee:', data.securityFee)
         break
       }
     }
@@ -397,23 +368,13 @@ export function useBillExtractor() {
           value = value.replace('.', '').replace(',', '.')
         }
         data.kwhUsage = parseFloat(value)
-        // Validar que sea un valor razonable (no más de 100,000 kWh para residencial/comercial)
-        if (data.kwhUsage > 100000) {
-          console.warn('⚠️ [BillExtractor] kwhUsage muy alto, posible error de parseo:', data.kwhUsage)
-        }
         fieldsExtracted++
-        console.log('✅ [BillExtractor] kwhUsage:', data.kwhUsage)
         break
       }
     }
 
     // Calcular confianza
     data.confidence = Math.round((fieldsExtracted / totalFields) * 100)
-    
-    console.log('📊 [BillExtractor] Extracción completada')
-    console.log(`📊 [BillExtractor] Campos extraídos: ${fieldsExtracted}/${totalFields}`)
-    console.log(`📊 [BillExtractor] Confianza: ${data.confidence}%`)
-    console.log('📊 [BillExtractor] Datos extraídos:', JSON.stringify(data, null, 2))
 
     return data
   }
