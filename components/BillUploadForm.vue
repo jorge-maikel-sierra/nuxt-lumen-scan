@@ -443,6 +443,21 @@
             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm font-bold text-lg"
           />
         </div>
+
+        <!-- Total Mes (sin tasa) -->
+        <div class="sm:col-span-2 lg:col-span-1">
+          <label for="monthlyTotal" class="block text-sm font-medium text-gray-700">
+            Total Mes ($)
+          </label>
+          <input
+            id="monthlyTotal"
+            v-model="formattedMonthlyTotal"
+            type="text"
+            inputmode="numeric"
+            placeholder="Ej: 279.530"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+          />
+        </div>
       </div>
 
       <!-- Botones de acción -->
@@ -535,6 +550,7 @@ const formData = ref<BillFormData>({
   billingPeriod: '',
   // Valores
   totalAmount: undefined,
+  monthlyTotal: undefined,
   energyCharge: undefined,
   cleaningService: undefined,
   publicLighting: undefined,
@@ -586,6 +602,13 @@ const formattedTotalAmount = computed({
   get: () => formData.value.totalAmount !== undefined ? formatCurrency(formData.value.totalAmount) : '',
   set: (val: string) => {
     formData.value.totalAmount = parseCurrency(val)
+  }
+})
+
+const formattedMonthlyTotal = computed({
+  get: () => formData.value.monthlyTotal !== undefined ? formatCurrency(formData.value.monthlyTotal) : '',
+  set: (val: string) => {
+    formData.value.monthlyTotal = parseCurrency(val)
   }
 })
 
@@ -768,6 +791,7 @@ const handleUpload = async () => {
         suspensionDate: extractedData.suspensionDate || '',
         billingPeriod: extractedData.billingPeriod || '',
         totalAmount: extractedData.totalAmount,
+        monthlyTotal: extractedData.monthlyTotal,
         energyCharge: extractedData.energyCharge,
         cleaningService: extractedData.cleaningService,
         publicLighting: extractedData.publicLighting,
@@ -857,6 +881,7 @@ const handleReset = () => {
     billingPeriod: '',
     // Valores
     totalAmount: undefined,
+    monthlyTotal: undefined,
     energyCharge: undefined,
     cleaningService: undefined,
     publicLighting: undefined,

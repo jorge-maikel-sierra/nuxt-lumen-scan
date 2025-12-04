@@ -139,7 +139,7 @@ export function useBillExtractor() {
     
     const data: ExtractedBillData = { confidence: 0 }
     let fieldsExtracted = 0
-    const totalFields = 18 // Número total de campos que intentamos extraer
+    const totalFields = 19 // Número total de campos que intentamos extraer (agregado monthlyTotal)
 
     // ═══════════════════════════════════════════════════════════════
     // EMPRESA DE SERVICIOS
@@ -501,6 +501,26 @@ export function useBillExtractor() {
       const match = normalizedText.match(pattern)
       if (match) {
         data.securityFee = parseAmount(match[1])
+        fieldsExtracted++
+        break
+      }
+    }
+
+    // Total Mes (sin tasa de seguridad) - NUEVO CAMPO
+    // En Air-e aparece como "Total Mes\n$279.530" o "Total Mes Sin Tasa\n$279.530"
+    // Este es el subtotal del mes sin incluir la tasa de seguridad
+    const monthlyTotalPatterns = [
+      // Patrón exacto Air-e: "Total Mes" seguido del valor
+      /Total Mes\s*\n?\s*\$?\s*([\d.,]+)/i,
+      // Variación con "Sin Tasa"
+      /Total Mes Sin Tasa\s*\n?\s*\$?\s*([\d.,]+)/i,
+      // Con contenido intermedio
+      /Total Mes[\s\S]{0,30}?\$\s*([\d.,]+)/i,
+    ]
+    for (const pattern of monthlyTotalPatterns) {
+      const match = normalizedText.match(pattern)
+      if (match) {
+        data.monthlyTotal = parseAmount(match[1])
         fieldsExtracted++
         break
       }

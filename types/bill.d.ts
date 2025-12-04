@@ -50,6 +50,7 @@ export interface Bill {
   
   // Valores monetarios
   totalAmount?: number
+  monthlyTotal?: number // Total del mes sin incluir tasa de seguridad
   energyCharge?: number
   cleaningService?: number
   publicLighting?: number
@@ -95,6 +96,7 @@ export interface BillFormData {
   
   // Valores monetarios
   totalAmount?: number
+  monthlyTotal?: number // Total del mes sin incluir tasa de seguridad
   energyCharge?: number
   cleaningService?: number
   publicLighting?: number
