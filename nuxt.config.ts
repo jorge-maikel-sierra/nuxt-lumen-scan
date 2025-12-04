@@ -13,6 +13,11 @@ export default defineNuxtConfig({
   // Habilitar páginas explícitamente
   pages: true,
 
+  // Configuración de Nitro para generar SPA estático
+  nitro: {
+    preset: 'static'
+  },
+
   // Módulos
   modules: [
     '@pinia/nuxt',
