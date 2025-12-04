@@ -27,3 +27,5 @@ logs
 !.env.example
 
 .github/
+.vercel
+.env*.local
