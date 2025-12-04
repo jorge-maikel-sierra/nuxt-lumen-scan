@@ -471,18 +471,20 @@ export function useBillExtractor() {
     }
 
     // Alumbrado público
-    // En Air-e puede aparecer junto con el valor de la tasa de seguridad
-    // Buscar "$74.699\nTasa de Seguridad" -> ese es alumbrado en algunas facturas
-    // O buscar después de "Impuesto Alumbrado Público"
+    // En Air-e el valor $74.699 aparece ANTES de "Tasa de Seguridad"
+    // Estructura: "...Alumbrado...\n$74.699\nTasa de Seguridad..."
+    // El patrón busca un valor $ que preceda a "Tasa de Seguridad"
     const lightingPatterns = [
+      // Patrón principal: valor $ antes de "Tasa de Seguridad" (máximo 50 caracteres de diferencia)
+      /\$\s*([\d.,]+)\s*\n[\s\S]{0,50}?Tasa de Seguridad/i,
+      // Alternativa: buscar el formato específico con salto de línea
+      /\$\s*([\d.,]+)\s*\n\s*Tasa de Seguridad/i,
+      // Fallback para el patrón original comentado
       new RegExp('Impuesto Alumbrado P[úu]blico[^$]*\\$\\s*([\\d.,]+)', 'i'),
-      new RegExp('Alumbrado P[úu]blico[^$]*\\$\\s*([\\d.,]+)', 'i'),
-      // En Air-e a veces el valor aparece antes de la etiqueta
-      /\$\s*([\d.,]+)\s*\n?\s*Tasa de Seguridad/i,
     ]
     for (const pattern of lightingPatterns) {
       const match = normalizedText.match(pattern)
-      if (match) {
+      if (match && match[1]) {
         data.publicLighting = parseAmount(match[1])
         fieldsExtracted++
         break
@@ -490,16 +492,20 @@ export function useBillExtractor() {
     }
 
     // Tasa de seguridad
-    // Buscar el valor que aparece cerca de "Tasa de Seguridad"
-    // El patrón "$74.699\nTasa de Seguridad" sugiere que el valor está ANTES
+    // En Air-e el valor $0 aparece DESPUÉS de "Tasa de Seguridad"
+    // Estructura: "Tasa de Seguridad\n)8(\n$0\nTotal Mes..."
+    // El patrón busca un valor $ que suceda a "Tasa de Seguridad" pero ANTES de "Total Mes"
     const securityPatterns = [
-      /Tasa de Seguridad\s*[)\s]*\n?\s*\d+\s*\n?\s*\(\s*\n?\s*\$?\s*([\d.,]+)/i,
-      /\$\s*([\d.,]+)\s*\n?\s*Tasa de Seguridad/i,
-      new RegExp('Tasa de Seguridad[^$]*\\$\\s*([\\d.,]+)', 'i'),
+      // Patrón principal: "Tasa de Seguridad" seguido dentro de ~30 caracteres de $
+      /Tasa de Seguridad[\s\S]{0,30}?\$\s*([\d.,]+)/i,
+      // Alternativa: con salto de línea directo
+      /Tasa de Seguridad\s*[)\s]*\n?\s*\d*\s*\n?\s*\(?\s*\n?\s*\$?\s*([\d.,]+)/i,
+      // Fallback: más permisivo
+      /Tasa de Seguridad[\s\S]{0,50}?\$\s*([\d.,]+)/i,
     ]
     for (const pattern of securityPatterns) {
       const match = normalizedText.match(pattern)
-      if (match) {
+      if (match && match[1]) {
         data.securityFee = parseAmount(match[1])
         fieldsExtracted++
         break
