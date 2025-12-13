@@ -175,7 +175,10 @@
         </div>
 
         <!-- Botón de Google -->
-        <GoogleLoginButton />
+        <!-- ClientOnly evita problemas de hidratación SSR/Cliente -->
+        <ClientOnly>
+          <GoogleLoginButton />
+        </ClientOnly>
       </form>
     </div>
   </div>
