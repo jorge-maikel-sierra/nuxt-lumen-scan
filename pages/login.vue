@@ -38,18 +38,31 @@
             <label for="password" class="block text-sm font-medium text-gray-700">
               Contraseña
             </label>
-            <Field
-              id="password"
-              v-model="password"
-              name="password"
-              type="password"
-              autocomplete="current-password"
-              :class="[
-                'mt-1 appearance-none relative block w-full px-3 py-2 border rounded-md placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm',
-                errors.password ? 'border-red-300' : 'border-gray-300'
-              ]"
-              placeholder="••••••••"
-            />
+            <div class="relative mt-1">
+              <Field
+                id="password"
+                v-model="password"
+                name="password"
+                :type="showPassword ? 'text' : 'password'"
+                autocomplete="current-password"
+                :class="[
+                  'appearance-none relative block w-full px-3 py-2 pr-10 border rounded-md placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm',
+                  errors.password ? 'border-red-300' : 'border-gray-300'
+                ]"
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 rounded p-1"
+                :aria-label="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                @click="showPassword = !showPassword"
+              >
+                <UIcon
+                  :name="showPassword ? 'i-heroicons-eye-slash-20-solid' : 'i-heroicons-eye-20-solid'"
+                  class="w-5 h-5"
+                />
+              </button>
+            </div>
             <ErrorMessage name="password" class="mt-1 text-sm text-red-600" />
           </div>
         </div>
@@ -176,6 +189,7 @@ const router = useRouter()
 const errorMessage = ref<string | null>(null)
 const isSubmitting = ref(false)
 const rememberMe = ref(false)
+const showPassword = ref(false)
 
 // Esquema de validación
 const schema = yup.object({
