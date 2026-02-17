@@ -3,9 +3,7 @@
     <div class="mb-6 flex items-center justify-between">
       <div>
         <h1 class="text-3xl font-bold text-gray-900">Mis Suministros</h1>
-        <p class="mt-2 text-sm text-gray-600">
-          Administra tus puntos de suministro (medidores)
-        </p>
+        <p class="mt-2 text-sm text-gray-600">Administra tus puntos de suministro (medidores)</p>
       </div>
       <NuxtLink
         to="/supply-points/new"
@@ -27,11 +25,23 @@
 
     <!-- Lista vacía -->
     <div v-else-if="store.supplyPoints.length === 0" class="text-center py-12">
-      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+      <svg
+        class="mx-auto h-12 w-12 text-gray-400"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+        />
       </svg>
       <h3 class="mt-2 text-sm font-medium text-gray-900">No hay suministros registrados</h3>
-      <p class="mt-1 text-sm text-gray-500">Registra tu primer punto de suministro para comenzar.</p>
+      <p class="mt-1 text-sm text-gray-500">
+        Registra tu primer punto de suministro para comenzar.
+      </p>
       <div class="mt-6">
         <NuxtLink
           to="/supply-points/new"
@@ -52,9 +62,21 @@
         <NuxtLink :to="`/supply-points/${sp.id}`" class="block p-6">
           <div class="flex items-start justify-between">
             <div class="flex items-center gap-3">
-              <div class="h-10 w-10 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-sm">
-                <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              <div
+                class="h-10 w-10 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-sm"
+              >
+                <svg
+                  class="h-5 w-5 text-white"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 10V3L4 14h7v7l9-11h-7z"
+                  />
                 </svg>
               </div>
               <div>
@@ -80,9 +102,24 @@
 
           <div class="mt-4 space-y-2">
             <div class="flex items-center text-sm text-gray-600">
-              <svg class="h-4 w-4 text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              <svg
+                class="h-4 w-4 text-gray-400 mr-2"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                />
               </svg>
               <span class="truncate">{{ sp.address }}</span>
             </div>
@@ -102,11 +139,11 @@
 
 <script setup lang="ts">
 definePageMeta({
-  middleware: 'auth',
+  middleware: 'auth'
 })
 
 useHead({
-  title: 'Mis Suministros - Lumen Scan',
+  title: 'Mis Suministros - Lumen Scan'
 })
 
 const store = useSupplyPointsStore()

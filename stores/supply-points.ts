@@ -13,7 +13,7 @@ export const useSupplyPointsStore = defineStore('supply-points', {
     supplyPoints: [],
     currentSupplyPoint: null,
     loading: false,
-    error: null,
+    error: null
   }),
 
   getters: {
@@ -42,10 +42,10 @@ export const useSupplyPointsStore = defineStore('supply-points', {
      * Obtener punto de suministro por NIC
      */
     getByNic:
-      (state) =>
+      state =>
       (nic: string): SupplyPoint | undefined => {
         return state.supplyPoints.find(sp => sp.nic === nic)
-      },
+      }
   },
 
   actions: {
@@ -93,8 +93,7 @@ export const useSupplyPointsStore = defineStore('supply-points', {
         const axiosErr = err as {
           response?: { status?: number; data?: { message?: string } }
         }
-        this.error =
-          axiosErr.response?.data?.message || 'Error al cargar el punto de suministro'
+        this.error = axiosErr.response?.data?.message || 'Error al cargar el punto de suministro'
         return null
       } finally {
         this.loading = false
@@ -117,19 +116,21 @@ export const useSupplyPointsStore = defineStore('supply-points', {
         return newSupplyPoint
       } catch (err: unknown) {
         const axiosErr = err as {
-          response?: { status?: number; data?: { message?: string; errors?: Record<string, string[]> } }
+          response?: {
+            status?: number
+            data?: { message?: string; errors?: Record<string, string[]> }
+          }
         }
         if (axiosErr.response?.status === 422) {
           const errors = axiosErr.response.data?.errors
           if (errors) {
             const firstError = Object.values(errors)[0]
-            this.error = Array.isArray(firstError) ? firstError[0] ?? null : String(firstError)
+            this.error = Array.isArray(firstError) ? (firstError[0] ?? null) : String(firstError)
           } else {
             this.error = axiosErr.response.data?.message ?? 'Datos inválidos'
           }
         } else {
-          this.error =
-            axiosErr.response?.data?.message ?? 'Error al crear el punto de suministro'
+          this.error = axiosErr.response?.data?.message ?? 'Error al crear el punto de suministro'
         }
         return null
       } finally {
@@ -196,8 +197,7 @@ export const useSupplyPointsStore = defineStore('supply-points', {
         const axiosErr = err as {
           response?: { data?: { message?: string } }
         }
-        this.error =
-          axiosErr.response?.data?.message || 'Error al eliminar el punto de suministro'
+        this.error = axiosErr.response?.data?.message || 'Error al eliminar el punto de suministro'
         return false
       } finally {
         this.loading = false
@@ -215,7 +215,7 @@ export const useSupplyPointsStore = defineStore('supply-points', {
         // Actualizar estado local
         this.supplyPoints = this.supplyPoints.map(sp => ({
           ...sp,
-          isPrimary: sp.id === id,
+          isPrimary: sp.id === id
         }))
 
         return true
@@ -224,8 +224,7 @@ export const useSupplyPointsStore = defineStore('supply-points', {
           response?: { data?: { message?: string } }
         }
         this.error =
-          axiosErr.response?.data?.message ||
-          'Error al establecer punto de suministro principal'
+          axiosErr.response?.data?.message || 'Error al establecer punto de suministro principal'
         return false
       }
     },
@@ -235,6 +234,6 @@ export const useSupplyPointsStore = defineStore('supply-points', {
      */
     clearError() {
       this.error = null
-    },
-  },
+    }
+  }
 })

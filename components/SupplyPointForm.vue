@@ -185,7 +185,7 @@
           :disabled="store.loading"
           class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50"
         >
-          {{ store.loading ? 'Guardando...' : (supplyPointId ? 'Actualizar' : 'Crear') }}
+          {{ store.loading ? 'Guardando...' : supplyPointId ? 'Actualizar' : 'Crear' }}
         </button>
       </div>
     </form>
@@ -218,7 +218,7 @@ const form = reactive<SupplyPointFormData>({
   city: props.initialData?.city || '',
   department: props.initialData?.department || '',
   accountHolder: props.initialData?.accountHolder || '',
-  accountNumber: props.initialData?.accountNumber || '',
+  accountNumber: props.initialData?.accountNumber || ''
 })
 
 const providers = [
@@ -235,17 +235,42 @@ const providers = [
   'EBSA',
   'ENERTOLIMA',
   'CEO',
-  'Otro',
+  'Otro'
 ]
 
 const departments = [
-  'Amazonas', 'Antioquia', 'Arauca', 'Atlántico', 'Bolívar',
-  'Boyacá', 'Caldas', 'Caquetá', 'Casanare', 'Cauca',
-  'Cesar', 'Chocó', 'Córdoba', 'Cundinamarca', 'Guainía',
-  'Guaviare', 'Huila', 'La Guajira', 'Magdalena', 'Meta',
-  'Nariño', 'Norte de Santander', 'Putumayo', 'Quindío',
-  'Risaralda', 'San Andrés y Providencia', 'Santander', 'Sucre',
-  'Tolima', 'Valle del Cauca', 'Vaupés', 'Vichada',
+  'Amazonas',
+  'Antioquia',
+  'Arauca',
+  'Atlántico',
+  'Bolívar',
+  'Boyacá',
+  'Caldas',
+  'Caquetá',
+  'Casanare',
+  'Cauca',
+  'Cesar',
+  'Chocó',
+  'Córdoba',
+  'Cundinamarca',
+  'Guainía',
+  'Guaviare',
+  'Huila',
+  'La Guajira',
+  'Magdalena',
+  'Meta',
+  'Nariño',
+  'Norte de Santander',
+  'Putumayo',
+  'Quindío',
+  'Risaralda',
+  'San Andrés y Providencia',
+  'Santander',
+  'Sucre',
+  'Tolima',
+  'Valle del Cauca',
+  'Vaupés',
+  'Vichada'
 ]
 
 const handleSubmit = async () => {

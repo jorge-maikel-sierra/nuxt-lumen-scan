@@ -1,9 +1,17 @@
 <template>
   <div>
     <div class="mb-6">
-      <NuxtLink to="/supply-points" class="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1">
+      <NuxtLink
+        to="/supply-points"
+        class="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1"
+      >
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M15 19l-7-7 7-7"
+          />
         </svg>
         Volver a suministros
       </NuxtLink>
@@ -24,7 +32,9 @@
       <div class="flex items-start justify-between mb-6">
         <div>
           <h1 class="text-3xl font-bold text-gray-900">NIC: {{ supplyPoint.nic }}</h1>
-          <p class="mt-1 text-sm text-gray-600">{{ supplyPoint.serviceProvider }} • Estrato {{ supplyPoint.stratum }}</p>
+          <p class="mt-1 text-sm text-gray-600">
+            {{ supplyPoint.serviceProvider }} • Estrato {{ supplyPoint.stratum }}
+          </p>
         </div>
         <div class="flex items-center gap-2">
           <span
@@ -111,7 +121,12 @@
               class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
             >
               <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+                />
               </svg>
               Subir factura
             </NuxtLink>
@@ -120,7 +135,12 @@
               class="inline-flex items-center px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 text-sm"
             >
               <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
               </svg>
               Nueva reclamación
             </NuxtLink>
@@ -148,7 +168,7 @@
 
 <script setup lang="ts">
 definePageMeta({
-  middleware: 'auth',
+  middleware: 'auth'
 })
 
 const route = useRoute()
@@ -162,10 +182,8 @@ const supplyPoint = computed(() => store.currentSupplyPoint)
 
 useHead({
   title: computed(() =>
-    supplyPoint.value
-      ? `NIC ${supplyPoint.value.nic} - Lumen Scan`
-      : 'Suministro - Lumen Scan'
-  ),
+    supplyPoint.value ? `NIC ${supplyPoint.value.nic} - Lumen Scan` : 'Suministro - Lumen Scan'
+  )
 })
 
 onMounted(() => {
