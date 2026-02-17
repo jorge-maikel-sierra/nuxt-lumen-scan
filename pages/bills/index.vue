@@ -121,6 +121,27 @@
           </NuxtLink>
         </li>
       </ul>
+
+      <!-- Paginación -->
+      <div v-if="lastPage > 1" class="flex items-center justify-between px-4 py-3 border-t border-gray-200 sm:px-6">
+        <button
+          :disabled="currentPage <= 1"
+          class="px-3 py-1 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          @click="fetchBills(currentPage - 1)"
+        >
+          Anterior
+        </button>
+        <span class="text-sm text-gray-700">
+          Página {{ currentPage }} de {{ lastPage }}
+        </span>
+        <button
+          :disabled="currentPage >= lastPage"
+          class="px-3 py-1 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          @click="fetchBills(currentPage + 1)"
+        >
+          Siguiente
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -142,6 +163,8 @@ const { extractBillData } = useBillExtractor()
 const bills = ref<Bill[]>([])
 const loading = ref(true)
 const error = ref<string | null>(null)
+const currentPage = ref(1)
+const lastPage = ref(1)
 
 // Formatear moneda
 const formatCurrency = (amount?: number): string => {
@@ -163,16 +186,25 @@ const formatDate = (date?: string): string => {
   })
 }
 
-// Cargar facturas
-const fetchBills = async () => {
+// Cargar facturas (paginadas)
+const fetchBills = async (page = 1) => {
   loading.value = true
   error.value = null
-  
+
   try {
-    const response = await $api.get<Bill[] | { data: Bill[] }>('/api/bills')
-    // El backend puede devolver un array directamente o { data: [...] }
-    const rawBills = Array.isArray(response.data) ? response.data : (response.data.data || [])
-    
+    // API devuelve formato AdonisJS: { meta: { total, per_page, current_page, last_page, ... }, data: [...] }
+    const response = await $api.get('/api/bills', { params: { page, limit: 20 } })
+    const responseData = response.data
+
+    // Extraer bills del formato paginado
+    const rawBills: Bill[] = Array.isArray(responseData) ? responseData : (responseData.data || [])
+
+    // Guardar metadata de paginación si existe
+    if (responseData.meta) {
+      currentPage.value = responseData.meta.current_page || page
+      lastPage.value = responseData.meta.last_page || 1
+    }
+
     // Extraer datos del OCR para cada factura que lo necesite
     bills.value = rawBills.map((rawBill: Bill) => {
       if (rawBill.fullTextDetected && !rawBill.serviceProvider) {
@@ -183,8 +215,13 @@ const fetchBills = async () => {
     })
   } catch (err: unknown) {
     console.error('Error al cargar facturas:', err)
-    const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
-    error.value = message || 'Error al cargar las facturas'
+    const axiosErr = err as { response?: { status?: number; data?: { message?: string; error?: string } } }
+
+    if (axiosErr.response?.status === 429) {
+      error.value = axiosErr.response.data?.message || 'Demasiadas solicitudes. Intenta de nuevo en unos momentos.'
+    } else {
+      error.value = axiosErr.response?.data?.message || 'Error al cargar las facturas'
+    }
   } finally {
     loading.value = false
   }
