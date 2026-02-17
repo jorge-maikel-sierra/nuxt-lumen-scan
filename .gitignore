@@ -29,3 +29,6 @@ logs
 .github/
 .vercel
 .env*.local
+
+# Claude AI
+.claude/
