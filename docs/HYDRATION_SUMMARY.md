@@ -5,10 +5,10 @@
 Cuando intentabas hacer login con Google, aparecían estos warnings en la consola:
 
 ```
-[nuxt/hints:hydration] Component AuthGoogleLoginButton seems to have 
+[nuxt/hints:hydration] Component AuthGoogleLoginButton seems to have
 different html pre and post-hydration.
 
-[nuxt/hints:hydration] Component login seems to have different 
+[nuxt/hints:hydration] Component login seems to have different
 html pre and post-hydration.
 ```
 
@@ -28,11 +28,13 @@ Aunque el botón funcionaba, Vue detectaba inconsistencias entre lo que se rende
 ```
 
 **El problema:**
+
 - En el **servidor**: `isLoading = false` → Se renderiza "Continuar con Google"
 - En el **cliente**: `isLoading = false` → Se renderiza "Continuar con Google"
 - Pero Vue esperaba HTML idéntico entre ambos, y había ligeras diferencias
 
 Esto ocurría porque:
+
 1. Tu app usa `ssr: false` (SPA mode)
 2. El componente tiene estado reactivo (`isLoading`)
 3. Vue compara el HTML pre-generado con el del cliente
@@ -43,12 +45,14 @@ Esto ocurría porque:
 ## ✅ La Solución
 
 ### Antes (❌ Con error):
+
 ```vue
 <!-- En pages/login.vue y pages/register.vue -->
 <GoogleLoginButton />
 ```
 
 ### Después (✅ Sin error):
+
 ```vue
 <!-- En pages/login.vue y pages/register.vue -->
 <ClientOnly>
@@ -97,7 +101,7 @@ Esto ocurría porque:
 ✅ pages/login.vue
    └─ Línea 178: Envolver GoogleLoginButton en <ClientOnly>
 
-✅ pages/register.vue  
+✅ pages/register.vue
    └─ Línea 178: Envolver GoogleLoginButton en <ClientOnly>
 
 ✅ HYDRATION_FIX.md (NUEVO)
@@ -117,8 +121,9 @@ Esto ocurría porque:
 ### Resultado Esperado:
 
 ❌ **ANTES**: Ves estos warnings:
+
 ```
-[nuxt/hints:hydration] Component AuthGoogleLoginButton seems to have 
+[nuxt/hints:hydration] Component AuthGoogleLoginButton seems to have
 different html pre and post-hydration.
 ```
 
@@ -159,6 +164,7 @@ Para más detalles técnicos (4 soluciones diferentes, casos de uso, referencias
 ### ¿Cuándo usar `<ClientOnly>`?
 
 Usa `<ClientOnly>` cuando:
+
 - ✅ Componente con estado que varía en tiempo de ejecución
 - ✅ Componente que usa APIs del navegador (`window`, `localStorage`)
 - ✅ Componente de terceros (como Google Sign-In) que no es SSR-friendly

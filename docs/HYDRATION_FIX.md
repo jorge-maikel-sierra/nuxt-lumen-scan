@@ -3,10 +3,10 @@
 ## 🚨 Error Identificado
 
 ```
-[nuxt/hints:hydration] Component AuthGoogleLoginButton seems to have different 
+[nuxt/hints:hydration] Component AuthGoogleLoginButton seems to have different
 html pre and post-hydration. Please make sure you don't have any hydration issue.
 
-[nuxt/hints:hydration] Component login seems to have different 
+[nuxt/hints:hydration] Component login seems to have different
 html pre and post-hydration. Please make sure you don't have any hydration issue.
 ```
 
@@ -25,6 +25,7 @@ El error específicamente se debe a:
 ### En tu caso específico:
 
 En `GoogleLoginButton.vue`:
+
 ```vue
 <span v-if="!isLoading">Continuar con Google</span>
 <span v-else class="flex items-center">
@@ -45,12 +46,14 @@ La forma más simple es envolver el componente problemático en `<ClientOnly>`:
 **Archivo: `pages/login.vue`**
 
 Cambiar:
+
 ```vue
 <!-- Botón de Google -->
 <GoogleLoginButton />
 ```
 
 Por:
+
 ```vue
 <!-- Botón de Google -->
 <ClientOnly>
@@ -59,6 +62,7 @@ Por:
 ```
 
 ### Explicación:
+
 - `<ClientOnly>` es un componente de Nuxt que renderiza el contenido **solo en el cliente**
 - Evita toda comparación de hidratación porque el servidor nunca lo renderiza
 - Perfecto cuando tienes componentes con estado que dependen del cliente
@@ -149,7 +153,7 @@ export default defineNuxtConfig({
 
   // Deshabilitar hints de hidratación
   experimental: {
-    noScripts: false,
+    noScripts: false
   },
 
   // O configurar específicamente
@@ -196,11 +200,11 @@ Si quieres mantener los componentes como están, asegúrate de que el estado sea
 import { ref, onMounted } from 'vue'
 
 const isLoading = ref(false)
-const mounted = ref(false)  // ← IMPORTANTE
+const mounted = ref(false) // ← IMPORTANTE
 const config = useRuntimeConfig()
 
 onMounted(() => {
-  mounted.value = true  // Renderizar solo después de montar en cliente
+  mounted.value = true // Renderizar solo después de montar en cliente
 })
 
 const handleGoogleLogin = () => {
@@ -212,7 +216,8 @@ const handleGoogleLogin = () => {
 </script>
 ```
 
-**Explicación**: 
+**Explicación**:
+
 - `mounted` empieza en `false`
 - En el servidor, el botón **no se renderiza** (`v-if="mounted"` es falso)
 - En el cliente, `onMounted` ejecuta y pone `mounted = true`
@@ -222,12 +227,12 @@ const handleGoogleLogin = () => {
 
 ## 📊 Comparativa de Soluciones
 
-| Solución | Dificultad | Recomendación | Notas |
-|----------|-----------|--------------|-------|
-| **ClientOnly** | ⭐ Muy fácil | ✅ USAR ESTA | Simple, limpia, funciona perfectamente |
-| **Suspense + Async** | ⭐⭐ Fácil | ✅ Buena alternativa | Requiere más configuración |
-| **Deshabilitar hints** | ⭐ Muy fácil | ❌ NO usar | Solo silencia warnings |
-| **Sincronizar estado** | ⭐⭐⭐ Difícil | ⚠️ Último recurso | Requiere cambios en múltiples componentes |
+| Solución               | Dificultad     | Recomendación        | Notas                                     |
+| ---------------------- | -------------- | -------------------- | ----------------------------------------- |
+| **ClientOnly**         | ⭐ Muy fácil   | ✅ USAR ESTA         | Simple, limpia, funciona perfectamente    |
+| **Suspense + Async**   | ⭐⭐ Fácil     | ✅ Buena alternativa | Requiere más configuración                |
+| **Deshabilitar hints** | ⭐ Muy fácil   | ❌ NO usar           | Solo silencia warnings                    |
+| **Sincronizar estado** | ⭐⭐⭐ Difícil | ⚠️ Último recurso    | Requiere cambios en múltiples componentes |
 
 ---
 
@@ -306,6 +311,7 @@ Nuxt 4 con `ssr: false` genera una Single Page Application (SPA), pero intername
 ### ¿Cuándo usar `<ClientOnly>`?
 
 Usa `<ClientOnly>` cuando:
+
 - El componente tiene estado que varía entre SSR y cliente
 - El componente usa APIs del navegador (`window`, `localStorage`, etc.)
 - El componente tiene contenido que depende del tiempo de ejecución
@@ -314,6 +320,7 @@ Usa `<ClientOnly>` cuando:
 ### ¿Es malo usar `<ClientOnly>`?
 
 **No**, es una solución legítima y recomendada. Es especialmente útil para:
+
 - Componentes de terceros que no son SSR-friendly
 - Componentes que requieren hidratación sincronizada
 - Componentes que usan APIs del navegador

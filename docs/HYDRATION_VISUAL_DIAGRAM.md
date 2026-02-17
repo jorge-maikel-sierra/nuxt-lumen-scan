@@ -16,7 +16,7 @@
               ↓
     🌐 Se envía HTML al navegador
               ↓
-    
+
 2️⃣  CLIENTE (Navegador recibe HTML y lo renderiza)
     ┌────────────────────────────────────────┐
     │  <GoogleLoginButton />                 │
@@ -24,7 +24,7 @@
     │    HTML: <button>Continuar con Google</button>  │
     └────────────────────────────────────────┘
               ↓
-    
+
 3️⃣  HIDRATACIÓN (Vue compara SSR vs Cliente)
     ┌────────────────────────────────────────┐
     │  ¿HTML del servidor == HTML del cliente? │
@@ -63,7 +63,7 @@ Posibles razones:
               ↓
     🌐 Se envía HTML (vacío) al navegador
               ↓
-    
+
 2️⃣  CLIENTE (Navegador renderiza el componente)
     ┌────────────────────────────────────────┐
     │  <ClientOnly>                          │
@@ -76,7 +76,7 @@ Posibles razones:
     │  Botón renderizado en el cliente ✅   │
     └────────────────────────────────────────┘
               ↓
-    
+
 3️⃣  HIDRATACIÓN (Vue compara SSR vs Cliente)
     ┌────────────────────────────────────────┐
     │  ¿HTML del servidor == HTML del cliente? │
@@ -151,6 +151,7 @@ TIEMPO ────────────────────────�
 ## 🎯 Conceptos Clave
 
 ### ¿Qué es SSR (Server-Side Rendering)?
+
 ```
 Usuario hace request
        ↓
@@ -164,6 +165,7 @@ Cliente "hidrata" (conecta JavaScript con HTML)
 ```
 
 ### ¿Qué es Hidratación?
+
 ```
 Vue en el cliente:
 1. Recibe HTML del servidor
@@ -174,6 +176,7 @@ Vue en el cliente:
 ```
 
 ### ¿Cómo lo resuelve ClientOnly?
+
 ```
 <ClientOnly>
   - NO se renderiza en servidor
@@ -221,17 +224,19 @@ Vue en el cliente:
 ## 🧪 Antes vs Después - Screenshot Conceptual
 
 ### ANTES ❌
+
 ```
 Console Output:
 ──────────────
 ✨ Nuxt DevTools
-[nuxt/hints:hydration] Component AuthGoogleLoginButton seems to 
+[nuxt/hints:hydration] Component AuthGoogleLoginButton seems to
 have different html pre and post-hydration ← ⚠️ ERROR AQUÍ
-[nuxt/hints:hydration] Component login seems to have different 
+[nuxt/hints:hydration] Component login seems to have different
 html pre and post-hydration ← ⚠️ OTRO ERROR
 ```
 
 ### DESPUÉS ✅
+
 ```
 Console Output:
 ──────────────
@@ -257,7 +262,7 @@ Console Output:
 // Para componentes con estado, APIs del navegador, o servicios externos:
 <ClientOnly>
   <ComponenteProblematico />
-  
+
   <!-- Fallback mientras carga (opcional) -->
   <template #fallback>
     <div>Cargando...</div>

@@ -20,6 +20,7 @@ Esta guía te ayudará a depurar la aplicación Nuxt Lumen Scan paso a paso.
 ## 1. Prerrequisitos
 
 ### Verificar que el backend está corriendo
+
 ```bash
 # Verificar que el backend Lumen está disponible
 curl http://localhost:3333/health
@@ -29,6 +30,7 @@ open http://localhost:3333/health
 ```
 
 ### Verificar variables de entorno
+
 ```bash
 # Ver el archivo .env
 cat .env
@@ -38,6 +40,7 @@ grep NUXT_PUBLIC_API_URL .env
 ```
 
 ### Iniciar el servidor de desarrollo
+
 ```bash
 npm run dev
 ```
@@ -101,27 +104,31 @@ Crea el archivo `.vscode/launch.json`:
 ### 3.1 Acceder a DevTools
 
 Nuxt DevTools ya está habilitado en `nuxt.config.ts`:
+
 ```typescript
-devtools: { enabled: true }
+devtools: {
+  enabled: true
+}
 ```
 
 Para abrirlo:
+
 - **Atajo de teclado**: `Shift + Alt + D` (o `Shift + Option + D` en Mac)
 - **Desde el navegador**: Presiona el ícono flotante de Nuxt en la parte inferior de la pantalla
 
 ### 3.2 Pestañas útiles de DevTools
 
-| Pestaña | Uso |
-|---------|-----|
-| **Overview** | Vista general del proyecto |
+| Pestaña        | Uso                               |
+| -------------- | --------------------------------- |
+| **Overview**   | Vista general del proyecto        |
 | **Components** | Inspeccionar árbol de componentes |
-| **Pages** | Ver rutas definidas |
-| **State** | Inspeccionar estado de Pinia |
-| **Imports** | Ver auto-imports disponibles |
-| **Modules** | Módulos instalados |
-| **Timeline** | Eventos y cambios de estado |
-| **Hooks** | Hooks de Nuxt |
-| **Network** | Peticiones de red |
+| **Pages**      | Ver rutas definidas               |
+| **State**      | Inspeccionar estado de Pinia      |
+| **Imports**    | Ver auto-imports disponibles      |
+| **Modules**    | Módulos instalados                |
+| **Timeline**   | Eventos y cambios de estado       |
+| **Hooks**      | Hooks de Nuxt                     |
+| **Network**    | Peticiones de red                 |
 
 ### 3.3 Inspeccionar componentes
 
@@ -140,6 +147,7 @@ Para abrirlo:
 ### 4.1 Console Logs Estructurados
 
 El plugin de Axios ya tiene logs en desarrollo. Verás en la consola:
+
 ```
 [API] POST /api/bills
 [API] Auth: Bearer ***
@@ -151,17 +159,19 @@ El plugin de Axios ya tiene logs en desarrollo. Verás en la consola:
 ```typescript
 // En cualquier componente o composable
 console.log('[DEBUG] Estado actual:', { variable })
-console.table(arrayData)  // Para arrays
-console.dir(object, { depth: null })  // Para objetos anidados
+console.table(arrayData) // Para arrays
+console.dir(object, { depth: null }) // Para objetos anidados
 ```
 
 ### 4.3 Vue DevTools (Navegador)
 
 Instala la extensión Vue DevTools:
+
 - [Chrome](https://chrome.google.com/webstore/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
 - [Firefox](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
 
 Luego:
+
 1. Abre DevTools del navegador (F12)
 2. Ve a la pestaña "Vue"
 3. Inspecciona componentes, estado y eventos
@@ -171,7 +181,7 @@ Luego:
 ```typescript
 // En cualquier archivo .ts o .vue
 const handleUpload = async () => {
-  debugger  // El navegador se detendrá aquí
+  debugger // El navegador se detendrá aquí
   const uploadData = new FormData()
   // ...
 }
@@ -211,6 +221,7 @@ if (token) {
 ### 5.3 Interceptar peticiones con breakpoints
 
 En Chrome/Edge:
+
 1. Network tab → Click derecho en una petición
 2. "Block request URL" para simular fallos
 3. O usa "Throttling" para simular conexiones lentas
@@ -287,8 +298,11 @@ async login(credentials: LoginCredentials) {
 // En middleware/auth.ts - agregar logs:
 export default defineNuxtRouteMiddleware((to, from) => {
   console.log('[MIDDLEWARE:auth] Navegando a:', to.path)
-  console.log('[MIDDLEWARE:auth] Token:', localStorage.getItem('auth_token') ? 'existe' : 'no existe')
-  
+  console.log(
+    '[MIDDLEWARE:auth] Token:',
+    localStorage.getItem('auth_token') ? 'existe' : 'no existe'
+  )
+
   // ... resto del código
 })
 ```
@@ -312,7 +326,7 @@ curl -H "Authorization: Bearer $TOKEN" http://localhost:3333/auth/me
 const handleUpload = async () => {
   const uploadData = new FormData()
   uploadData.append('image', selectedFile.value as Blob)
-  
+
   // DEBUG: Inspeccionar FormData
   console.log('[UPLOAD] Contenido de FormData:')
   for (const [key, value] of uploadData.entries()) {
@@ -322,7 +336,7 @@ const handleUpload = async () => {
       console.log(`  ${key}:`, value)
     }
   }
-  
+
   // ...
 }
 ```
@@ -406,6 +420,7 @@ kill -9 $(lsof -t -i:3000)
 **Causa**: El servidor de desarrollo no está corriendo o el navegador tiene cache viejo.
 
 **Solución**:
+
 ```bash
 # 1. Limpiar cache
 rm -rf .nuxt .output
@@ -421,12 +436,14 @@ npm run dev
 **Causa**: Token no se envía correctamente o expiró.
 
 **Verificación**:
+
 ```javascript
 // En consola del navegador
 console.log('Token:', localStorage.getItem('auth_token'))
 ```
 
 **Solución**:
+
 1. Verificar que el token existe
 2. Verificar en Network tab que se envía en el header `Authorization`
 3. Si expiró, hacer logout/login nuevamente
@@ -436,12 +453,14 @@ console.log('Token:', localStorage.getItem('auth_token'))
 **Causa**: CORS, servidor no disponible, o timeout.
 
 **Verificación**:
+
 ```bash
 # Verificar que el backend responde
 curl -v http://localhost:3333/health
 ```
 
 **Solución**:
+
 1. Verificar que el backend está corriendo
 2. Verificar `NUXT_PUBLIC_API_URL` en `.env`
 3. Verificar configuración CORS en el backend
@@ -455,6 +474,7 @@ curl -v http://localhost:3333/health
 ### Estado de Pinia no persiste
 
 **Verificación**:
+
 ```javascript
 // Después de login
 console.log('Store:', useAuthStore().isAuthenticated)
@@ -462,6 +482,7 @@ console.log('localStorage:', localStorage.getItem('auth_token'))
 ```
 
 **Solución**:
+
 1. Verificar que `setAuth()` guarda en localStorage
 2. Verificar que `init()` se llama al cargar la app (en el layout)
 

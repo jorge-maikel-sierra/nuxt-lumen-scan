@@ -7,7 +7,9 @@ Cuando un usuario inicia sesión, puede acceder a **TODAS las facturas de todos 
 ## 📋 Raíz del Problema
 
 ### En el Frontend
+
 El frontend obtiene facturas llamando a:
+
 ```typescript
 // pages/bills/index.vue (línea 172)
 const response = await $api.get<Bill[] | { data: Bill[] }>('/api/bills')
@@ -20,12 +22,14 @@ const response = await $api.get<Bill | { data: Bill }>(`/api/bills/${billId.valu
 ```
 
 El Axios plugin en `plugins/axios.ts` **inyecta automáticamente** el token JWT:
+
 ```typescript
 // plugins/axios.ts - El token se agrega a cada request
 'Authorization': `Bearer ${token}`
 ```
 
 ### En el Backend (Lumen/AdonisJS)
+
 El problema está en los **endpoints del API** que NO validan la propiedad de las facturas:
 
 ```
@@ -64,23 +68,23 @@ En cada endpoint que acceda a facturas, agregar validación:
 ```typescript
 // Pseudo-código de la solución
 app.get('/api/bills', (req, res) => {
-  const userId = req.auth.user.id  // Del token JWT
-  
+  const userId = req.auth.user.id // Del token JWT
+
   // Filtrar por usuario autenticado
   const bills = Bill.where('user_id', userId).get()
-  
+
   return res.json(bills)
 })
 
 app.get('/api/bills/:id', (req, res) => {
   const userId = req.auth.user.id
   const billId = req.params.id
-  
+
   // Validar que la factura pertenece al usuario
   const bill = Bill.where('id', billId)
-    .where('user_id', userId)  // ← IMPORTANTE: Filtro de seguridad
+    .where('user_id', userId) // ← IMPORTANTE: Filtro de seguridad
     .firstOrFail()
-  
+
   return res.json(bill)
 })
 ```
@@ -110,15 +114,15 @@ Asegurarse de asociar la factura al usuario autenticado:
 
 ```typescript
 app.post('/api/bills', async (req, res) => {
-  const userId = req.auth.user.id  // Del token JWT
-  
+  const userId = req.auth.user.id // Del token JWT
+
   // Crear factura con user_id
   const bill = await Bill.create({
-    user_id: userId,  // ← IMPORTANTE: Asociar al usuario actual
+    user_id: userId, // ← IMPORTANTE: Asociar al usuario actual
     fullTextDetected: req.body.fullTextDetected,
     imagePath: req.body.imagePath
   })
-  
+
   return res.status(201).json(bill)
 })
 ```
@@ -136,30 +140,26 @@ app.get('/api/bills', async (req, res) => {
 // GET /api/bills/:id - Obtener una factura específica
 app.get('/api/bills/:id', async (req, res) => {
   const userId = req.auth.user.id
-  const bill = await Bill.where('id', req.params.id)
-    .where('user_id', userId)
-    .firstOrFail()
+  const bill = await Bill.where('id', req.params.id).where('user_id', userId).firstOrFail()
   return res.json(bill)
 })
 
 // PUT /api/bills/:id - Actualizar factura
 app.put('/api/bills/:id', async (req, res) => {
   const userId = req.auth.user.id
-  const bill = await Bill.where('id', req.params.id)
-    .where('user_id', userId)
-    .firstOrFail()
-  
-  await bill.update({ /* datos */ })
+  const bill = await Bill.where('id', req.params.id).where('user_id', userId).firstOrFail()
+
+  await bill.update({
+    /* datos */
+  })
   return res.json(bill)
 })
 
 // DELETE /api/bills/:id - Eliminar factura
 app.delete('/api/bills/:id', async (req, res) => {
   const userId = req.auth.user.id
-  const bill = await Bill.where('id', req.params.id)
-    .where('user_id', userId)
-    .firstOrFail()
-  
+  const bill = await Bill.where('id', req.params.id).where('user_id', userId).firstOrFail()
+
   await bill.delete()
   return res.json({ message: 'Factura eliminada' })
 })
@@ -167,10 +167,8 @@ app.delete('/api/bills/:id', async (req, res) => {
 // GET /api/bills/:id/image - Obtener imagen
 app.get('/api/bills/:id/image', async (req, res) => {
   const userId = req.auth.user.id
-  const bill = await Bill.where('id', req.params.id)
-    .where('user_id', userId)
-    .firstOrFail()
-  
+  const bill = await Bill.where('id', req.params.id).where('user_id', userId).firstOrFail()
+
   return res.download(bill.imagePath)
 })
 ```
@@ -178,6 +176,7 @@ app.get('/api/bills/:id/image', async (req, res) => {
 ## 🛡️ Protecciones Adicionales (Defense in Depth)
 
 ### 1. **Middleware de Autorización**
+
 Crear un middleware reutilizable:
 
 ```typescript
@@ -185,15 +184,15 @@ Crear un middleware reutilizable:
 const checkBillOwnership = async (req, res, next) => {
   const userId = req.auth.user.id
   const billId = req.params.id
-  
+
   const bill = await Bill.find(billId)
-  
+
   if (!bill || bill.user_id !== userId) {
-    return res.status(403).json({ 
-      error: 'No tienes acceso a esta factura' 
+    return res.status(403).json({
+      error: 'No tienes acceso a esta factura'
     })
   }
-  
+
   // Pasar la factura en el contexto
   req.bill = bill
   next()
@@ -206,22 +205,24 @@ app.get('/api/bills/:id', checkBillOwnership, (req, res) => {
 ```
 
 ### 2. **Validación de IDs Numéricos**
+
 Asegurarse de que los IDs sean válidos:
 
 ```typescript
 app.get('/api/bills/:id', (req, res) => {
   const { id } = req.params
-  
+
   // Validar que sea número
   if (!Number.isInteger(Number(id))) {
     return res.status(400).json({ error: 'ID inválido' })
   }
-  
+
   // ... resto de la lógica
 })
 ```
 
 ### 3. **Audit Logging**
+
 Registrar accesos a facturas:
 
 ```typescript
@@ -237,21 +238,23 @@ await BillAccessLog.create({
 
 ## 📊 Tabla Comparativa
 
-| Aspecto | Actual (INSEGURO) | Propuesto (SEGURO) |
-|---------|---|---|
-| **Filtrado de bills** | Devuelve todas | Filtra por `user_id` |
-| **Validación de propiedad** | No existe | Validación en cada endpoint |
-| **Acceso a datos** | Cross-user | Solo datos propios |
-| **Nivel de seguridad** | ⛔ Crítico | ✅ Seguro |
+| Aspecto                     | Actual (INSEGURO) | Propuesto (SEGURO)          |
+| --------------------------- | ----------------- | --------------------------- |
+| **Filtrado de bills**       | Devuelve todas    | Filtra por `user_id`        |
+| **Validación de propiedad** | No existe         | Validación en cada endpoint |
+| **Acceso a datos**          | Cross-user        | Solo datos propios          |
+| **Nivel de seguridad**      | ⛔ Crítico        | ✅ Seguro                   |
 
 ## 🚀 Plan de Implementación
 
 ### Fase 1: Preparación (Inmediato)
+
 - [ ] Agregar columna `user_id` a tabla `bills`
 - [ ] Migrar datos existentes (si hay)
 - [ ] Crear índice en `user_id`
 
 ### Fase 2: Cambios en Backend (Crítico)
+
 - [ ] Actualizar `POST /api/bills` para asociar `user_id`
 - [ ] Actualizar `GET /api/bills` para filtrar por usuario
 - [ ] Actualizar `GET /api/bills/:id` con validación
@@ -260,12 +263,14 @@ await BillAccessLog.create({
 - [ ] Actualizar `GET /api/bills/:id/image` con validación
 
 ### Fase 3: Testing
+
 - [ ] Verificar que usuario A no puede ver facturas de usuario B
 - [ ] Verificar que usuario A no puede acceder a `/api/bills/999` si no le pertenece
 - [ ] Verificar que usuario A no puede borrar facturas ajenas
 - [ ] Test con múltiples usuarios en paralelo
 
 ### Fase 4: Deployment
+
 - [ ] Desplegar cambios en staging
 - [ ] Testing en staging
 - [ ] Desplegar en producción
@@ -273,6 +278,7 @@ await BillAccessLog.create({
 ## 📝 Resumen de Cambios en Backend
 
 **Archivo:** `backend/app/Models/Bill.php` (o similar)
+
 ```php
 class Bill {
   // Agregar relación
@@ -283,6 +289,7 @@ class Bill {
 ```
 
 **Archivo:** `backend/app/Http/Controllers/BillController.php`
+
 ```php
 // En CADA método: agregar validación
 $bill = Bill::where('id', $billId)
@@ -302,5 +309,5 @@ $bill = Bill::where('id', $billId)
 
 ## ¿Preguntas?
 
-Si tienes dudas sobre la implementación específica en tu backend (AdonisJS, Lumen, etc.), 
+Si tienes dudas sobre la implementación específica en tu backend (AdonisJS, Lumen, etc.),
 avísame y te ayudo con el código exacto.
