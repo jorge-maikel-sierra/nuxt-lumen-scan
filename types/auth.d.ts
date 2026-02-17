@@ -5,7 +5,7 @@
 export interface User {
   id: string
   email: string
-  name: string
+  fullName: string
   role?: string
   avatar?: string
   createdAt?: string
@@ -20,7 +20,7 @@ export interface LoginCredentials {
 export interface RegisterData {
   email: string
   password: string
-  name: string
+  fullName: string
 }
 
 export interface AuthToken {
