@@ -8,10 +8,7 @@
     </div>
 
     <div class="card">
-      <BillUploadForm
-        @saved="handleSaved"
-        @uploading="handleUploading"
-      />
+      <BillUploadForm @saved="handleSaved" @uploading="handleUploading" />
     </div>
 
     <!-- Loading overlay -->

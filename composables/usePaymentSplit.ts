@@ -76,7 +76,7 @@ export const usePaymentSplit = () => {
         amount: bill.energyCharge,
         isClaimable: true,
         isReclaimed: false,
-        legalBasis: 'Art. 146, Ley 142/94',
+        legalBasis: 'Art. 146, Ley 142/94'
       })
     }
 
@@ -86,7 +86,7 @@ export const usePaymentSplit = () => {
         name: 'Servicio de aseo',
         amount: bill.cleaningService,
         isClaimable: false,
-        isReclaimed: false,
+        isReclaimed: false
       })
     }
 
@@ -96,7 +96,7 @@ export const usePaymentSplit = () => {
         name: 'Alumbrado público',
         amount: bill.publicLighting,
         isClaimable: false,
-        isReclaimed: false,
+        isReclaimed: false
       })
     }
 
@@ -106,7 +106,7 @@ export const usePaymentSplit = () => {
         name: 'Contribución de seguridad',
         amount: bill.securityFee,
         isClaimable: false,
-        isReclaimed: false,
+        isReclaimed: false
       })
     }
 
@@ -121,7 +121,7 @@ export const usePaymentSplit = () => {
           name: 'Otros cargos',
           amount: otherCharges,
           isClaimable: true,
-          isReclaimed: false,
+          isReclaimed: false
         })
       }
     }
@@ -132,7 +132,7 @@ export const usePaymentSplit = () => {
         name: 'Total facturado',
         amount: totalAmount,
         isClaimable: true,
-        isReclaimed: false,
+        isReclaimed: false
       })
     }
 
@@ -144,16 +144,13 @@ export const usePaymentSplit = () => {
    * @param bill Factura a analizar
    * @param selectedConcepts Nombres de conceptos que el usuario quiere reclamar
    */
-  const calculateSplit = (
-    bill: Bill,
-    selectedConcepts: string[] = []
-  ): PaymentSplitResult => {
+  const calculateSplit = (bill: Bill, selectedConcepts: string[] = []): PaymentSplitResult => {
     const concepts = extractConcepts(bill)
 
     // Marcar conceptos seleccionados para reclamación
     const updatedConcepts = concepts.map(concept => ({
       ...concept,
-      isReclaimed: selectedConcepts.includes(concept.name) && concept.isClaimable,
+      isReclaimed: selectedConcepts.includes(concept.name) && concept.isClaimable
     }))
 
     const claimedConcepts = updatedConcepts.filter(c => c.isReclaimed)
@@ -178,7 +175,7 @@ export const usePaymentSplit = () => {
       totalBilledFormatted: formatCurrency(totalBilled),
       totalClaimedFormatted: formatCurrency(totalClaimed),
       obligatoryPaymentFormatted: formatCurrency(obligatoryPayment),
-      estimatedRefundFormatted: formatCurrency(totalClaimed),
+      estimatedRefundFormatted: formatCurrency(totalClaimed)
     }
   }
 
@@ -215,15 +212,15 @@ export const usePaymentSplit = () => {
         amount: fairAmount,
         isClaimable: false,
         isReclaimed: false,
-        legalBasis: 'Consumo promedio histórico',
+        legalBasis: 'Consumo promedio histórico'
       },
       {
         name: 'Exceso por estimación',
         amount: excessAmount,
         isClaimable: true,
         isReclaimed: true,
-        legalBasis: 'Art. 146, Ley 142/94',
-      },
+        legalBasis: 'Art. 146, Ley 142/94'
+      }
     ]
 
     // Agregar otros cargos no energéticos como obligatorios
@@ -235,7 +232,7 @@ export const usePaymentSplit = () => {
         name: 'Otros servicios (aseo, alumbrado, seguridad)',
         amount: nonEnergyCosts,
         isClaimable: false,
-        isReclaimed: false,
+        isReclaimed: false
       })
     }
 
@@ -257,7 +254,7 @@ export const usePaymentSplit = () => {
       totalBilledFormatted: formatCurrency(totalBilled),
       totalClaimedFormatted: formatCurrency(totalClaimed),
       obligatoryPaymentFormatted: formatCurrency(obligatoryPayment),
-      estimatedRefundFormatted: formatCurrency(totalClaimed),
+      estimatedRefundFormatted: formatCurrency(totalClaimed)
     }
   }
 
@@ -271,7 +268,7 @@ export const usePaymentSplit = () => {
       .map(c => ({
         conceptName: c.name,
         amount: c.amount,
-        selected: false,
+        selected: false
       }))
   }
 
@@ -279,6 +276,6 @@ export const usePaymentSplit = () => {
     extractConcepts,
     calculateSplit,
     calculateEstimatedSplit,
-    getClaimOptions,
+    getClaimOptions
   }
 }

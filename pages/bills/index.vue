@@ -3,9 +3,7 @@
     <div class="mb-6 flex items-center justify-between">
       <div>
         <h1 class="text-3xl font-bold text-gray-900">Mis Facturas</h1>
-        <p class="mt-2 text-sm text-gray-600">
-          Historial de facturas procesadas
-        </p>
+        <p class="mt-2 text-sm text-gray-600">Historial de facturas procesadas</p>
       </div>
       <NuxtLink
         to="/bills/upload"
@@ -74,18 +72,37 @@
               <div class="flex items-center justify-between">
                 <div class="flex items-center min-w-0 flex-1">
                   <div class="flex-shrink-0">
-                    <div class="h-12 w-12 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-sm">
-                      <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    <div
+                      class="h-12 w-12 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-sm"
+                    >
+                      <svg
+                        class="h-6 w-6 text-white"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M13 10V3L4 14h7v7l9-11h-7z"
+                        />
                       </svg>
                     </div>
                   </div>
                   <div class="ml-4 min-w-0 flex-1">
                     <div class="flex items-center gap-2">
                       <p class="text-sm font-semibold text-gray-900 truncate">
-                        {{ bill.invoiceNumber ? `Factura #${bill.invoiceNumber}` : `Factura #${bill.id}` }}
+                        {{
+                          bill.invoiceNumber
+                            ? `Factura #${bill.invoiceNumber}`
+                            : `Factura #${bill.id}`
+                        }}
                       </p>
-                      <span v-if="bill.stratum" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                      <span
+                        v-if="bill.stratum"
+                        class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800"
+                      >
                         {{ bill.stratum }}
                       </span>
                     </div>
@@ -112,7 +129,10 @@
                   <p v-else-if="bill.issueDate" class="text-xs text-gray-500 mt-1">
                     {{ formatDate(bill.issueDate) }}
                   </p>
-                  <span v-if="bill.billingPeriod" class="mt-1 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">
+                  <span
+                    v-if="bill.billingPeriod"
+                    class="mt-1 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600"
+                  >
                     {{ bill.billingPeriod }}
                   </span>
                 </div>
@@ -123,7 +143,10 @@
       </ul>
 
       <!-- Paginación -->
-      <div v-if="lastPage > 1" class="flex items-center justify-between px-4 py-3 border-t border-gray-200 sm:px-6">
+      <div
+        v-if="lastPage > 1"
+        class="flex items-center justify-between px-4 py-3 border-t border-gray-200 sm:px-6"
+      >
         <button
           :disabled="currentPage <= 1"
           class="px-3 py-1 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -131,9 +154,7 @@
         >
           Anterior
         </button>
-        <span class="text-sm text-gray-700">
-          Página {{ currentPage }} de {{ lastPage }}
-        </span>
+        <span class="text-sm text-gray-700"> Página {{ currentPage }} de {{ lastPage }} </span>
         <button
           :disabled="currentPage >= lastPage"
           class="px-3 py-1 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -197,7 +218,7 @@ const fetchBills = async (page = 1) => {
     const responseData = response.data
 
     // Extraer bills del formato paginado
-    const rawBills: Bill[] = Array.isArray(responseData) ? responseData : (responseData.data || [])
+    const rawBills: Bill[] = Array.isArray(responseData) ? responseData : responseData.data || []
 
     // Guardar metadata de paginación si existe
     if (responseData.meta) {
@@ -215,10 +236,14 @@ const fetchBills = async (page = 1) => {
     })
   } catch (err: unknown) {
     console.error('Error al cargar facturas:', err)
-    const axiosErr = err as { response?: { status?: number; data?: { message?: string; error?: string } } }
+    const axiosErr = err as {
+      response?: { status?: number; data?: { message?: string; error?: string } }
+    }
 
     if (axiosErr.response?.status === 429) {
-      error.value = axiosErr.response.data?.message || 'Demasiadas solicitudes. Intenta de nuevo en unos momentos.'
+      error.value =
+        axiosErr.response.data?.message ||
+        'Demasiadas solicitudes. Intenta de nuevo en unos momentos.'
     } else {
       error.value = axiosErr.response?.data?.message || 'Error al cargar las facturas'
     }

@@ -30,7 +30,7 @@ export const useBillAnalyzer = () => {
       /IMPEDIMENTO/,
       /PROMEDIO\s*ESTIMADO/,
       /CONSUMO\s*PRESUNTIVO/,
-      /FACTURACI[OÓ]N\s*POR\s*PROMEDIO/,
+      /FACTURACI[OÓ]N\s*POR\s*PROMEDIO/
     ]
 
     // Patrones que indican lectura real
@@ -39,15 +39,11 @@ export const useBillAnalyzer = () => {
       /LECTURA\s*ACTUAL/,
       /LECTURA\s*TOMADA/,
       /CONSUMO\s*REAL/,
-      /MEDICI[OÓ]N\s*DIRECTA/,
+      /MEDICI[OÓ]N\s*DIRECTA/
     ]
 
     // Patrones de promedio
-    const averagePatterns = [
-      /PROMEDIO/,
-      /CONSUMO\s*PROMEDIO/,
-      /HIST[OÓ]RICO\s*PROMEDIO/,
-    ]
+    const averagePatterns = [/PROMEDIO/, /CONSUMO\s*PROMEDIO/, /HIST[OÓ]RICO\s*PROMEDIO/]
 
     const hasEstimated = estimatedPatterns.some(pattern => pattern.test(text))
     const hasReal = realPatterns.some(pattern => pattern.test(text))
@@ -80,17 +76,14 @@ export const useBillAnalyzer = () => {
     const deviation = ((currentKwh - averageKwh) / averageKwh) * 100
     return {
       deviation: Math.round(deviation * 10) / 10,
-      isAtypical: Math.abs(deviation) > 30,
+      isAtypical: Math.abs(deviation) > 30
     }
   }
 
   /**
    * Análisis completo de impugnabilidad de una factura
    */
-  const analyzeBill = (
-    bill: Bill,
-    averageConsumption?: number
-  ): BillImpugnabilityAnalysis => {
+  const analyzeBill = (bill: Bill, averageConsumption?: number): BillImpugnabilityAnalysis => {
     const reasons: string[] = []
     const applicableLaws: string[] = []
     let riskLevel: 'low' | 'medium' | 'high' = 'low'
@@ -100,9 +93,7 @@ export const useBillAnalyzer = () => {
 
     // 2. Facturación estimada (Art. 146)
     if (billingType === 'ESTIMADA') {
-      reasons.push(
-        'La factura fue generada por estimación, no por lectura real del medidor'
-      )
+      reasons.push('La factura fue generada por estimación, no por lectura real del medidor')
       applicableLaws.push('Art. 146, Ley 142/94')
       riskLevel = 'high'
     }
@@ -143,9 +134,7 @@ export const useBillAnalyzer = () => {
 
       // Si hay cargos no identificados significativos (>15% del total)
       if (otherCharges > 0 && otherCharges / bill.totalAmount > 0.15) {
-        reasons.push(
-          `Cargos no identificados por valor significativo en la factura`
-        )
+        reasons.push(`Cargos no identificados por valor significativo en la factura`)
         applicableLaws.push('Art. 148, Ley 142/94')
         if (riskLevel === 'low') riskLevel = 'medium'
       }
@@ -172,17 +161,14 @@ export const useBillAnalyzer = () => {
       billingType,
       riskLevel,
       recommendedAction,
-      applicableLaws,
+      applicableLaws
     }
   }
 
   /**
    * Enriquecer una factura con datos de análisis
    */
-  const enrichBillWithAnalysis = (
-    bill: Bill,
-    averageConsumption?: number
-  ): Bill => {
+  const enrichBillWithAnalysis = (bill: Bill, averageConsumption?: number): Bill => {
     const analysis = analyzeBill(bill, averageConsumption)
 
     return {
@@ -194,7 +180,7 @@ export const useBillAnalyzer = () => {
       consumptionDeviation:
         bill.kwhUsage && averageConsumption
           ? analyzeConsumptionDeviation(bill.kwhUsage, averageConsumption).deviation
-          : undefined,
+          : undefined
     }
   }
 
@@ -202,6 +188,6 @@ export const useBillAnalyzer = () => {
     detectBillingType,
     analyzeConsumptionDeviation,
     analyzeBill,
-    enrichBillWithAnalysis,
+    enrichBillWithAnalysis
   }
 }

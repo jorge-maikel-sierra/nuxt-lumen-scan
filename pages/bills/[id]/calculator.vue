@@ -1,9 +1,17 @@
 <template>
   <div>
     <div class="mb-6">
-      <NuxtLink :to="`/bills/${billId}`" class="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1">
+      <NuxtLink
+        :to="`/bills/${billId}`"
+        class="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1"
+      >
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M15 19l-7-7 7-7"
+          />
         </svg>
         Volver a la factura
       </NuxtLink>
@@ -43,14 +51,25 @@
       <!-- Explicación legal -->
       <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
         <div class="flex items-start gap-3">
-          <svg class="h-5 w-5 text-yellow-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg
+            class="h-5 w-5 text-yellow-600 mt-0.5 flex-shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
           </svg>
           <div class="text-sm text-yellow-800">
             <p class="font-semibold mb-1">Art. 155, Ley 142 de 1994</p>
             <p>
-              Al presentar un recurso contra la factura, usted debe cancelar oportunamente las sumas que <strong>NO</strong> sean objeto de recurso.
-              De lo contrario, la empresa puede declarar inadmisible su reclamación.
+              Al presentar un recurso contra la factura, usted debe cancelar oportunamente las sumas
+              que <strong>NO</strong> sean objeto de recurso. De lo contrario, la empresa puede
+              declarar inadmisible su reclamación.
             </p>
           </div>
         </div>
@@ -66,7 +85,11 @@
             v-for="option in claimOptions"
             :key="option.conceptName"
             class="flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-colors"
-            :class="selectedConcepts.includes(option.conceptName) ? 'border-orange-300 bg-orange-50' : 'border-gray-200 hover:bg-gray-50'"
+            :class="
+              selectedConcepts.includes(option.conceptName)
+                ? 'border-orange-300 bg-orange-50'
+                : 'border-gray-200 hover:bg-gray-50'
+            "
           >
             <div class="flex items-center gap-3">
               <input
@@ -77,7 +100,9 @@
               />
               <span class="text-sm font-medium text-gray-900">{{ option.conceptName }}</span>
             </div>
-            <span class="text-sm font-semibold text-gray-700">{{ formatCurrency(option.amount) }}</span>
+            <span class="text-sm font-semibold text-gray-700">{{
+              formatCurrency(option.amount)
+            }}</span>
           </label>
         </div>
 
@@ -174,12 +199,18 @@
                 <span class="text-sm text-gray-700">{{ concept.name }}</span>
                 <span
                   class="text-xs px-1.5 py-0.5 rounded"
-                  :class="concept.isReclaimed ? 'bg-orange-100 text-orange-700' : 'bg-green-100 text-green-700'"
+                  :class="
+                    concept.isReclaimed
+                      ? 'bg-orange-100 text-orange-700'
+                      : 'bg-green-100 text-green-700'
+                  "
                 >
                   {{ concept.isReclaimed ? 'Reclamado' : 'Obligatorio' }}
                 </span>
               </div>
-              <span class="text-sm font-semibold text-gray-900">{{ formatCurrency(concept.amount) }}</span>
+              <span class="text-sm font-semibold text-gray-900">{{
+                formatCurrency(concept.amount)
+              }}</span>
             </div>
           </div>
         </div>
@@ -209,11 +240,11 @@
 import type { Bill } from '~/types/bill'
 
 definePageMeta({
-  middleware: 'auth',
+  middleware: 'auth'
 })
 
 useHead({
-  title: 'Calculador Art. 155 - Lumen Scan',
+  title: 'Calculador Art. 155 - Lumen Scan'
 })
 
 const route = useRoute()
@@ -256,9 +287,7 @@ const fetchBill = async () => {
   try {
     const response = await $api.get(`/api/bills/${billId.value}`)
     const rawBill =
-      'data' in response.data && response.data.data
-        ? response.data.data
-        : (response.data as Bill)
+      'data' in response.data && response.data.data ? response.data.data : (response.data as Bill)
 
     if (rawBill.fullTextDetected && !rawBill.serviceProvider) {
       const extractedData = extractBillData(rawBill.fullTextDetected)

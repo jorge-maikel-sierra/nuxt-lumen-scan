@@ -7,7 +7,12 @@
         class="inline-flex items-center text-sm text-gray-500 hover:text-gray-700 mb-4"
       >
         <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M15 19l-7-7 7-7"
+          />
         </svg>
         Volver a facturas
       </NuxtLink>
@@ -47,7 +52,10 @@
         </div>
         <div class="ml-3">
           <p class="text-sm font-medium text-red-800">{{ error }}</p>
-          <NuxtLink to="/bills" class="text-sm text-red-600 hover:text-red-500 underline mt-2 inline-block">
+          <NuxtLink
+            to="/bills"
+            class="text-sm text-red-600 hover:text-red-500 underline mt-2 inline-block"
+          >
             Volver a la lista de facturas
           </NuxtLink>
         </div>
@@ -69,9 +77,7 @@
             </svg>
           </div>
           <div class="ml-3">
-            <p class="text-sm font-medium text-green-800">
-              ¡Factura guardada exitosamente!
-            </p>
+            <p class="text-sm font-medium text-green-800">¡Factura guardada exitosamente!</p>
           </div>
         </div>
       </div>
@@ -81,13 +87,26 @@
         <div class="lg:col-span-1">
           <div class="bg-white rounded-lg shadow p-6 sticky top-6">
             <h2 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
-              <svg class="w-5 h-5 mr-2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              <svg
+                class="w-5 h-5 mr-2 text-gray-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                />
               </svg>
               Imagen de la factura
             </h2>
             <!-- Loading de imagen -->
-            <div v-if="imageLoading" class="flex items-center justify-center h-48 bg-gray-100 rounded-lg">
+            <div
+              v-if="imageLoading"
+              class="flex items-center justify-center h-48 bg-gray-100 rounded-lg"
+            >
               <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
             </div>
             <!-- Imagen cargada -->
@@ -103,7 +122,9 @@
             </div>
             <!-- Error o sin imagen -->
             <div v-else class="flex items-center justify-center h-48 bg-gray-100 rounded-lg">
-              <p class="text-gray-500">{{ imageError ? 'Error al cargar la imagen' : 'No hay imagen disponible' }}</p>
+              <p class="text-gray-500">
+                {{ imageError ? 'Error al cargar la imagen' : 'No hay imagen disponible' }}
+              </p>
             </div>
           </div>
         </div>
@@ -113,15 +134,27 @@
           <!-- Empresa de Servicios -->
           <div class="bg-white rounded-lg shadow p-6">
             <h2 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
-              <svg class="w-5 h-5 mr-2 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              <svg
+                class="w-5 h-5 mr-2 text-blue-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                />
               </svg>
               Empresa de Servicios
             </h2>
             <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <dt class="text-sm font-medium text-gray-500">Proveedor</dt>
-                <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ bill.serviceProvider || '-' }}</dd>
+                <dd class="mt-1 text-sm text-gray-900 font-semibold">
+                  {{ bill.serviceProvider || '-' }}
+                </dd>
               </div>
               <div>
                 <dt class="text-sm font-medium text-gray-500">NIT</dt>
@@ -133,20 +166,34 @@
           <!-- Datos del Suscriptor -->
           <div class="bg-white rounded-lg shadow p-6">
             <h2 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
-              <svg class="w-5 h-5 mr-2 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              <svg
+                class="w-5 h-5 mr-2 text-green-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                />
               </svg>
               Datos del Suscriptor
             </h2>
             <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div class="sm:col-span-2 lg:col-span-3">
                 <dt class="text-sm font-medium text-gray-500">Titular</dt>
-                <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ bill.accountHolder || '-' }}</dd>
+                <dd class="mt-1 text-sm text-gray-900 font-semibold">
+                  {{ bill.accountHolder || '-' }}
+                </dd>
               </div>
               <div>
                 <dt class="text-sm font-medium text-gray-500">Estrato / Clasificación</dt>
                 <dd class="mt-1 text-sm text-gray-900">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                  <span
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
+                  >
                     {{ bill.stratum || '-' }}
                   </span>
                 </dd>
@@ -165,9 +212,24 @@
           <!-- Direcciones -->
           <div class="bg-white rounded-lg shadow p-6">
             <h2 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
-              <svg class="w-5 h-5 mr-2 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              <svg
+                class="w-5 h-5 mr-2 text-purple-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                />
               </svg>
               Direcciones
             </h2>
@@ -186,15 +248,27 @@
           <!-- Fechas e Identificación -->
           <div class="bg-white rounded-lg shadow p-6">
             <h2 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
-              <svg class="w-5 h-5 mr-2 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              <svg
+                class="w-5 h-5 mr-2 text-orange-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                />
               </svg>
               Fechas e Identificación
             </h2>
             <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div>
                 <dt class="text-sm font-medium text-gray-500">N° Factura</dt>
-                <dd class="mt-1 text-sm text-gray-900 font-mono font-semibold">{{ bill.invoiceNumber || '-' }}</dd>
+                <dd class="mt-1 text-sm text-gray-900 font-mono font-semibold">
+                  {{ bill.invoiceNumber || '-' }}
+                </dd>
               </div>
               <div>
                 <dt class="text-sm font-medium text-gray-500">Periodo</dt>
@@ -211,7 +285,10 @@
               <div class="col-span-2 sm:col-span-4">
                 <dt class="text-sm font-medium text-gray-500">Suspensión a partir de</dt>
                 <dd class="mt-1 text-sm">
-                  <span v-if="bill.suspensionDate" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                  <span
+                    v-if="bill.suspensionDate"
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800"
+                  >
                     {{ formatDate(bill.suspensionDate) }}
                   </span>
                   <span v-else class="text-gray-400">-</span>
@@ -223,8 +300,18 @@
           <!-- Consumo -->
           <div class="bg-white rounded-lg shadow p-6">
             <h2 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
-              <svg class="w-5 h-5 mr-2 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              <svg
+                class="w-5 h-5 mr-2 text-yellow-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13 10V3L4 14h7v7l9-11h-7z"
+                />
               </svg>
               Consumo de Energía
             </h2>
@@ -235,7 +322,10 @@
               </div>
             </div>
             <!-- Lecturas del medidor -->
-            <div v-if="bill.previousReading || bill.currentReading" class="mt-4 grid grid-cols-2 gap-4 pt-4 border-t border-gray-100">
+            <div
+              v-if="bill.previousReading || bill.currentReading"
+              class="mt-4 grid grid-cols-2 gap-4 pt-4 border-t border-gray-100"
+            >
               <div class="text-center">
                 <p class="text-sm text-gray-500">Lectura anterior</p>
                 <p class="text-lg font-semibold text-gray-700">{{ bill.previousReading ?? '-' }}</p>
@@ -248,10 +338,25 @@
           </div>
 
           <!-- Análisis Factura Justa -->
-          <div v-if="analysis" class="bg-white rounded-lg shadow p-6 border-l-4" :class="analysis.isImpugnable ? 'border-l-red-500' : 'border-l-green-500'">
+          <div
+            v-if="analysis"
+            class="bg-white rounded-lg shadow p-6 border-l-4"
+            :class="analysis.isImpugnable ? 'border-l-red-500' : 'border-l-green-500'"
+          >
             <h2 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
-              <svg class="w-5 h-5 mr-2" :class="analysis.isImpugnable ? 'text-red-500' : 'text-green-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              <svg
+                class="w-5 h-5 mr-2"
+                :class="analysis.isImpugnable ? 'text-red-500' : 'text-green-500'"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                />
               </svg>
               Análisis Factura Justa
             </h2>
@@ -261,24 +366,77 @@
               <span class="text-sm text-gray-500 mr-2">Tipo de facturación:</span>
               <span
                 class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                :class="bill.billingType === 'ESTIMADA' ? 'bg-red-100 text-red-700' : bill.billingType === 'REAL' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'"
+                :class="
+                  bill.billingType === 'ESTIMADA'
+                    ? 'bg-red-100 text-red-700'
+                    : bill.billingType === 'REAL'
+                      ? 'bg-green-100 text-green-700'
+                      : 'bg-gray-100 text-gray-700'
+                "
               >
-                {{ bill.billingType === 'REAL' ? 'Lectura Real' : bill.billingType === 'ESTIMADA' ? 'Estimación (Art. 146)' : bill.billingType === 'PROMEDIO' ? 'Promedio' : 'No determinado' }}
+                {{
+                  bill.billingType === 'REAL'
+                    ? 'Lectura Real'
+                    : bill.billingType === 'ESTIMADA'
+                      ? 'Estimación (Art. 146)'
+                      : bill.billingType === 'PROMEDIO'
+                        ? 'Promedio'
+                        : 'No determinado'
+                }}
               </span>
             </div>
 
             <!-- Estado de impugnabilidad -->
             <div v-if="analysis.isImpugnable" class="space-y-3">
-              <div class="flex items-start gap-2 p-3 rounded-lg" :class="analysis.riskLevel === 'high' ? 'bg-red-50' : analysis.riskLevel === 'medium' ? 'bg-yellow-50' : 'bg-blue-50'">
-                <svg class="w-5 h-5 mt-0.5 flex-shrink-0" :class="analysis.riskLevel === 'high' ? 'text-red-500' : analysis.riskLevel === 'medium' ? 'text-yellow-500' : 'text-blue-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              <div
+                class="flex items-start gap-2 p-3 rounded-lg"
+                :class="
+                  analysis.riskLevel === 'high'
+                    ? 'bg-red-50'
+                    : analysis.riskLevel === 'medium'
+                      ? 'bg-yellow-50'
+                      : 'bg-blue-50'
+                "
+              >
+                <svg
+                  class="w-5 h-5 mt-0.5 flex-shrink-0"
+                  :class="
+                    analysis.riskLevel === 'high'
+                      ? 'text-red-500'
+                      : analysis.riskLevel === 'medium'
+                        ? 'text-yellow-500'
+                        : 'text-blue-500'
+                  "
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"
+                  />
                 </svg>
                 <div>
-                  <p class="text-sm font-semibold" :class="analysis.riskLevel === 'high' ? 'text-red-800' : analysis.riskLevel === 'medium' ? 'text-yellow-800' : 'text-blue-800'">
+                  <p
+                    class="text-sm font-semibold"
+                    :class="
+                      analysis.riskLevel === 'high'
+                        ? 'text-red-800'
+                        : analysis.riskLevel === 'medium'
+                          ? 'text-yellow-800'
+                          : 'text-blue-800'
+                    "
+                  >
                     Esta factura puede ser impugnada
                   </p>
                   <ul class="mt-2 space-y-1">
-                    <li v-for="(reason, idx) in analysis.reasons" :key="idx" class="text-sm text-gray-700">
+                    <li
+                      v-for="(reason, idx) in analysis.reasons"
+                      :key="idx"
+                      class="text-sm text-gray-700"
+                    >
                       • {{ reason }}
                     </li>
                   </ul>
@@ -287,8 +445,19 @@
 
               <!-- Plazo de recurso -->
               <div v-if="appealDeadline" class="flex items-center gap-2 p-3 rounded-lg bg-gray-50">
-                <svg class="w-5 h-5 flex-shrink-0" :class="appealDeadline.statusColor" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <svg
+                  class="w-5 h-5 flex-shrink-0"
+                  :class="appealDeadline.statusColor"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
                 <div>
                   <p class="text-sm font-medium" :class="appealDeadline.statusColor">
@@ -314,7 +483,12 @@
                   class="inline-flex items-center px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 text-sm font-medium"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
                   </svg>
                   Crear reclamación
                 </NuxtLink>
@@ -323,7 +497,12 @@
                   class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+                    />
                   </svg>
                   Calculador Art. 155
                 </NuxtLink>
@@ -333,12 +512,16 @@
             <!-- Factura sin problemas detectados -->
             <div v-else class="p-3 bg-green-50 rounded-lg">
               <p class="text-sm text-green-800">
-                No se detectaron anomalías en esta factura. Los valores parecen corresponder a facturación regular.
+                No se detectaron anomalías en esta factura. Los valores parecen corresponder a
+                facturación regular.
               </p>
             </div>
 
             <!-- Leyes aplicables -->
-            <div v-if="analysis.applicableLaws.length > 0" class="mt-3 pt-3 border-t border-gray-100">
+            <div
+              v-if="analysis.applicableLaws.length > 0"
+              class="mt-3 pt-3 border-t border-gray-100"
+            >
               <p class="text-xs text-gray-500">Base legal:</p>
               <div class="flex flex-wrap gap-1 mt-1">
                 <span
@@ -355,8 +538,18 @@
           <!-- Valores y Cargos -->
           <div class="bg-white rounded-lg shadow p-6">
             <h2 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
-              <svg class="w-5 h-5 mr-2 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                class="w-5 h-5 mr-2 text-green-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               Detalle de Valores
             </h2>
@@ -364,27 +557,37 @@
               <!-- Energía Mes -->
               <div class="flex justify-between items-center py-2 border-b border-gray-100">
                 <span class="text-sm text-gray-600">Energía Mes</span>
-                <span class="text-sm font-medium text-gray-900">{{ formatCurrency(bill.energyCharge) }}</span>
+                <span class="text-sm font-medium text-gray-900">{{
+                  formatCurrency(bill.energyCharge)
+                }}</span>
               </div>
               <!-- Otros Servicios (Aseo) -->
               <div class="flex justify-between items-center py-2 border-b border-gray-100">
                 <span class="text-sm text-gray-600">Otros Servicios (Aseo)</span>
-                <span class="text-sm font-medium text-gray-900">{{ formatCurrency(bill.cleaningService) }}</span>
+                <span class="text-sm font-medium text-gray-900">{{
+                  formatCurrency(bill.cleaningService)
+                }}</span>
               </div>
               <!-- Alumbrado Público -->
               <div class="flex justify-between items-center py-2 border-b border-gray-100">
                 <span class="text-sm text-gray-600">Alumbrado Público</span>
-                <span class="text-sm font-medium text-gray-900">{{ formatCurrency(bill.publicLighting) }}</span>
+                <span class="text-sm font-medium text-gray-900">{{
+                  formatCurrency(bill.publicLighting)
+                }}</span>
               </div>
               <!-- Tasa de Seguridad -->
               <div class="flex justify-between items-center py-2 border-b border-gray-100">
                 <span class="text-sm text-gray-600">Tasa de Seguridad</span>
-                <span class="text-sm font-medium text-gray-900">{{ formatCurrency(bill.securityFee) }}</span>
+                <span class="text-sm font-medium text-gray-900">{{
+                  formatCurrency(bill.securityFee)
+                }}</span>
               </div>
               <!-- Total -->
               <div class="flex justify-between items-center py-3 mt-2 bg-blue-50 rounded-lg px-4">
                 <span class="text-base font-semibold text-gray-900">TOTAL A PAGAR</span>
-                <span class="text-xl font-bold text-blue-600">{{ formatCurrency(bill.totalAmount) }}</span>
+                <span class="text-xl font-bold text-blue-600">{{
+                  formatCurrency(bill.totalAmount)
+                }}</span>
               </div>
             </div>
           </div>
@@ -393,7 +596,12 @@
           <div class="bg-gray-50 rounded-lg p-6">
             <h2 class="text-sm font-medium text-gray-500 mb-3 flex items-center">
               <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               Información del registro
             </h2>
@@ -444,7 +652,12 @@
           @click="closeImageModal"
         >
           <svg class="w-6 h-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
           </svg>
         </button>
         <img
@@ -484,9 +697,11 @@ const analysis = ref<BillImpugnabilityAnalysis | null>(null)
 const appealDeadline = ref<ReturnType<typeof calculateAppealDeadline>>(null)
 
 useHead({
-  title: computed(() => bill.value?.invoiceNumber 
-    ? `${bill.value.invoiceNumber} - Lumen Scan` 
-    : 'Detalle de Factura - Lumen Scan')
+  title: computed(() =>
+    bill.value?.invoiceNumber
+      ? `${bill.value.invoiceNumber} - Lumen Scan`
+      : 'Detalle de Factura - Lumen Scan'
+  )
 })
 
 // Cargar imagen de la factura desde el endpoint autenticado del backend
@@ -495,15 +710,15 @@ const loadBillImage = async () => {
     imageError.value = true
     return
   }
-  
+
   imageLoading.value = true
   imageError.value = false
-  
+
   try {
     const response = await $api.get(`/api/bills/${billId.value}/image`, {
       responseType: 'blob'
     })
-    
+
     const blob = response.data as Blob
     imageUrl.value = URL.createObjectURL(blob)
   } catch (err) {
@@ -564,24 +779,25 @@ const formatDateTime = (date?: string): string => {
 const fetchBill = async () => {
   loading.value = true
   error.value = null
-  
+
   try {
     const response = await $api.get<Bill | { data: Bill }>(`/api/bills/${billId.value}`)
     // El backend puede devolver el objeto directamente o { data: {...} }
-    const rawBill = 'data' in response.data && response.data.data ? response.data.data : response.data as Bill
-    
+    const rawBill =
+      'data' in response.data && response.data.data ? response.data.data : (response.data as Bill)
+
     // Si la factura tiene fullTextDetected pero no tiene campos extraídos,
     // extraer los datos del texto OCR
     if (rawBill.fullTextDetected && !rawBill.serviceProvider) {
       const extractedData = extractBillData(rawBill.fullTextDetected)
       bill.value = {
         ...rawBill,
-        ...extractedData,
+        ...extractedData
       }
     } else {
       bill.value = rawBill
     }
-    
+
     // Analizar impugnabilidad de la factura
     if (bill.value) {
       analysis.value = analyzeBill(bill.value)
@@ -619,7 +835,7 @@ onMounted(() => {
       showSuccess.value = false
     }, 5000)
   }
-  
+
   fetchBill()
 })
 
@@ -629,5 +845,4 @@ onUnmounted(() => {
     URL.revokeObjectURL(imageUrl.value)
   }
 })
-
 </script>

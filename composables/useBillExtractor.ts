@@ -13,25 +13,26 @@ export interface ExtractedBillData extends BillFormData {
  * Extrae datos estructurados del texto OCR de facturas de servicios públicos
  */
 export function useBillExtractor() {
-
   /**
    * Normaliza el texto OCR para mejorar la extracción
    * - Remueve múltiples espacios y saltos de línea consecutivos
    * - Normaliza caracteres especiales
    */
   const normalizeOCRText = (text: string): string => {
-    return text
-      // Normalizar saltos de línea
-      .replace(/\r\n/g, '\n')
-      .replace(/\r/g, '\n')
-      // Reducir múltiples saltos de línea a máximo 2
-      .replace(/\n{3,}/g, '\n\n')
-      // Normalizar espacios múltiples
-      .replace(/[ \t]+/g, ' ')
-      // Limpiar espacios al inicio/fin de líneas
-      .split('\n')
-      .map(line => line.trim())
-      .join('\n')
+    return (
+      text
+        // Normalizar saltos de línea
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        // Reducir múltiples saltos de línea a máximo 2
+        .replace(/\n{3,}/g, '\n\n')
+        // Normalizar espacios múltiples
+        .replace(/[ \t]+/g, ' ')
+        // Limpiar espacios al inicio/fin de líneas
+        .split('\n')
+        .map(line => line.trim())
+        .join('\n')
+    )
   }
 
   /**
@@ -49,7 +50,7 @@ export function useBillExtractor() {
       // Variación con dos puntos
       /Usuario o suscriptor[:\s]*\n?\s*([A-ZÁÉÍÓÚÑa-záéíóúñ][A-ZÁÉÍÓÚÑa-záéíóúñ\s]+)/i,
       // Patrón alternativo sin "o"
-      /Usuario\s+suscriptor\s*\n\s*([A-ZÁÉÍÓÚÑa-záéíóúñ][A-ZÁÉÍÓÚÑa-záéíóúñ\s]+)/i,
+      /Usuario\s+suscriptor\s*\n\s*([A-ZÁÉÍÓÚÑa-záéíóúñ][A-ZÁÉÍÓÚÑa-záéíóúñ\s]+)/i
     ]
 
     for (const pattern of patterns) {
@@ -85,10 +86,10 @@ export function useBillExtractor() {
     // En el OCR de Air-e, el formato típico es:
     // "Documento\nEquivalente Electrónico:\n...\n101612785\n24/06/2025"
     // o "Equivalente Electrónico:\n56049108\n13/11/2025"
-    
+
     // Estrategia: buscar números de 8-10 dígitos que aparezcan antes de una fecha
     // ya que el número de factura siempre precede a la fecha de emisión
-    
+
     const patterns = [
       // Patrón 1: Número de 9 dígitos seguido de fecha (más específico para Air-e)
       /(\d{9})\s*\n\s*\d{1,2}\/\d{1,2}\/\d{4}/,
@@ -96,8 +97,8 @@ export function useBillExtractor() {
       /(\d{8,10})\s*\n\s*\d{1,2}\/\d{1,2}\/\d{4}/,
       // Patrón 3: Después de "Equivalente Electrónico:" buscar número
       /Equivalente Electr[óo]nico[:\s]*\n?[\s\S]{0,100}?(\d{8,10})\s*\n/i,
-      // Patrón 4: Buscar en el bloque de "Documento" 
-      /Documento[\s\S]{0,50}?Equivalente[\s\S]{0,100}?(\d{8,10})/i,
+      // Patrón 4: Buscar en el bloque de "Documento"
+      /Documento[\s\S]{0,50}?Equivalente[\s\S]{0,100}?(\d{8,10})/i
     ]
 
     for (const pattern of patterns) {
@@ -125,7 +126,7 @@ export function useBillExtractor() {
 
     return null
   }
-  
+
   /**
    * Extrae todos los campos de una factura desde el texto OCR
    */
@@ -136,7 +137,7 @@ export function useBillExtractor() {
 
     // Normalizar texto OCR antes de procesar
     const normalizedText = normalizeOCRText(fullText)
-    
+
     const data: ExtractedBillData = { confidence: 0 }
     let fieldsExtracted = 0
     const totalFields = 19 // Número total de campos que intentamos extraer (agregado monthlyTotal)
@@ -144,12 +145,12 @@ export function useBillExtractor() {
     // ═══════════════════════════════════════════════════════════════
     // EMPRESA DE SERVICIOS
     // ═══════════════════════════════════════════════════════════════
-    
+
     // Operador de Red / Empresa (buscar patrones como "Air-e S.A.S. E.S.P.")
     const serviceProviderPatterns = [
       /Operador de Red[:\s]*([^\n]+)/i,
       /(Air-e\s+S\.?A\.?S\.?\s+E\.?S\.?P\.?)/i,
-      /([A-Za-záéíóúñÁÉÍÓÚÑ\s]+S\.?A\.?S\.?\s+E\.?S\.?P\.?)/i,
+      /([A-Za-záéíóúñÁÉÍÓÚÑ\s]+S\.?A\.?S\.?\s+E\.?S\.?P\.?)/i
     ]
     for (const pattern of serviceProviderPatterns) {
       const match = normalizedText.match(pattern)
@@ -163,7 +164,7 @@ export function useBillExtractor() {
     // NIT de la empresa
     const nitPatterns = [
       /NIT[.:\s]*(\d{3}[.\s]?\d{3}[.\s]?\d{3}[-\s]?\d)/i,
-      /(\d{3}\.\d{3}\.\d{3}-\d)/,
+      /(\d{3}\.\d{3}\.\d{3}-\d)/
     ]
     for (const pattern of nitPatterns) {
       const match = normalizedText.match(pattern)
@@ -177,7 +178,7 @@ export function useBillExtractor() {
     // ═══════════════════════════════════════════════════════════════
     // DATOS DEL SUSCRIPTOR
     // ═══════════════════════════════════════════════════════════════
-    
+
     // Usuario o Suscriptor - Extracción específica
     // Busca explícitamente "Usuario o suscriptor" seguido del nombre en la siguiente línea
     const subscriberName = extractSubscriberName(normalizedText)
@@ -186,7 +187,9 @@ export function useBillExtractor() {
       fieldsExtracted++
     } else {
       // Fallback: buscar "Titular de Pago"
-      const titularMatch = normalizedText.match(/Titular de Pago\s*\n\s*([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑa-záéíóúñ\s]+)/i)
+      const titularMatch = normalizedText.match(
+        /Titular de Pago\s*\n\s*([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑa-záéíóúñ\s]+)/i
+      )
       if (titularMatch && titularMatch[1]) {
         data.accountHolder = cleanText(titularMatch[1])
         fieldsExtracted++
@@ -197,7 +200,7 @@ export function useBillExtractor() {
     const stratumPatterns = [
       /Estrato\/Clasificación[:\s]*([^\n]+)/i,
       /Estrato[:\s]*(\d+)/i,
-      /Clasificación[:\s]*([^\n]+)/i,
+      /Clasificación[:\s]*([^\n]+)/i
     ]
     for (const pattern of stratumPatterns) {
       const match = normalizedText.match(pattern)
@@ -233,11 +236,11 @@ export function useBillExtractor() {
     // ═══════════════════════════════════════════════════════════════
     // DIRECCIONES
     // ═══════════════════════════════════════════════════════════════
-    
+
     // Dirección de suministro
     const serviceAddressPatterns = [
       /Direcci[óo]n de suministro\s*\n\s*([^\n]+)/i,
-      /Direcci[óo]n del servicio[:\s]*([^\n]+)/i,
+      /Direcci[óo]n del servicio[:\s]*([^\n]+)/i
     ]
     for (const pattern of serviceAddressPatterns) {
       const match = normalizedText.match(pattern)
@@ -251,7 +254,7 @@ export function useBillExtractor() {
     // Dirección de correspondencia / envío
     const mailingAddressPatterns = [
       /Direcci[óo]n de Correspondencia\s*\n\s*([^\n]+)/i,
-      /Direcci[óo]n de Env[íi]o\s*\n\s*([^\n]+)/i,
+      /Direcci[óo]n de Env[íi]o\s*\n\s*([^\n]+)/i
     ]
     for (const pattern of mailingAddressPatterns) {
       const match = normalizedText.match(pattern)
@@ -273,28 +276,28 @@ export function useBillExtractor() {
     // 20/11/2025        <- fecha pago
     // INMEDIATO         <- suspensión (puede ser fecha o texto)
     // ═══════════════════════════════════════════════════════════════
-    
+
     // NUEVO: Buscar el bloque de fechas en formato Air-e (número + fechas en columna)
     // El patrón captura el bloque después de las etiquetas
     const fechasBlockMatch = normalizedText.match(
       /Suspensi[óo]n a partir de\s*\n\s*(\d{6,})\s*\n\s*(\d{1,2}\/\d{1,2}\/\d{4})\s*\n\s*(\d{1,2}\/\d{1,2}\/\d{4})\s*\n\s*(\d{1,2}\/\d{1,2}\/\d{4}|INMEDIATO)/i
     )
-    
+
     if (fechasBlockMatch) {
       // Nota: El número de factura ya se extrae con extractInvoiceNumber()
-      
+
       // Fecha de emisión
       if (fechasBlockMatch[2]) {
         data.issueDate = formatDate(fechasBlockMatch[2])
         fieldsExtracted++
       }
-      
+
       // Fecha oportuna de pago
       if (fechasBlockMatch[3]) {
         data.dueDate = formatDate(fechasBlockMatch[3])
         fieldsExtracted++
       }
-      
+
       // Fecha de suspensión (puede ser "INMEDIATO")
       if (fechasBlockMatch[4]) {
         if (fechasBlockMatch[4].toUpperCase() === 'INMEDIATO') {
@@ -306,14 +309,14 @@ export function useBillExtractor() {
       }
     } else {
       // Fallback: buscar fechas individualmente con patrones más flexibles
-      
+
       // Buscar todas las fechas en el texto
       const allDates = normalizedText.match(/\d{1,2}\/\d{1,2}\/\d{4}/g)
-      
+
       // Fecha de emisión - buscar cerca de "Emisión"
       const issueDatePatterns = [
         /Fecha de Emisi[óo]n[:\s]*\n?\s*(\d{1,2}\/\d{1,2}\/\d{4})/i,
-        /Emisi[óo]n[\s\S]{0,30}?(\d{1,2}\/\d{1,2}\/\d{4})/i,
+        /Emisi[óo]n[\s\S]{0,30}?(\d{1,2}\/\d{1,2}\/\d{4})/i
       ]
       for (const pattern of issueDatePatterns) {
         const match = normalizedText.match(pattern)
@@ -323,7 +326,7 @@ export function useBillExtractor() {
           break
         }
       }
-      
+
       // Si no encontramos fecha de emisión pero hay fechas, usar la primera
       if (!data.issueDate && allDates && allDates.length > 0) {
         data.issueDate = formatDate(allDates[0])
@@ -335,7 +338,7 @@ export function useBillExtractor() {
         /Fecha Oportuna de pago\s*\n?\s*(\d{1,2}\/\d{1,2}\/\d{4})/i,
         /Oportuna de pago[\s\S]{0,30}?(\d{1,2}\/\d{1,2}\/\d{4})/i,
         /Pago oportuno[:\s]*\n?\s*(\d{1,2}\/\d{1,2}\/\d{4})/i,
-        /Vencimiento[:\s]*(\d{1,2}\/\d{1,2}\/\d{4})/i,
+        /Vencimiento[:\s]*(\d{1,2}\/\d{1,2}\/\d{4})/i
       ]
       for (const pattern of dueDatePatterns) {
         const match = normalizedText.match(pattern)
@@ -345,7 +348,7 @@ export function useBillExtractor() {
           break
         }
       }
-      
+
       // Si no encontramos fecha de pago pero hay al menos 2 fechas, usar la segunda
       if (!data.dueDate && allDates && allDates.length > 1) {
         data.dueDate = formatDate(allDates[1])
@@ -356,7 +359,7 @@ export function useBillExtractor() {
       const suspensionPatterns = [
         /Suspensi[óo]n a partir de\s*\n?\s*(\d{1,2}\/\d{1,2}\/\d{4})/i,
         /Suspensi[óo]n a partir de\s*\n?\s*(INMEDIATO)/i,
-        /Suspensi[óo]n[\s\S]{0,30}?(\d{1,2}\/\d{1,2}\/\d{4}|INMEDIATO)/i,
+        /Suspensi[óo]n[\s\S]{0,30}?(\d{1,2}\/\d{1,2}\/\d{4}|INMEDIATO)/i
       ]
       for (const pattern of suspensionPatterns) {
         const match = normalizedText.match(pattern)
@@ -380,7 +383,7 @@ export function useBillExtractor() {
       /Periodo del\s*\n?\s*Consumo[:\s]*\n?\s*([A-Za-z]{3,4}\.?-?\d{2,4})/i,
       /Consumo[:\s]*\n?\s*([A-Za-z]{3,4}\.?-?\d{2,4})/i,
       // Buscar patrones como "Nov.-25", "Sep.-25", etc.
-      /\b(Ene|Feb|Mar|Abr|May|Jun|Jul|Ago|Sep|Oct|Nov|Dic)\.?-?\s*\d{2,4}\b/i,
+      /\b(Ene|Feb|Mar|Abr|May|Jun|Jul|Ago|Sep|Oct|Nov|Dic)\.?-?\s*\d{2,4}\b/i
     ]
     for (const pattern of billingPeriodPatterns) {
       const match = normalizedText.match(pattern)
@@ -394,7 +397,7 @@ export function useBillExtractor() {
     // ═══════════════════════════════════════════════════════════════
     // VALORES MONETARIOS
     // ═══════════════════════════════════════════════════════════════
-    
+
     // Total a pagar - MEJORADO: buscar el valor más grande cerca de "TOTAL A PAGAR"
     // El OCR puede insertar texto entre "TOTAL A PAGAR" y el valor
     const totalPatterns = [
@@ -406,9 +409,9 @@ export function useBillExtractor() {
       /TOTAL[\s\S]{0,30}?\$\s*(\d{1,3}(?:[.,]\d{3})+)/i,
       // Patrones de fallback
       /Total a pagar[:\s]*\$?\s*([\d.,]+)/i,
-      /Total mes[:\s]*\$?\s*([\d.,]+)/i,
+      /Total mes[:\s]*\$?\s*([\d.,]+)/i
     ]
-    
+
     let bestTotal = 0
     for (const pattern of totalPatterns) {
       const match = normalizedText.match(pattern)
@@ -420,7 +423,7 @@ export function useBillExtractor() {
         }
       }
     }
-    
+
     // Validación: si el total es sospechosamente bajo, buscar alternativas
     if (bestTotal < 10000) {
       // Buscar cualquier valor grande con formato $XXX.XXX
@@ -428,13 +431,14 @@ export function useBillExtractor() {
       if (allAmounts) {
         for (const amountStr of allAmounts) {
           const amount = parseAmount(amountStr.replace('$', ''))
-          if (amount > bestTotal && amount < 10000000) { // Max 10 millones
+          if (amount > bestTotal && amount < 10000000) {
+            // Max 10 millones
             bestTotal = amount
           }
         }
       }
     }
-    
+
     if (bestTotal > 0) {
       data.totalAmount = bestTotal
       fieldsExtracted++
@@ -443,7 +447,7 @@ export function useBillExtractor() {
     // Energía del mes
     const energyPatterns = [
       /Energ[íi]a Mes\s*\n?\s*\$?\s*([\d.,]+)/i,
-      /Energ[íi]a[:\s]*\$?\s*([\d.,]+)/i,
+      /Energ[íi]a[:\s]*\$?\s*([\d.,]+)/i
     ]
     for (const pattern of energyPatterns) {
       const match = normalizedText.match(pattern)
@@ -459,7 +463,7 @@ export function useBillExtractor() {
     const cleaningPatterns = [
       new RegExp('Convenio Recaudo Aseo[^$]*\\$\\s*([\\d.,]+)', 'i'),
       new RegExp('INTERASEO[^$]*\\$\\s*([\\d.,]+)', 'i'),
-      new RegExp('Aseo[^$]*\\$\\s*([\\d.,]+)', 'i'),
+      new RegExp('Aseo[^$]*\\$\\s*([\\d.,]+)', 'i')
     ]
     for (const pattern of cleaningPatterns) {
       const match = normalizedText.match(pattern)
@@ -480,7 +484,7 @@ export function useBillExtractor() {
       // Alternativa: buscar el formato específico con salto de línea
       /\$\s*([\d.,]+)\s*\n\s*Tasa de Seguridad/i,
       // Fallback para el patrón original comentado
-      new RegExp('Impuesto Alumbrado P[úu]blico[^$]*\\$\\s*([\\d.,]+)', 'i'),
+      new RegExp('Impuesto Alumbrado P[úu]blico[^$]*\\$\\s*([\\d.,]+)', 'i')
     ]
     for (const pattern of lightingPatterns) {
       const match = normalizedText.match(pattern)
@@ -501,7 +505,7 @@ export function useBillExtractor() {
       // Alternativa: con salto de línea directo
       /Tasa de Seguridad\s*[)\s]*\n?\s*\d*\s*\n?\s*\(?\s*\n?\s*\$?\s*([\d.,]+)/i,
       // Fallback: más permisivo
-      /Tasa de Seguridad[\s\S]{0,50}?\$\s*([\d.,]+)/i,
+      /Tasa de Seguridad[\s\S]{0,50}?\$\s*([\d.,]+)/i
     ]
     for (const pattern of securityPatterns) {
       const match = normalizedText.match(pattern)
@@ -521,7 +525,7 @@ export function useBillExtractor() {
       // Variación con "Sin Tasa"
       /Total Mes Sin Tasa\s*\n?\s*\$?\s*([\d.,]+)/i,
       // Con contenido intermedio
-      /Total Mes[\s\S]{0,30}?\$\s*([\d.,]+)/i,
+      /Total Mes[\s\S]{0,30}?\$\s*([\d.,]+)/i
     ]
     for (const pattern of monthlyTotalPatterns) {
       const match = normalizedText.match(pattern)
@@ -535,7 +539,7 @@ export function useBillExtractor() {
     // ═══════════════════════════════════════════════════════════════
     // CONSUMO
     // ═══════════════════════════════════════════════════════════════
-    
+
     // Consumo kWh
     // En Air-e: "Consumo\nMES\n...\n445,00" o "x\n1\n445,00"
     const kwhPatterns = [
@@ -545,7 +549,7 @@ export function useBillExtractor() {
       /Consumo\s*\n?\s*MES[^\d]*([\d.,]+)/i,
       // Patrón genérico kWh
       /Consumo[:\s]*([\d.,]+)\s*kWh/i,
-      /([\d.,]+)\s*kWh/i,
+      /([\d.,]+)\s*kWh/i
     ]
     for (const pattern of kwhPatterns) {
       const match = normalizedText.match(pattern)
@@ -565,7 +569,7 @@ export function useBillExtractor() {
     // ═══════════════════════════════════════════════════════════════
     // POST-PROCESAMIENTO: Correcciones finales
     // ═══════════════════════════════════════════════════════════════
-    
+
     // Si la suspensión es "INMEDIATO", usar la fecha de emisión (o la actual si no existe)
     if (data.suspensionDate === 'INMEDIATO') {
       if (data.issueDate) {
