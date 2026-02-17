@@ -11,7 +11,7 @@
             </ClientOnly>
           </h1>
           <p class="mt-2 text-blue-100">
-            Bienvenido a tu panel de control de facturas de energía
+            Bienvenido a Factura Justa — Tu herramienta para reclamar servicios públicos
           </p>
         </div>
         <NuxtLink
@@ -32,6 +32,40 @@
     </div>
 
     <template v-else>
+      <!-- Alertas de reclamaciones urgentes -->
+      <div v-if="urgentClaims.length > 0" class="bg-red-50 border border-red-200 rounded-xl p-4">
+        <div class="flex items-start gap-3">
+          <svg class="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+          </svg>
+          <div>
+            <p class="text-sm font-semibold text-red-800">
+              {{ urgentClaims.length }} reclamación{{ urgentClaims.length > 1 ? 'es' : '' }} con plazo próximo
+            </p>
+            <NuxtLink to="/claims" class="text-sm text-red-600 hover:text-red-800 underline mt-1 inline-block">
+              Ver reclamaciones
+            </NuxtLink>
+          </div>
+        </div>
+      </div>
+
+      <!-- Facturas impugnables detectadas -->
+      <div v-if="impugnableBills.length > 0" class="bg-orange-50 border border-orange-200 rounded-xl p-4">
+        <div class="flex items-start gap-3">
+          <svg class="h-5 w-5 text-orange-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <div>
+            <p class="text-sm font-semibold text-orange-800">
+              {{ impugnableBills.length }} factura{{ impugnableBills.length > 1 ? 's' : '' }} con posibles anomalías detectadas
+            </p>
+            <p class="text-xs text-orange-600 mt-1">
+              Se detectaron facturas que podrían ser reclamadas según la Ley 142/94
+            </p>
+          </div>
+        </div>
+      </div>
+
       <!-- Tarjetas de estadísticas principales -->
       <div class="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <!-- Total Facturas -->
@@ -193,17 +227,32 @@
               </NuxtLink>
 
               <NuxtLink
-                to="/bills"
+                to="/claims/new"
+                class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-orange-300 hover:bg-orange-50 transition-colors group"
+              >
+                <div class="h-10 w-10 rounded-lg bg-orange-100 flex items-center justify-center group-hover:bg-orange-200 transition-colors">
+                  <svg class="h-5 w-5 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-gray-900">Nueva Reclamación</p>
+                  <p class="text-xs text-gray-500">Genera un documento legal</p>
+                </div>
+              </NuxtLink>
+
+              <NuxtLink
+                to="/supply-points"
                 class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-green-300 hover:bg-green-50 transition-colors group"
               >
                 <div class="h-10 w-10 rounded-lg bg-green-100 flex items-center justify-center group-hover:bg-green-200 transition-colors">
                   <svg class="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
                 </div>
                 <div>
-                  <p class="text-sm font-medium text-gray-900">Ver Historial</p>
-                  <p class="text-xs text-gray-500">Todas tus facturas procesadas</p>
+                  <p class="text-sm font-medium text-gray-900">Mis Suministros</p>
+                  <p class="text-xs text-gray-500">Administra tus medidores</p>
                 </div>
               </NuxtLink>
             </div>
@@ -244,10 +293,23 @@ useHead({
 
 const { $api } = useNuxtApp()
 const authStore = useAuthStore()
+const claimsStore = useClaimsStore()
 const { extractBillData } = useBillExtractor()
+const { analyzeBill } = useBillAnalyzer()
 
 const loading = ref(true)
 const bills = ref<Bill[]>([])
+
+// Reclamaciones urgentes
+const urgentClaims = computed(() => claimsStore.urgentClaims)
+
+// Facturas impugnables
+const impugnableBills = computed(() => {
+  return bills.value.filter(bill => {
+    const analysis = analyzeBill(bill)
+    return analysis.isImpugnable
+  })
+})
 
 // Estadísticas calculadas
 const stats = computed(() => {
@@ -340,5 +402,6 @@ const fetchBills = async () => {
 
 onMounted(() => {
   fetchBills()
+  claimsStore.fetchAll()
 })
 </script>

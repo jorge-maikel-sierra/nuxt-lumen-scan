@@ -234,6 +234,122 @@
                 <p class="text-sm text-gray-500 mt-1">kWh consumidos</p>
               </div>
             </div>
+            <!-- Lecturas del medidor -->
+            <div v-if="bill.previousReading || bill.currentReading" class="mt-4 grid grid-cols-2 gap-4 pt-4 border-t border-gray-100">
+              <div class="text-center">
+                <p class="text-sm text-gray-500">Lectura anterior</p>
+                <p class="text-lg font-semibold text-gray-700">{{ bill.previousReading ?? '-' }}</p>
+              </div>
+              <div class="text-center">
+                <p class="text-sm text-gray-500">Lectura actual</p>
+                <p class="text-lg font-semibold text-gray-700">{{ bill.currentReading ?? '-' }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Análisis Factura Justa -->
+          <div v-if="analysis" class="bg-white rounded-lg shadow p-6 border-l-4" :class="analysis.isImpugnable ? 'border-l-red-500' : 'border-l-green-500'">
+            <h2 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+              <svg class="w-5 h-5 mr-2" :class="analysis.isImpugnable ? 'text-red-500' : 'text-green-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              Análisis Factura Justa
+            </h2>
+
+            <!-- Tipo de facturación -->
+            <div class="mb-4">
+              <span class="text-sm text-gray-500 mr-2">Tipo de facturación:</span>
+              <span
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                :class="bill.billingType === 'ESTIMADA' ? 'bg-red-100 text-red-700' : bill.billingType === 'REAL' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'"
+              >
+                {{ bill.billingType === 'REAL' ? 'Lectura Real' : bill.billingType === 'ESTIMADA' ? 'Estimación (Art. 146)' : bill.billingType === 'PROMEDIO' ? 'Promedio' : 'No determinado' }}
+              </span>
+            </div>
+
+            <!-- Estado de impugnabilidad -->
+            <div v-if="analysis.isImpugnable" class="space-y-3">
+              <div class="flex items-start gap-2 p-3 rounded-lg" :class="analysis.riskLevel === 'high' ? 'bg-red-50' : analysis.riskLevel === 'medium' ? 'bg-yellow-50' : 'bg-blue-50'">
+                <svg class="w-5 h-5 mt-0.5 flex-shrink-0" :class="analysis.riskLevel === 'high' ? 'text-red-500' : analysis.riskLevel === 'medium' ? 'text-yellow-500' : 'text-blue-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                </svg>
+                <div>
+                  <p class="text-sm font-semibold" :class="analysis.riskLevel === 'high' ? 'text-red-800' : analysis.riskLevel === 'medium' ? 'text-yellow-800' : 'text-blue-800'">
+                    Esta factura puede ser impugnada
+                  </p>
+                  <ul class="mt-2 space-y-1">
+                    <li v-for="(reason, idx) in analysis.reasons" :key="idx" class="text-sm text-gray-700">
+                      • {{ reason }}
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Plazo de recurso -->
+              <div v-if="appealDeadline" class="flex items-center gap-2 p-3 rounded-lg bg-gray-50">
+                <svg class="w-5 h-5 flex-shrink-0" :class="appealDeadline.statusColor" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div>
+                  <p class="text-sm font-medium" :class="appealDeadline.statusColor">
+                    {{ appealDeadline.statusText }}
+                  </p>
+                  <p class="text-xs text-gray-500">
+                    Plazo: {{ appealDeadline.deadlineFormatted }} (Art. 154, Ley 142/94)
+                  </p>
+                </div>
+              </div>
+
+              <!-- Recomendación -->
+              <div v-if="analysis.recommendedAction" class="p-3 bg-blue-50 rounded-lg">
+                <p class="text-sm text-blue-800">
+                  <strong>Recomendación:</strong> {{ analysis.recommendedAction }}
+                </p>
+              </div>
+
+              <!-- Acciones -->
+              <div class="flex flex-wrap gap-2 pt-2">
+                <NuxtLink
+                  :to="`/claims/new?billId=${bill.id}`"
+                  class="inline-flex items-center px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 text-sm font-medium"
+                >
+                  <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  Crear reclamación
+                </NuxtLink>
+                <NuxtLink
+                  :to="`/bills/${bill.id}/calculator`"
+                  class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium"
+                >
+                  <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
+                  Calculador Art. 155
+                </NuxtLink>
+              </div>
+            </div>
+
+            <!-- Factura sin problemas detectados -->
+            <div v-else class="p-3 bg-green-50 rounded-lg">
+              <p class="text-sm text-green-800">
+                No se detectaron anomalías en esta factura. Los valores parecen corresponder a facturación regular.
+              </p>
+            </div>
+
+            <!-- Leyes aplicables -->
+            <div v-if="analysis.applicableLaws.length > 0" class="mt-3 pt-3 border-t border-gray-100">
+              <p class="text-xs text-gray-500">Base legal:</p>
+              <div class="flex flex-wrap gap-1 mt-1">
+                <span
+                  v-for="law in analysis.applicableLaws"
+                  :key="law"
+                  class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600"
+                >
+                  {{ law }}
+                </span>
+              </div>
+            </div>
           </div>
 
           <!-- Valores y Cargos -->
@@ -343,7 +459,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Bill } from '~/types/bill'
+import type { Bill, BillImpugnabilityAnalysis } from '~/types/bill'
 
 definePageMeta({
   middleware: 'auth'
@@ -352,6 +468,8 @@ definePageMeta({
 const route = useRoute()
 const { $api } = useNuxtApp()
 const { extractBillData } = useBillExtractor()
+const { analyzeBill, enrichBillWithAnalysis } = useBillAnalyzer()
+const { calculateAppealDeadline } = useDeadlineCalculator()
 
 const billId = computed(() => route.params.id as string)
 const bill = ref<Bill | null>(null)
@@ -362,6 +480,8 @@ const showImageModal = ref(false)
 const imageUrl = ref<string | null>(null)
 const imageLoading = ref(false)
 const imageError = ref(false)
+const analysis = ref<BillImpugnabilityAnalysis | null>(null)
+const appealDeadline = ref<ReturnType<typeof calculateAppealDeadline>>(null)
 
 useHead({
   title: computed(() => bill.value?.invoiceNumber 
@@ -463,6 +583,17 @@ const fetchBill = async () => {
       bill.value = rawBill
     }
     
+    // Analizar impugnabilidad de la factura
+    if (bill.value) {
+      analysis.value = analyzeBill(bill.value)
+      bill.value = enrichBillWithAnalysis(bill.value)
+
+      // Calcular plazo de recurso si hay fecha de emisión
+      if (bill.value.issueDate) {
+        appealDeadline.value = calculateAppealDeadline(bill.value.issueDate)
+      }
+    }
+
     // Cargar la imagen de la factura si existe
     if (bill.value?.imagePath) {
       await loadBillImage()
