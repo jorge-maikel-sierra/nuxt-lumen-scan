@@ -814,6 +814,12 @@ const handleUpload = async () => {
         return
       }
 
+      // Rate limiting
+      if (resp.status === 429) {
+        errorMessage.value = (resp.data?.message as string) || 'Has subido demasiadas facturas. Por favor, espera unos momentos.'
+        return
+      }
+
       // Preferir mensaje enviado por el servidor si existe
       const serverMessage =
         (resp.data?.message as string | undefined) || `Error del servidor (${resp.status})`

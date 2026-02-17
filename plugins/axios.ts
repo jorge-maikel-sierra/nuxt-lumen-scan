@@ -74,13 +74,13 @@ export default defineNuxtPlugin(() => {
 
       if (status === 401) {
         // Solo redirigir si NO estamos en páginas de auth
-        if (!currentPath.startsWith('/login') && 
-            !currentPath.startsWith('/register') && 
+        if (!currentPath.startsWith('/login') &&
+            !currentPath.startsWith('/register') &&
             !currentPath.startsWith('/auth')) {
-          
+
           localStorage.removeItem('auth_token')
           localStorage.removeItem('auth_user')
-          
+
           // Pequeño delay para asegurar la limpieza de localStorage
           setTimeout(() => {
             window.location.href = '/login'
