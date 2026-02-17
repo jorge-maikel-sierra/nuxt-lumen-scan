@@ -84,6 +84,9 @@ export const useAuthStore = defineStore('auth', {
         } else if (typeof tokenObj.access_token === 'string') {
           // Formato OAuth: { access_token: 'token...' }
           tokenValue = tokenObj.access_token
+        } else if (typeof tokenObj.accessToken === 'string') {
+          // Formato OAuth convertido a camelCase por el interceptor
+          tokenValue = tokenObj.accessToken
         }
       }
 

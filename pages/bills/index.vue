@@ -201,8 +201,8 @@ const fetchBills = async (page = 1) => {
 
     // Guardar metadata de paginación si existe
     if (responseData.meta) {
-      currentPage.value = responseData.meta.current_page || page
-      lastPage.value = responseData.meta.last_page || 1
+      currentPage.value = responseData.meta.currentPage || responseData.meta.current_page || page
+      lastPage.value = responseData.meta.lastPage || responseData.meta.last_page || 1
     }
 
     // Extraer datos del OCR para cada factura que lo necesite

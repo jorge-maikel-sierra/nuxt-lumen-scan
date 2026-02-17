@@ -8,6 +8,32 @@ interface ApiErrorResponse {
 }
 
 /**
+ * Convierte un string de snake_case a camelCase
+ * Ejemplo: "claim_type" → "claimType", "created_at" → "createdAt"
+ */
+function toCamelCase(str: string): string {
+  return str.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase())
+}
+
+/**
+ * Convierte recursivamente todas las keys de un objeto de snake_case a camelCase.
+ * Maneja objetos anidados, arrays y valores primitivos.
+ * Preserva valores null, undefined y tipos no-objeto sin modificación.
+ */
+function snakeToCamelDeep(data: unknown): unknown {
+  if (data === null || data === undefined) return data
+  if (Array.isArray(data)) return data.map(snakeToCamelDeep)
+  if (typeof data === 'object' && !(data instanceof Date)) {
+    const result: Record<string, unknown> = {}
+    for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
+      result[toCamelCase(key)] = snakeToCamelDeep(value)
+    }
+    return result
+  }
+  return data
+}
+
+/**
  * Plugin de Axios para Nuxt
  * Configura una instancia de Axios con interceptores para:
  * - Adjuntar automáticamente el token Bearer a todas las peticiones
@@ -63,9 +89,14 @@ export default defineNuxtPlugin(() => {
     }
   )
 
-  // Interceptor de respuestas: manejar errores de autenticación
+  // Interceptor de respuestas: transformar snake_case → camelCase y manejar errores
   api.interceptors.response.use(
     (response: AxiosResponse) => {
+      // Transformar keys de snake_case a camelCase en toda la respuesta
+      // El backend AdonisJS v6 usa SnakeCaseNamingStrategy por defecto
+      if (response.data && typeof response.data === 'object') {
+        response.data = snakeToCamelDeep(response.data)
+      }
       return response
     },
     async (error: AxiosError<ApiErrorResponse>) => {
