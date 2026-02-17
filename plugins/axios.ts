@@ -92,6 +92,11 @@ export default defineNuxtPlugin(() => {
   // Interceptor de respuestas: transformar snake_case → camelCase y manejar errores
   api.interceptors.response.use(
     (response: AxiosResponse) => {
+      // No transformar respuestas binarias (Blob, ArrayBuffer, etc.)
+      if (response.config.responseType === 'blob' || response.config.responseType === 'arraybuffer') {
+        return response
+      }
+
       // Transformar keys de snake_case a camelCase en toda la respuesta
       // El backend AdonisJS v6 usa SnakeCaseNamingStrategy por defecto
       if (response.data && typeof response.data === 'object') {
