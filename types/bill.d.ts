@@ -3,6 +3,11 @@
  */
 
 /**
+ * Tipo de facturación según Ley 142/94
+ */
+export type BillingType = 'REAL' | 'ESTIMADA' | 'PROMEDIO' | 'DESCONOCIDO'
+
+/**
  * Respuesta del backend después del OCR
  * El backend ahora solo devuelve el texto crudo y metadatos
  */
@@ -19,35 +24,35 @@ export interface BillOCRResponse {
  */
 export interface Bill {
   id: number | string
-  
+
   // Texto crudo del OCR (del backend)
   fullTextDetected?: string
   imagePath?: string
-  
+
   // ═══════════════════════════════════════════════════════════════
   // Campos extraídos en el FRONTEND desde fullTextDetected
   // ═══════════════════════════════════════════════════════════════
-  
+
   // Datos de la empresa de servicios
   serviceProvider?: string
   providerNit?: string
-  
+
   // Datos del suscriptor
   accountHolder?: string
   stratum?: string
   niu?: string
   nic?: string
-  
+
   // Direcciones
   serviceAddress?: string
   mailingAddress?: string
-  
+
   // Fechas
   issueDate?: string
   dueDate?: string
   suspensionDate?: string
   billingPeriod?: string
-  
+
   // Valores monetarios
   totalAmount?: number
   monthlyTotal?: number // Total del mes sin incluir tasa de seguridad
@@ -55,15 +60,34 @@ export interface Bill {
   cleaningService?: number
   publicLighting?: number
   securityFee?: number
-  
+
   // Consumo y lecturas del medidor
   kwhUsage?: number | null
   previousReading?: number | null
   currentReading?: number | null
-  
+
   // Número de factura/documento
   invoiceNumber?: string
-  
+
+  // ═══════════════════════════════════════════════════════════════
+  // Campos de Factura Justa - Ley 142/94
+  // ═══════════════════════════════════════════════════════════════
+
+  // Tipo de facturación (Art. 146)
+  billingType?: BillingType
+
+  // Detección de impugnabilidad
+  isImpugnable?: boolean
+  impugnableReasons?: string[]
+
+  // Consumo promedio histórico (para comparación)
+  averageConsumption?: number
+  consumptionDeviation?: number // % de desviación del promedio
+
+  // Relaciones
+  supplyPointId?: number | string
+  claimIds?: (number | string)[]
+
   // Metadata
   status?: 'pending' | 'processing' | 'completed' | 'failed'
   createdAt?: string
@@ -77,23 +101,23 @@ export interface BillFormData {
   // Datos de la empresa de servicios
   serviceProvider?: string
   providerNit?: string
-  
+
   // Datos del suscriptor
   accountHolder?: string
   stratum?: string
   niu?: string
   nic?: string
-  
+
   // Direcciones
   serviceAddress?: string
   mailingAddress?: string
-  
+
   // Fechas
   issueDate?: string
   dueDate?: string
   suspensionDate?: string
   billingPeriod?: string
-  
+
   // Valores monetarios
   totalAmount?: number
   monthlyTotal?: number // Total del mes sin incluir tasa de seguridad
@@ -101,12 +125,17 @@ export interface BillFormData {
   cleaningService?: number
   publicLighting?: number
   securityFee?: number
-  
+
   // Consumo
   kwhUsage?: number | null
-  
+
   // Número de factura
   invoiceNumber?: string
+
+  // Factura Justa
+  billingType?: BillingType
+  supplyPointId?: number | string
+  averageConsumption?: number
 }
 
 /**
@@ -121,4 +150,36 @@ export interface BillUploadResponse {
   imagePath?: string
   createdAt?: string
   updatedAt?: string
+}
+
+/**
+ * Análisis de impugnabilidad de una factura
+ */
+export interface BillImpugnabilityAnalysis {
+  isImpugnable: boolean
+  reasons: string[]
+  billingType: BillingType
+  riskLevel: 'low' | 'medium' | 'high'
+  recommendedAction?: string
+  applicableLaws: string[]
+}
+
+/**
+ * Labels para tipos de facturación
+ */
+export const BILLING_TYPE_LABELS: Record<BillingType, string> = {
+  REAL: 'Lectura Real',
+  ESTIMADA: 'Estimación (Art. 146)',
+  PROMEDIO: 'Promedio',
+  DESCONOCIDO: 'No determinado',
+}
+
+/**
+ * Colores para tipos de facturación
+ */
+export const BILLING_TYPE_COLORS: Record<BillingType, { bg: string; text: string }> = {
+  REAL: { bg: 'bg-green-100', text: 'text-green-700' },
+  ESTIMADA: { bg: 'bg-red-100', text: 'text-red-700' },
+  PROMEDIO: { bg: 'bg-yellow-100', text: 'text-yellow-700' },
+  DESCONOCIDO: { bg: 'bg-gray-100', text: 'text-gray-700' },
 }
