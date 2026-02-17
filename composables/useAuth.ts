@@ -62,6 +62,8 @@ export const useAuth = () => {
           message = 'Email o contraseña incorrectos'
         } else if (axiosError.response.status === 422) {
           message = 'Por favor, verifica los datos ingresados'
+        } else if (axiosError.response.status === 429) {
+          message = axiosError.response.data?.message || 'Demasiados intentos. Por favor, espera unos momentos.'
         }
       }
 
@@ -74,13 +76,17 @@ export const useAuth = () => {
    */
   const register = async (data: RegisterData) => {
     try {
-      const response = await $api.post('/users', data)
-      authStore.setAuth(response.data)
+      // 1. Crear el usuario
+      await $api.post('/users', data)
 
-      // Redirigir al dashboard después del registro
-      await router.push('/')
+      // 2. Hacer login automáticamente después del registro
+      const loginResult = await login({ email: data.email, password: data.password })
 
-      return { success: true, data: response.data }
+      if (!loginResult.success) {
+        return { success: false, error: 'Cuenta creada pero no se pudo iniciar sesión automáticamente. Por favor, inicia sesión manualmente.' }
+      }
+
+      return { success: true, data: loginResult.data }
     } catch (error: unknown) {
       // Extraer mensaje de error con mejor manejo
       const axiosError = error as {
@@ -118,6 +124,8 @@ export const useAuth = () => {
         // Mensaje específico para email duplicado
         if (axiosError.response.status === 409 || message.includes('email')) {
           message = 'Este email ya está registrado. Por favor, usa otro email o inicia sesión.'
+        } else if (axiosError.response.status === 429) {
+          message = axiosError.response.data?.message || 'Demasiados intentos de registro. Por favor, espera unos minutos.'
         }
       }
 
@@ -153,8 +161,10 @@ export const useAuth = () => {
   const fetchProfile = async () => {
     try {
       const response = await $api.get('/auth/me')
-      authStore.updateUser(response.data)
-      return { success: true, data: response.data }
+      // API returns { user: { id, email, fullName, role, createdAt } }
+      const userData = response.data.user || response.data
+      authStore.updateUser(userData)
+      return { success: true, data: userData }
     } catch (error: unknown) {
       const message =
         (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
@@ -180,7 +190,7 @@ export const useAuth = () => {
       const tempUser: User = {
         id: '',
         email: '',
-        name: ''
+        fullName: ''
       }
 
       authStore.setAuth({

@@ -21,7 +21,7 @@ export const useAuthStore = defineStore('auth', {
      * Obtiene el nombre del usuario
      */
     userName: (state): string => {
-      return state.user?.name || 'Usuario'
+      return state.user?.fullName || 'Usuario'
     },
 
     /**
@@ -134,9 +134,11 @@ export const useAuthStore = defineStore('auth', {
       const { $api } = useNuxtApp()
 
       try {
-        const response = await $api.post<AuthResponse>('/users', data)
-        this.setAuth(response.data)
-        return response.data
+        // 1. Crear el usuario (POST /users solo devuelve el user, sin token)
+        await $api.post('/users', data)
+
+        // 2. Login automático para obtener el token
+        return await this.login({ email: data.email, password: data.password })
       } catch (error: unknown) {
         const errorMessage =
           (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
