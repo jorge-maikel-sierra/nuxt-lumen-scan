@@ -19,11 +19,13 @@ export default defineNuxtConfig({
   },
 
   // Módulos
+  // Nota: @nuxt/hints fue removido porque genera falsos positivos de hidratación
+  // en modo SPA (ssr: false). Sus advertencias son inevitables cuando los datos
+  // provienen de localStorage y no están disponibles durante el primer render.
   modules: [
     '@pinia/nuxt',
     '@nuxt/content',
     '@nuxt/eslint',
-    '@nuxt/hints',
     '@nuxt/image',
     '@nuxt/scripts',
     '@nuxt/test-utils',
