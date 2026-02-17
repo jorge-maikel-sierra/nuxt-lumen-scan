@@ -171,7 +171,7 @@ export const BILLING_TYPE_LABELS: Record<BillingType, string> = {
   REAL: 'Lectura Real',
   ESTIMADA: 'Estimación (Art. 146)',
   PROMEDIO: 'Promedio',
-  DESCONOCIDO: 'No determinado',
+  DESCONOCIDO: 'No determinado'
 }
 
 /**
@@ -181,5 +181,5 @@ export const BILLING_TYPE_COLORS: Record<BillingType, { bg: string; text: string
   REAL: { bg: 'bg-green-100', text: 'text-green-700' },
   ESTIMADA: { bg: 'bg-red-100', text: 'text-red-700' },
   PROMEDIO: { bg: 'bg-yellow-100', text: 'text-yellow-700' },
-  DESCONOCIDO: { bg: 'bg-gray-100', text: 'text-gray-700' },
+  DESCONOCIDO: { bg: 'bg-gray-100', text: 'text-gray-700' }
 }

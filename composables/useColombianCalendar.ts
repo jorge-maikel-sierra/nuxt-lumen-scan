@@ -24,7 +24,7 @@ export const useColombianCalendar = () => {
     { date: `${year}-07-20`, name: 'Grito de Independencia', isMovable: false },
     { date: `${year}-08-07`, name: 'Batalla de Boyacá', isMovable: false },
     { date: `${year}-12-08`, name: 'Inmaculada Concepción', isMovable: false },
-    { date: `${year}-12-25`, name: 'Navidad', isMovable: false },
+    { date: `${year}-12-25`, name: 'Navidad', isMovable: false }
   ]
 
   /**
@@ -39,7 +39,7 @@ export const useColombianCalendar = () => {
       { month: 7, day: 15, name: 'Asunción de la Virgen' }, // 15 de agosto
       { month: 9, day: 12, name: 'Día de la Raza' }, // 12 de octubre
       { month: 10, day: 1, name: 'Todos los Santos' }, // 1 de noviembre
-      { month: 10, day: 11, name: 'Independencia de Cartagena' }, // 11 de noviembre
+      { month: 10, day: 11, name: 'Independencia de Cartagena' } // 11 de noviembre
     ]
 
     return holidays.map(h => {
@@ -48,7 +48,7 @@ export const useColombianCalendar = () => {
       return {
         date: formatDateISO(movedDate),
         name: h.name,
-        isMovable: true,
+        isMovable: true
       }
     })
   }
@@ -103,7 +103,7 @@ export const useColombianCalendar = () => {
       { date: formatDateISO(goodFriday), name: 'Viernes Santo', isMovable: false },
       { date: formatDateISO(ascension), name: 'Ascensión del Señor', isMovable: true },
       { date: formatDateISO(corpusChristi), name: 'Corpus Christi', isMovable: true },
-      { date: formatDateISO(sacredHeart), name: 'Sagrado Corazón', isMovable: true },
+      { date: formatDateISO(sacredHeart), name: 'Sagrado Corazón', isMovable: true }
     ]
   }
 
@@ -137,7 +137,7 @@ export const useColombianCalendar = () => {
     return [
       ...getFixedHolidays(year),
       ...getEmilianiHolidays(year),
-      ...getEasterBasedHolidays(year),
+      ...getEasterBasedHolidays(year)
     ].sort((a, b) => a.date.localeCompare(b.date))
   }
 
@@ -248,6 +248,6 @@ export const useColombianCalendar = () => {
     countBusinessDays,
     getHolidayName,
     getNextBusinessDay,
-    formatDateISO,
+    formatDateISO
   }
 }

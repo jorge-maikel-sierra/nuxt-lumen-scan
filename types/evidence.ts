@@ -84,7 +84,7 @@ export const EVIDENCE_TYPE_LABELS: Record<EvidenceType, string> = {
   RADICADO: 'Comprobante de radicación',
   DOCUMENTO_IDENTIDAD: 'Documento de identidad',
   CONTRATO_SERVICIO: 'Contrato de servicio',
-  OTRO: 'Otro documento',
+  OTRO: 'Otro documento'
 }
 
 /**
@@ -98,7 +98,7 @@ export const EVIDENCE_ALLOWED_MIMES: Record<EvidenceType, string[]> = {
   RADICADO: ['application/pdf', 'image/jpeg', 'image/png'],
   DOCUMENTO_IDENTIDAD: ['application/pdf', 'image/jpeg', 'image/png'],
   CONTRATO_SERVICIO: ['application/pdf'],
-  OTRO: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
+  OTRO: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
 }
 
 /**
@@ -112,5 +112,5 @@ export const EVIDENCE_MAX_SIZE: Record<EvidenceType, number> = {
   RADICADO: 10 * 1024 * 1024,
   DOCUMENTO_IDENTIDAD: 10 * 1024 * 1024,
   CONTRATO_SERVICIO: 20 * 1024 * 1024,
-  OTRO: 20 * 1024 * 1024,
+  OTRO: 20 * 1024 * 1024
 }

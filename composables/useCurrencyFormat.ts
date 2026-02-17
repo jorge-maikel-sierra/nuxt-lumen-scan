@@ -16,7 +16,7 @@ export function useCurrencyFormat() {
     // Usar formato colombiano: puntos como separadores de miles
     return new Intl.NumberFormat('es-CO', {
       minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
+      maximumFractionDigits: 0
     }).format(value)
   }
 
@@ -33,7 +33,7 @@ export function useCurrencyFormat() {
       style: 'currency',
       currency: 'COP',
       minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
+      maximumFractionDigits: 0
     }).format(value)
   }
 
@@ -51,7 +51,7 @@ export function useCurrencyFormat() {
       .replace(/\./g, '') // Quitar puntos de miles
       .replace(/,/g, '.') // Convertir coma decimal a punto
       .replace(/[^\d.-]/g, '') // Quitar cualquier otro caracter no numérico
-    
+
     const parsed = parseFloat(cleanValue)
     return isNaN(parsed) ? undefined : parsed
   }
@@ -66,27 +66,27 @@ export function useCurrencyFormat() {
     const input = event.target as HTMLInputElement
     const cursorPosition = input.selectionStart || 0
     const oldLength = input.value.length
-    
+
     // Obtener solo dígitos
     const digits = input.value.replace(/\D/g, '')
     const numericValue = digits ? parseInt(digits, 10) : undefined
-    
+
     // Formatear el valor
     const formattedValue = numericValue !== undefined ? formatCurrency(numericValue) : ''
-    
+
     // Actualizar el input
     input.value = formattedValue
-    
+
     // Ajustar posición del cursor
     const newLength = formattedValue.length
     const diff = newLength - oldLength
     const newCursorPosition = Math.max(0, cursorPosition + diff)
-    
+
     // Usar setTimeout para asegurar que el DOM se actualice primero
     setTimeout(() => {
       input.setSelectionRange(newCursorPosition, newCursorPosition)
     }, 0)
-    
+
     return numericValue
   }
 
@@ -101,7 +101,7 @@ export function useCurrencyFormat() {
     }
     return new Intl.NumberFormat('es-CO', {
       minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
+      maximumFractionDigits: 2
     }).format(value)
   }
 
@@ -110,6 +110,6 @@ export function useCurrencyFormat() {
     formatCurrencyWithSymbol,
     parseCurrency,
     handleCurrencyInput,
-    formatKwh,
+    formatKwh
   }
 }

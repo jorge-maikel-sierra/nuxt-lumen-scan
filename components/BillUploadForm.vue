@@ -110,7 +110,8 @@
               <span v-if="billData?.id" class="text-green-600">(ID: {{ billData.id }})</span>
             </p>
             <p class="text-xs text-green-600 mt-1">
-              Los datos extraídos se muestran a continuación. Puedes revisarlos o subir otra factura.
+              Los datos extraídos se muestran a continuación. Puedes revisarlos o subir otra
+              factura.
             </p>
           </div>
         </div>
@@ -152,9 +153,7 @@
 
         <!-- NIT -->
         <div>
-          <label for="providerNit" class="block text-sm font-medium text-gray-700">
-            NIT
-          </label>
+          <label for="providerNit" class="block text-sm font-medium text-gray-700"> NIT </label>
           <input
             id="providerNit"
             v-model="formData.providerNit"
@@ -555,7 +554,7 @@ const formData = ref<BillFormData>({
   cleaningService: undefined,
   publicLighting: undefined,
   securityFee: undefined,
-  kwhUsage: undefined,
+  kwhUsage: undefined
 })
 
 // ═══════════════════════════════════════════════════════════════
@@ -564,49 +563,59 @@ const formData = ref<BillFormData>({
 
 // Campos formateados para mostrar en inputs de texto
 const formattedKwhUsage = computed({
-  get: () => formData.value.kwhUsage !== undefined ? formatKwh(formData.value.kwhUsage) : '',
+  get: () => (formData.value.kwhUsage !== undefined ? formatKwh(formData.value.kwhUsage) : ''),
   set: (val: string) => {
     formData.value.kwhUsage = parseCurrency(val)
   }
 })
 
 const formattedEnergyCharge = computed({
-  get: () => formData.value.energyCharge !== undefined ? formatCurrency(formData.value.energyCharge) : '',
+  get: () =>
+    formData.value.energyCharge !== undefined ? formatCurrency(formData.value.energyCharge) : '',
   set: (val: string) => {
     formData.value.energyCharge = parseCurrency(val)
   }
 })
 
 const formattedCleaningService = computed({
-  get: () => formData.value.cleaningService !== undefined ? formatCurrency(formData.value.cleaningService) : '',
+  get: () =>
+    formData.value.cleaningService !== undefined
+      ? formatCurrency(formData.value.cleaningService)
+      : '',
   set: (val: string) => {
     formData.value.cleaningService = parseCurrency(val)
   }
 })
 
 const formattedPublicLighting = computed({
-  get: () => formData.value.publicLighting !== undefined ? formatCurrency(formData.value.publicLighting) : '',
+  get: () =>
+    formData.value.publicLighting !== undefined
+      ? formatCurrency(formData.value.publicLighting)
+      : '',
   set: (val: string) => {
     formData.value.publicLighting = parseCurrency(val)
   }
 })
 
 const formattedSecurityFee = computed({
-  get: () => formData.value.securityFee !== undefined ? formatCurrency(formData.value.securityFee) : '',
+  get: () =>
+    formData.value.securityFee !== undefined ? formatCurrency(formData.value.securityFee) : '',
   set: (val: string) => {
     formData.value.securityFee = parseCurrency(val)
   }
 })
 
 const formattedTotalAmount = computed({
-  get: () => formData.value.totalAmount !== undefined ? formatCurrency(formData.value.totalAmount) : '',
+  get: () =>
+    formData.value.totalAmount !== undefined ? formatCurrency(formData.value.totalAmount) : '',
   set: (val: string) => {
     formData.value.totalAmount = parseCurrency(val)
   }
 })
 
 const formattedMonthlyTotal = computed({
-  get: () => formData.value.monthlyTotal !== undefined ? formatCurrency(formData.value.monthlyTotal) : '',
+  get: () =>
+    formData.value.monthlyTotal !== undefined ? formatCurrency(formData.value.monthlyTotal) : '',
   set: (val: string) => {
     formData.value.monthlyTotal = parseCurrency(val)
   }
@@ -716,7 +725,7 @@ const handleUpload = async () => {
   try {
     // Verificar token ANTES de la petición
     const token = localStorage.getItem('auth_token')
-    
+
     if (!token) {
       errorMessage.value = 'No hay sesión activa. Por favor, inicia sesión nuevamente.'
       return
@@ -728,29 +737,29 @@ const handleUpload = async () => {
     // Crear un nuevo Blob con el tipo MIME correcto para asegurar compatibilidad
     const fileBlob = new Blob([selectedFile.value], { type: selectedFile.value.type })
     uploadData.append('bill_image', fileBlob, selectedFile.value.name)
-    
+
     // SOLUCIÓN: Usar fetch nativo en lugar de Axios para FormData
     // Axios tiene un bug conocido donde no maneja correctamente el Content-Type para FormData
     const config = useRuntimeConfig()
     const apiUrl = config.public.apiUrl as string
-    
+
     const fetchResponse = await fetch(`${apiUrl}/api/bills`, {
       method: 'POST',
       headers: {
-        'Accept': 'application/json',
-        'Authorization': `Bearer ${token}`
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`
         // NO establecer Content-Type - fetch lo hará automáticamente para FormData
       },
       body: uploadData
     })
-    
+
     if (!fetchResponse.ok) {
       const errorData = await fetchResponse.json()
       throw { response: { status: fetchResponse.status, data: errorData } }
     }
-    
+
     const responseData = await fetchResponse.json()
-    
+
     // El backend ahora solo devuelve: { id, fullTextDetected, imagePath, createdAt, updatedAt }
     const billResponse = responseData.data || responseData
 
@@ -758,7 +767,7 @@ const handleUpload = async () => {
       // Usar el composable para extraer datos del texto OCR
       const { extractBillData } = useBillExtractor()
       const extractedData = extractBillData(billResponse.fullTextDetected || '')
-      
+
       // Crear el objeto Bill combinando datos del backend + datos extraídos
       const mappedBill: Bill = {
         id: billResponse.id,
@@ -770,9 +779,9 @@ const handleUpload = async () => {
         // Metadata
         status: 'completed',
         createdAt: billResponse.createdAt || billResponse.created_at,
-        updatedAt: billResponse.updatedAt || billResponse.updated_at,
+        updatedAt: billResponse.updatedAt || billResponse.updated_at
       }
-      
+
       billData.value = mappedBill
 
       // Llenar formulario con datos extraídos
@@ -796,7 +805,7 @@ const handleUpload = async () => {
         cleaningService: extractedData.cleaningService,
         publicLighting: extractedData.publicLighting,
         securityFee: extractedData.securityFee,
-        kwhUsage: extractedData.kwhUsage,
+        kwhUsage: extractedData.kwhUsage
       }
 
       emit('uploaded', mappedBill)
@@ -804,8 +813,15 @@ const handleUpload = async () => {
       errorMessage.value = 'Error al procesar la factura. Por favor, intenta de nuevo.'
     }
   } catch (error: unknown) {
-    const resp = (error as { response?: { status?: number; data?: Record<string, unknown>; headers?: Record<string, string> } })
-      ?.response
+    const resp = (
+      error as {
+        response?: {
+          status?: number
+          data?: Record<string, unknown>
+          headers?: Record<string, string>
+        }
+      }
+    )?.response
 
     if (resp) {
       // Si es 401, mostrar mensaje específico (el interceptor manejará el redirect)
@@ -816,7 +832,9 @@ const handleUpload = async () => {
 
       // Rate limiting
       if (resp.status === 429) {
-        errorMessage.value = (resp.data?.message as string) || 'Has subido demasiadas facturas. Por favor, espera unos momentos.'
+        errorMessage.value =
+          (resp.data?.message as string) ||
+          'Has subido demasiadas facturas. Por favor, espera unos momentos.'
         return
       }
 
@@ -892,7 +910,7 @@ const handleReset = () => {
     cleaningService: undefined,
     publicLighting: undefined,
     securityFee: undefined,
-    kwhUsage: undefined,
+    kwhUsage: undefined
   }
   errorMessage.value = null
   if (fileInput.value) {

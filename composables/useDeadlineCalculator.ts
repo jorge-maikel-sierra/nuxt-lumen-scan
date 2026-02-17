@@ -36,37 +36,36 @@ const DEADLINE_CONFIGS: DeadlineConfig[] = [
     documentType: 'PETICION_INICIAL',
     label: 'Plazo de respuesta de la empresa',
     businessDays: 15,
-    legalBasis: 'Art. 152, Ley 142/94',
+    legalBasis: 'Art. 152, Ley 142/94'
   },
   {
     documentType: 'RECURSO_REPOSICION',
     label: 'Plazo para presentar recurso',
     businessDays: 5,
-    legalBasis: 'Art. 154, Ley 142/94',
+    legalBasis: 'Art. 154, Ley 142/94'
   },
   {
     documentType: 'RECURSO_APELACION',
     label: 'Plazo para apelar ante Superservicios',
     businessDays: 5,
-    legalBasis: 'Art. 158, Ley 142/94',
+    legalBasis: 'Art. 158, Ley 142/94'
   },
   {
     documentType: 'QUEJA_SUPERSERVICIOS',
     label: 'Plazo de respuesta de Superservicios',
     businessDays: 15,
-    legalBasis: 'Art. 56, Ley 1437/2011',
+    legalBasis: 'Art. 56, Ley 1437/2011'
   },
   {
     documentType: 'ACCION_TUTELA',
     label: 'Plazo de resolución judicial',
     businessDays: 10,
-    legalBasis: 'Art. 29, Decreto 2591/1991',
-  },
+    legalBasis: 'Art. 29, Decreto 2591/1991'
+  }
 ]
 
 export const useDeadlineCalculator = () => {
-  const { addBusinessDays, countBusinessDays, isBusinessDay } =
-    useColombianCalendar()
+  const { addBusinessDays, countBusinessDays, isBusinessDay } = useColombianCalendar()
 
   /**
    * Obtener la configuración de plazo para un tipo de documento
@@ -122,7 +121,7 @@ export const useDeadlineCalculator = () => {
       isExpired,
       isUrgent,
       statusText,
-      statusColor,
+      statusColor
     }
   }
 
@@ -195,10 +194,7 @@ export const useDeadlineCalculator = () => {
       // Si hay fecha de radicación, calcular también el plazo para recurrir ante Superservicios
       // (asumiendo que la respuesta llegó en el último día del plazo)
       if (responseDeadline) {
-        superserviciosDeadline = calculateDeadline(
-          responseDeadline.deadline,
-          'RECURSO_APELACION'
-        )
+        superserviciosDeadline = calculateDeadline(responseDeadline.deadline, 'RECURSO_APELACION')
       }
     }
 
@@ -225,7 +221,7 @@ export const useDeadlineCalculator = () => {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
-      day: 'numeric',
+      day: 'numeric'
     })
   }
 
@@ -246,6 +242,6 @@ export const useDeadlineCalculator = () => {
     ensureBusinessDay,
     formatDeadlineDate,
     getDeadlineConfig,
-    getAllDeadlineConfigs,
+    getAllDeadlineConfigs
   }
 }
