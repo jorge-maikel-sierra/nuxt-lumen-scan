@@ -11,9 +11,11 @@ export default withNuxt(
       'vue/multi-word-component-names': [
         'error',
         {
-          ignores: ['default', 'index', 'login', 'register', 'upload']
+          ignores: ['default', 'index', 'login', 'register', 'upload', '[id]', 'calculator', 'new']
         }
       ],
+      // Permitir v-html (contenido generado internamente, no proveniente de usuarios)
+      'vue/no-v-html': 'off',
       // Permitir @ts-ignore en casos específicos (usar con cuidado)
       '@typescript-eslint/ban-ts-comment': [
         'error',
