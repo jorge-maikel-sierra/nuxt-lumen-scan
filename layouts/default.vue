@@ -32,31 +32,26 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useAuthStore } from '~/stores/auth'
+import { ref, onMounted, onUnmounted } from 'vue'
 
-const authStore = useAuthStore()
 const sidebarOpen = ref(false)
 
 const currentYear = new Date().getFullYear()
 
-// Inicializar el store de autenticación
+// Auth store se inicializa en plugins/auth.client.ts
+
+// Cerrar sidebar en mobile cuando se redimensiona a desktop
+const handleResize = () => {
+  if (window.innerWidth >= 1024) {
+    sidebarOpen.value = false
+  }
+}
+
 onMounted(() => {
-  // Inicializar autenticación desde localStorage
-  authStore.init()
-
-  // Cerrar sidebar en mobile cuando se redimensiona a desktop
-  const handleResize = () => {
-    if (window.innerWidth >= 1024) {
-      sidebarOpen.value = false
-    }
-  }
-
   window.addEventListener('resize', handleResize)
+})
 
-  // Cleanup
-  return () => {
-    window.removeEventListener('resize', handleResize)
-  }
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
 })
 </script>
