@@ -39,7 +39,8 @@
           </button>
 
           <!-- Menú de usuario -->
-          <div v-if="authStore.isLoggedIn" class="relative">
+          <ClientOnly>
+            <div v-if="authStore.isLoggedIn" class="relative">
               <button
                 class="flex items-center space-x-2 p-2 rounded-md hover:bg-gray-100"
                 @click="toggleUserMenu($event)"
@@ -75,7 +76,7 @@
               >
                 <!-- Info del usuario -->
                 <div class="px-4 py-3 border-b border-gray-100">
-                  <p class="text-sm font-semibold text-gray-900 truncate">{{ authStore.user?.name }}</p>
+                  <p class="text-sm font-semibold text-gray-900 truncate">{{ authStore.user?.fullName }}</p>
                   <p class="text-xs text-gray-500 truncate">{{ authStore.user?.email }}</p>
                 </div>
 
@@ -116,6 +117,7 @@
                 </div>
               </div>
             </div>
+          </ClientOnly>
           </div>
         </div>
     </div>
@@ -141,8 +143,8 @@ onMounted(() => {
 })
 
 const userInitials = computed(() => {
-  if (!authStore.user?.name) return 'U'
-  const names = authStore.user.name.split(' ').filter(n => n.length > 0)
+  if (!authStore.user?.fullName) return 'U'
+  const names = authStore.user.fullName.split(' ').filter(n => n.length > 0)
   if (names.length >= 2 && names[0] && names[1]) {
     return `${names[0][0]}${names[1][0]}`.toUpperCase()
   }

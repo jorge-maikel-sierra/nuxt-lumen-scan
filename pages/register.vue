@@ -246,7 +246,7 @@ const onSubmit = handleSubmit(async values => {
 
   try {
     const result = await register({
-      name: values.name,
+      fullName: values.name,
       email: values.email,
       password: values.password
     })

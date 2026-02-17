@@ -5,7 +5,10 @@
       <div class="flex items-center justify-between">
         <div>
           <h1 class="text-2xl sm:text-3xl font-bold">
-            ¡Hola, {{ authStore.user?.name || 'Usuario' }}! 👋
+            <ClientOnly>
+              ¡Hola, {{ authStore.user?.fullName || 'Usuario' }}! 👋
+              <template #fallback>¡Hola, Usuario! 👋</template>
+            </ClientOnly>
           </h1>
           <p class="mt-2 text-blue-100">
             Bienvenido a tu panel de control de facturas de energía

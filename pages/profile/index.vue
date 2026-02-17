@@ -23,7 +23,7 @@
       <div class="pt-16 pb-6 px-6">
         <div class="flex items-start justify-between">
           <div>
-            <h2 class="text-2xl font-bold text-gray-900">{{ authStore.user?.name }}</h2>
+            <h2 class="text-2xl font-bold text-gray-900">{{ authStore.user?.fullName }}</h2>
             <p class="text-gray-500">{{ authStore.user?.email }}</p>
             <p v-if="authStore.user?.createdAt" class="text-sm text-gray-400 mt-1">
               Miembro desde {{ formatDate(authStore.user.createdAt) }}
@@ -55,7 +55,7 @@
           </label>
           <input
             id="name"
-            v-model="form.name"
+            v-model="form.fullName"
             type="text"
             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
             placeholder="Tu nombre"
@@ -240,14 +240,14 @@ const showDeleteModal = ref(false)
 
 // Formulario
 const form = ref({
-  name: authStore.user?.name || '',
+  fullName: authStore.user?.fullName || '',
   email: authStore.user?.email || ''
 })
 
 // Iniciales del usuario
 const userInitials = computed(() => {
-  if (!authStore.user?.name) return 'U'
-  const names = authStore.user.name.split(' ').filter(n => n.length > 0)
+  if (!authStore.user?.fullName) return 'U'
+  const names = authStore.user.fullName.split(' ').filter(n => n.length > 0)
   if (names.length >= 2 && names[0] && names[1]) {
     return `${names[0][0]}${names[1][0]}`.toUpperCase()
   }
@@ -259,7 +259,7 @@ const userInitials = computed(() => {
 
 // Verificar si hay cambios
 const hasChanges = computed(() => {
-  return form.value.name !== authStore.user?.name
+  return form.value.fullName !== authStore.user?.fullName
 })
 
 // Formatear fecha
@@ -286,7 +286,7 @@ const formatDateTime = (date?: string): string => {
 // Iniciar edición
 const startEditing = () => {
   form.value = {
-    name: authStore.user?.name || '',
+    fullName: authStore.user?.fullName || '',
     email: authStore.user?.email || ''
   }
   error.value = null
@@ -310,13 +310,15 @@ const handleSubmit = async () => {
   success.value = null
   
   try {
-    const response = await $api.put<{ user?: { name: string } }>(`/users/${authStore.user.id}`, {
-      name: form.value.name
+    const response = await $api.put(`/users/${authStore.user.id}`, {
+      fullName: form.value.fullName
     })
-    
+
     // Actualizar el store con el nuevo nombre
+    // API PUT /users/:id devuelve el user serializado directamente
+    const updatedUser = response.data
     if (authStore.user) {
-      authStore.user.name = response.data.user?.name || form.value.name
+      authStore.user.fullName = updatedUser.fullName || form.value.fullName
     }
     
     success.value = '¡Perfil actualizado correctamente!'

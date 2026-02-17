@@ -28,25 +28,27 @@
 
         <!-- Navegación -->
         <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
-          <NuxtLink
-            v-for="item in navigationItems"
-            :key="item.name"
-            :to="item.to"
-            class="flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors"
-            :class="
-              isActive(item.to)
-                ? 'bg-blue-50 text-blue-700'
-                : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
-            "
-            @click="$emit('navigate')"
-          >
-            <component
-              :is="item.icon"
-              class="mr-3 h-5 w-5"
-              :class="isActive(item.to) ? 'text-blue-600' : 'text-gray-400'"
-            />
-            {{ item.name }}
-          </NuxtLink>
+          <ClientOnly>
+            <NuxtLink
+              v-for="item in navigationItems"
+              :key="item.name"
+              :to="item.to"
+              class="flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors"
+              :class="
+                isActive(item.to)
+                  ? 'bg-blue-50 text-blue-700'
+                  : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+              "
+              @click="$emit('navigate')"
+            >
+              <component
+                :is="item.icon"
+                class="mr-3 h-5 w-5"
+                :class="isActive(item.to) ? 'text-blue-600' : 'text-gray-400'"
+              />
+              {{ item.name }}
+            </NuxtLink>
+          </ClientOnly>
         </nav>
 
         <!-- Footer del sidebar -->
