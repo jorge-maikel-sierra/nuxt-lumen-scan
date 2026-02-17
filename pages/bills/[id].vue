@@ -489,7 +489,7 @@ useHead({
     : 'Detalle de Factura - Lumen Scan')
 })
 
-// Cargar imagen de la factura usando el endpoint autenticado
+// Cargar imagen de la factura desde el endpoint autenticado del backend
 const loadBillImage = async () => {
   if (!bill.value?.imagePath) {
     imageError.value = true
@@ -504,7 +504,6 @@ const loadBillImage = async () => {
       responseType: 'blob'
     })
     
-    // Crear URL del blob para mostrar la imagen
     const blob = response.data as Blob
     imageUrl.value = URL.createObjectURL(blob)
   } catch (err) {
@@ -630,4 +629,5 @@ onUnmounted(() => {
     URL.revokeObjectURL(imageUrl.value)
   }
 })
+
 </script>
