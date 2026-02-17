@@ -261,10 +261,29 @@ const navigationItems: NavigationItem[] = [
   }
 ]
 
+// Obtener todas las rutas registradas en el sidebar para evitar conflictos
+const allPaths = navigationItems.map((item) => item.to)
+
 const isActive = (path: string): boolean => {
   if (path === '/') {
     return route.path === '/'
   }
-  return route.path.startsWith(path)
+
+  // Match exacto
+  if (route.path === path) {
+    return true
+  }
+
+  // Match de sub-ruta, pero solo si no hay otra entrada
+  // más específica en el sidebar que también matchee
+  if (route.path.startsWith(path + '/')) {
+    // Verificar que no exista otra ruta del sidebar que sea más específica
+    const hasMoreSpecificMatch = allPaths.some(
+      (otherPath) => otherPath !== path && otherPath.startsWith(path + '/') && route.path.startsWith(otherPath)
+    )
+    return !hasMoreSpecificMatch
+  }
+
+  return false
 }
 </script>
