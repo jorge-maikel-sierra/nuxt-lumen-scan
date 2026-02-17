@@ -100,7 +100,8 @@ export const useClaimsStore = defineStore('claims', {
         const response = await $api.get('/api/v1/claims')
         const data = response.data
 
-        this.claims = Array.isArray(data) ? data : data.data || []
+        const list = Array.isArray(data) ? data : data.data || []
+        this.claims = list
       } catch (err: unknown) {
         const axiosErr = err as {
           response?: { status?: number; data?: { message?: string } }
