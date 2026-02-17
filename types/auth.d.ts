@@ -31,7 +31,7 @@ export interface AuthToken {
 export interface AuthResponse {
   message?: string
   user: User
-  token: string | AuthToken  // Puede ser string o objeto { type, value }
+  token: string | AuthToken // Puede ser string o objeto { type, value }
   refreshToken?: string
 }
 

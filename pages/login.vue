@@ -58,7 +58,9 @@
                 @click="showPassword = !showPassword"
               >
                 <UIcon
-                  :name="showPassword ? 'i-heroicons-eye-slash-20-solid' : 'i-heroicons-eye-20-solid'"
+                  :name="
+                    showPassword ? 'i-heroicons-eye-slash-20-solid' : 'i-heroicons-eye-20-solid'
+                  "
                   class="w-5 h-5"
                 />
               </button>

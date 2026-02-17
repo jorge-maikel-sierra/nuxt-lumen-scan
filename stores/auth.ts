@@ -66,14 +66,14 @@ export const useAuthStore = defineStore('auth', {
     setAuth(authData: AuthResponse) {
       // Extraer el token - puede venir como string directo o como objeto
       let tokenValue: string | null = null
-      
+
       if (typeof authData.token === 'string') {
         // Token viene como string directo
         tokenValue = authData.token
       } else if (authData.token && typeof authData.token === 'object') {
         // Token viene como objeto, extraer el valor
         const tokenObj = authData.token as unknown as Record<string, unknown>
-        
+
         // Buscar en diferentes propiedades posibles
         if (typeof tokenObj.value === 'string') {
           // Formato: { type: 'Bearer', value: 'token...' }
@@ -118,7 +118,7 @@ export const useAuthStore = defineStore('auth', {
 
       try {
         const response = await $api.post<AuthResponse>('/auth/login', credentials)
-        
+
         this.setAuth(response.data)
         return response.data
       } catch (error: unknown) {

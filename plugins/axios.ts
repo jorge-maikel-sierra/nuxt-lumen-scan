@@ -93,7 +93,10 @@ export default defineNuxtPlugin(() => {
   api.interceptors.response.use(
     (response: AxiosResponse) => {
       // No transformar respuestas binarias (Blob, ArrayBuffer, etc.)
-      if (response.config.responseType === 'blob' || response.config.responseType === 'arraybuffer') {
+      if (
+        response.config.responseType === 'blob' ||
+        response.config.responseType === 'arraybuffer'
+      ) {
         return response
       }
 
@@ -110,10 +113,11 @@ export default defineNuxtPlugin(() => {
 
       if (status === 401) {
         // Solo redirigir si NO estamos en páginas de auth
-        if (!currentPath.startsWith('/login') &&
-            !currentPath.startsWith('/register') &&
-            !currentPath.startsWith('/auth')) {
-
+        if (
+          !currentPath.startsWith('/login') &&
+          !currentPath.startsWith('/register') &&
+          !currentPath.startsWith('/auth')
+        ) {
           localStorage.removeItem('auth_token')
           localStorage.removeItem('auth_user')
 

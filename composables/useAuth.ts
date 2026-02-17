@@ -63,7 +63,9 @@ export const useAuth = () => {
         } else if (axiosError.response.status === 422) {
           message = 'Por favor, verifica los datos ingresados'
         } else if (axiosError.response.status === 429) {
-          message = axiosError.response.data?.message || 'Demasiados intentos. Por favor, espera unos momentos.'
+          message =
+            axiosError.response.data?.message ||
+            'Demasiados intentos. Por favor, espera unos momentos.'
         }
       }
 
@@ -83,7 +85,11 @@ export const useAuth = () => {
       const loginResult = await login({ email: data.email, password: data.password })
 
       if (!loginResult.success) {
-        return { success: false, error: 'Cuenta creada pero no se pudo iniciar sesión automáticamente. Por favor, inicia sesión manualmente.' }
+        return {
+          success: false,
+          error:
+            'Cuenta creada pero no se pudo iniciar sesión automáticamente. Por favor, inicia sesión manualmente.'
+        }
       }
 
       return { success: true, data: loginResult.data }
@@ -125,7 +131,9 @@ export const useAuth = () => {
         if (axiosError.response.status === 409 || message.includes('email')) {
           message = 'Este email ya está registrado. Por favor, usa otro email o inicia sesión.'
         } else if (axiosError.response.status === 429) {
-          message = axiosError.response.data?.message || 'Demasiados intentos de registro. Por favor, espera unos minutos.'
+          message =
+            axiosError.response.data?.message ||
+            'Demasiados intentos de registro. Por favor, espera unos minutos.'
         }
       }
 
