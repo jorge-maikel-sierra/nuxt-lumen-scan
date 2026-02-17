@@ -29,7 +29,7 @@ export const useClaimsGenerator = () => {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
-      day: 'numeric',
+      day: 'numeric'
     })
   }
 
@@ -45,7 +45,7 @@ export const useClaimsGenerator = () => {
       RECURSO_REPOSICION: () => generateRecursoReposicion(variables),
       RECURSO_APELACION: () => generateRecursoApelacion(variables),
       QUEJA_SUPERSERVICIOS: () => generateQuejaSuperservicios(variables),
-      ACCION_TUTELA: () => generateAccionTutela(variables),
+      ACCION_TUTELA: () => generateAccionTutela(variables)
     }
 
     const generator = generators[documentType]
@@ -144,14 +144,17 @@ export const useClaimsGenerator = () => {
   </div>
 </div>`.trim()
 
-    const plainText = content.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()
+    const plainText = content
+      .replace(/<[^>]*>/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
 
     return {
       title: `Derecho de Petición - ${vars.companyName} - NIC ${vars.nic}`,
       content,
       plainText,
       documentType: 'PETICION_INICIAL',
-      generatedAt: formatDateISO(new Date()),
+      generatedAt: formatDateISO(new Date())
     }
   }
 
@@ -240,14 +243,17 @@ export const useClaimsGenerator = () => {
   </div>
 </div>`.trim()
 
-    const plainText = content.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()
+    const plainText = content
+      .replace(/<[^>]*>/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
 
     return {
       title: `Recurso de Reposición - ${vars.companyName} - NIC ${vars.nic}`,
       content,
       plainText,
       documentType: 'RECURSO_REPOSICION',
-      generatedAt: formatDateISO(new Date()),
+      generatedAt: formatDateISO(new Date())
     }
   }
 
@@ -320,14 +326,17 @@ export const useClaimsGenerator = () => {
   </div>
 </div>`.trim()
 
-    const plainText = content.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()
+    const plainText = content
+      .replace(/<[^>]*>/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
 
     return {
       title: `Recurso de Apelación ante Superservicios - NIC ${vars.nic}`,
       content,
       plainText,
       documentType: 'RECURSO_APELACION',
-      generatedAt: formatDateISO(new Date()),
+      generatedAt: formatDateISO(new Date())
     }
   }
 
@@ -379,14 +388,17 @@ export const useClaimsGenerator = () => {
   </div>
 </div>`.trim()
 
-    const plainText = content.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()
+    const plainText = content
+      .replace(/<[^>]*>/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
 
     return {
       title: `Queja ante Superservicios - ${vars.companyName}`,
       content,
       plainText,
       documentType: 'QUEJA_SUPERSERVICIOS',
-      generatedAt: formatDateISO(new Date()),
+      generatedAt: formatDateISO(new Date())
     }
   }
 
@@ -455,19 +467,22 @@ export const useClaimsGenerator = () => {
   </div>
 </div>`.trim()
 
-    const plainText = content.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()
+    const plainText = content
+      .replace(/<[^>]*>/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
 
     return {
       title: `Acción de Tutela contra ${vars.companyName}`,
       content,
       plainText,
       documentType: 'ACCION_TUTELA',
-      generatedAt: formatDateISO(new Date()),
+      generatedAt: formatDateISO(new Date())
     }
   }
 
   return {
     generateDocument,
-    formatLongDate,
+    formatLongDate
   }
 }

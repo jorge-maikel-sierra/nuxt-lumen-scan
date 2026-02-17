@@ -1,9 +1,17 @@
 <template>
   <div>
     <div class="mb-6">
-      <NuxtLink to="/claims" class="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1">
+      <NuxtLink
+        to="/claims"
+        class="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1"
+      >
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M15 19l-7-7 7-7"
+          />
         </svg>
         Volver a reclamaciones
       </NuxtLink>
@@ -45,26 +53,58 @@
       <div v-if="timeline" class="bg-white shadow rounded-lg p-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Plazos legales</h2>
         <div class="space-y-3">
-          <div v-if="timeline.appealDeadline" class="flex items-center gap-3 p-3 rounded-lg bg-gray-50">
-            <svg class="h-5 w-5 flex-shrink-0" :class="timeline.appealDeadline.statusColor" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <div
+            v-if="timeline.appealDeadline"
+            class="flex items-center gap-3 p-3 rounded-lg bg-gray-50"
+          >
+            <svg
+              class="h-5 w-5 flex-shrink-0"
+              :class="timeline.appealDeadline.statusColor"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
             </svg>
             <div>
               <p class="text-sm font-medium" :class="timeline.appealDeadline.statusColor">
                 Recurso de Reposición: {{ timeline.appealDeadline.statusText }}
               </p>
-              <p class="text-xs text-gray-500">Vence: {{ timeline.appealDeadline.deadlineFormatted }}</p>
+              <p class="text-xs text-gray-500">
+                Vence: {{ timeline.appealDeadline.deadlineFormatted }}
+              </p>
             </div>
           </div>
-          <div v-if="timeline.responseDeadline" class="flex items-center gap-3 p-3 rounded-lg bg-gray-50">
-            <svg class="h-5 w-5 flex-shrink-0" :class="timeline.responseDeadline.statusColor" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <div
+            v-if="timeline.responseDeadline"
+            class="flex items-center gap-3 p-3 rounded-lg bg-gray-50"
+          >
+            <svg
+              class="h-5 w-5 flex-shrink-0"
+              :class="timeline.responseDeadline.statusColor"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
             </svg>
             <div>
               <p class="text-sm font-medium" :class="timeline.responseDeadline.statusColor">
                 Respuesta de la empresa: {{ timeline.responseDeadline.statusText }}
               </p>
-              <p class="text-xs text-gray-500">Vence: {{ timeline.responseDeadline.deadlineFormatted }}</p>
+              <p class="text-xs text-gray-500">
+                Vence: {{ timeline.responseDeadline.deadlineFormatted }}
+              </p>
             </div>
           </div>
         </div>
@@ -74,11 +114,18 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div v-if="claim.bill?.disputableAmount" class="bg-white shadow rounded-lg p-4 text-center">
           <p class="text-sm text-gray-500">Monto reclamado</p>
-          <p class="text-2xl font-bold text-orange-600">{{ formatCurrency(claim.bill.disputableAmount) }}</p>
+          <p class="text-2xl font-bold text-orange-600">
+            {{ formatCurrency(claim.bill.disputableAmount) }}
+          </p>
         </div>
-        <div v-if="claim.undisputedPaymentAmount" class="bg-white shadow rounded-lg p-4 text-center">
+        <div
+          v-if="claim.undisputedPaymentAmount"
+          class="bg-white shadow rounded-lg p-4 text-center"
+        >
           <p class="text-sm text-gray-500">Pago obligatorio</p>
-          <p class="text-2xl font-bold text-green-600">{{ formatCurrency(claim.undisputedPaymentAmount) }}</p>
+          <p class="text-2xl font-bold text-green-600">
+            {{ formatCurrency(claim.undisputedPaymentAmount) }}
+          </p>
         </div>
         <div v-if="claim.filingNumber" class="bg-white shadow rounded-lg p-4 text-center">
           <p class="text-sm text-gray-500">N° Radicado</p>
@@ -151,9 +198,11 @@
             v-for="transition in availableTransitions"
             :key="transition.to"
             class="px-4 py-2 text-sm font-medium rounded-lg transition-colors"
-            :class="transition.to === 'FINALIZADO'
-              ? 'bg-green-600 text-white hover:bg-green-700'
-              : 'bg-orange-600 text-white hover:bg-orange-700'"
+            :class="
+              transition.to === 'FINALIZADO'
+                ? 'bg-green-600 text-white hover:bg-green-700'
+                : 'bg-orange-600 text-white hover:bg-orange-700'
+            "
             :disabled="store.loading"
             @click="handleTransition(transition)"
           >
@@ -163,9 +212,14 @@
       </div>
 
       <!-- Zona de peligro -->
-      <div v-if="claim.status === 'BORRADOR'" class="bg-white shadow rounded-lg p-6 border border-red-200">
+      <div
+        v-if="claim.status === 'BORRADOR'"
+        class="bg-white shadow rounded-lg p-6 border border-red-200"
+      >
         <h2 class="text-lg font-semibold text-red-700 mb-2">Zona de peligro</h2>
-        <p class="text-sm text-gray-600 mb-4">Solo se pueden eliminar reclamaciones en estado borrador.</p>
+        <p class="text-sm text-gray-600 mb-4">
+          Solo se pueden eliminar reclamaciones en estado borrador.
+        </p>
         <button
           class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
           :disabled="deleting"
@@ -184,11 +238,11 @@ import {
   CLAIM_DOCUMENT_TYPE_LABELS,
   CLAIM_STATUS_LABELS,
   CLAIM_STATUS_COLORS,
-  CLAIM_STATUS_TRANSITIONS,
+  CLAIM_STATUS_TRANSITIONS
 } from '~/types/claim'
 
 definePageMeta({
-  middleware: 'auth',
+  middleware: 'auth'
 })
 
 const route = useRoute()
@@ -203,7 +257,7 @@ const showFilingForm = ref(false)
 const filingData = reactive({
   filingNumber: '',
   filingDate: new Date().toISOString().split('T')[0],
-  filingMethod: 'presencial',
+  filingMethod: 'presencial'
 })
 
 const claim = computed(() => store.currentClaim)
@@ -213,7 +267,7 @@ useHead({
     claim.value
       ? `${getDocTypeLabel(claim.value.claimType)} - Lumen Scan`
       : 'Reclamación - Lumen Scan'
-  ),
+  )
 })
 
 const timeline = computed(() => {
@@ -227,7 +281,8 @@ const availableTransitions = computed((): ClaimStatusTransition[] => {
   return CLAIM_STATUS_TRANSITIONS.filter(t => t.from === claim.value!.status)
 })
 
-const getDocTypeLabel = (type: ClaimDocumentType): string => CLAIM_DOCUMENT_TYPE_LABELS[type] || type
+const getDocTypeLabel = (type: ClaimDocumentType): string =>
+  CLAIM_DOCUMENT_TYPE_LABELS[type] || type
 const getStatusLabel = (status: ClaimStatus): string => CLAIM_STATUS_LABELS[status] || status
 
 const getStatusColor = (status: ClaimStatus): string => {

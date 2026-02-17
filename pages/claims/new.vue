@@ -1,9 +1,17 @@
 <template>
   <div>
     <div class="mb-6">
-      <NuxtLink to="/claims" class="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1">
+      <NuxtLink
+        to="/claims"
+        class="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1"
+      >
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M15 19l-7-7 7-7"
+          />
         </svg>
         Volver a reclamaciones
       </NuxtLink>
@@ -29,7 +37,9 @@
                 {{ selectedBill.serviceProvider }} — {{ formatCurrency(selectedBill.totalAmount) }}
               </p>
             </div>
-            <button class="text-xs text-blue-600 hover:text-blue-800" @click="clearBill">Cambiar</button>
+            <button class="text-xs text-blue-600 hover:text-blue-800" @click="clearBill">
+              Cambiar
+            </button>
           </div>
         </div>
 
@@ -58,7 +68,10 @@
       </div>
 
       <div v-if="selectedBill" class="flex justify-end">
-        <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm" @click="step = 2">
+        <button
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+          @click="step = 2"
+        >
           Siguiente
         </button>
       </div>
@@ -72,13 +85,19 @@
         <div class="space-y-4">
           <!-- Tipo de documento -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de documento legal</label>
+            <label class="block text-sm font-medium text-gray-700 mb-2"
+              >Tipo de documento legal</label
+            >
             <div class="grid gap-3 sm:grid-cols-2">
               <label
                 v-for="(label, type) in documentTypes"
                 :key="type"
                 class="flex items-start p-3 rounded-lg border cursor-pointer transition-colors"
-                :class="form.documentType === type ? 'border-orange-300 bg-orange-50' : 'border-gray-200 hover:bg-gray-50'"
+                :class="
+                  form.documentType === type
+                    ? 'border-orange-300 bg-orange-50'
+                    : 'border-gray-200 hover:bg-gray-50'
+                "
               >
                 <input
                   v-model="form.documentType"
@@ -96,7 +115,9 @@
 
           <!-- Motivo -->
           <div>
-            <label for="reason" class="block text-sm font-medium text-gray-700">Motivo de la reclamación</label>
+            <label for="reason" class="block text-sm font-medium text-gray-700"
+              >Motivo de la reclamación</label
+            >
             <select
               id="reason"
               v-model="form.reason"
@@ -126,6 +147,31 @@
               placeholder="Describa detalladamente la situación que motiva esta reclamación..."
               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
             ></textarea>
+
+            <!-- Filtro emocional -->
+            <div
+              v-if="form.reasonDetail.length > 20 && emotionalAnalysis.emotionalScore > 30"
+              class="mt-3 p-3 rounded-lg bg-yellow-50 border border-yellow-200"
+            >
+              <div class="flex items-start gap-2">
+                <span class="text-lg">⚠️</span>
+                <div class="flex-1">
+                  <p class="text-xs font-medium text-yellow-800">
+                    Detectamos lenguaje emocional ({{ emotionalAnalysis.emotionalScore }}%) — Esto
+                    puede debilitar tu reclamación
+                  </p>
+                  <p class="text-xs text-yellow-600 mt-1">
+                    Los recursos legales son más efectivos cuando usan lenguaje técnico y objetivo.
+                  </p>
+                  <button
+                    class="mt-2 text-xs px-3 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                    @click="applyEmotionalFilter"
+                  >
+                    🛡️ Convertir a lenguaje técnico
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Monto reclamado -->
@@ -142,14 +188,23 @@
               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
             />
             <p class="mt-1 text-xs text-gray-500">
-              Use el <NuxtLink :to="`/bills/${selectedBill?.id}/calculator`" class="text-blue-600 hover:underline">Calculador Art. 155</NuxtLink> para determinar el monto correcto.
+              Use el
+              <NuxtLink
+                :to="`/bills/${selectedBill?.id}/calculator`"
+                class="text-blue-600 hover:underline"
+                >Calculador Art. 155</NuxtLink
+              >
+              para determinar el monto correcto.
             </p>
           </div>
         </div>
       </div>
 
       <div class="flex justify-between">
-        <button class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 text-sm" @click="step = 1">
+        <button
+          class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 text-sm"
+          @click="step = 1"
+        >
           Anterior
         </button>
         <button
@@ -172,7 +227,9 @@
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label for="fullName" class="block text-sm font-medium text-gray-700">Nombre completo *</label>
+            <label for="fullName" class="block text-sm font-medium text-gray-700"
+              >Nombre completo *</label
+            >
             <input
               id="fullName"
               v-model="claimantData.fullName"
@@ -182,7 +239,9 @@
             />
           </div>
           <div>
-            <label for="idNumber" class="block text-sm font-medium text-gray-700">Número de identificación *</label>
+            <label for="idNumber" class="block text-sm font-medium text-gray-700"
+              >Número de identificación *</label
+            >
             <input
               id="idNumber"
               v-model="claimantData.identificationNumber"
@@ -192,7 +251,9 @@
             />
           </div>
           <div>
-            <label for="idType" class="block text-sm font-medium text-gray-700">Tipo de documento</label>
+            <label for="idType" class="block text-sm font-medium text-gray-700"
+              >Tipo de documento</label
+            >
             <select
               id="idType"
               v-model="claimantData.identificationType"
@@ -205,7 +266,9 @@
             </select>
           </div>
           <div>
-            <label for="email" class="block text-sm font-medium text-gray-700">Correo electrónico *</label>
+            <label for="email" class="block text-sm font-medium text-gray-700"
+              >Correo electrónico *</label
+            >
             <input
               id="email"
               v-model="claimantData.email"
@@ -234,7 +297,9 @@
             />
           </div>
           <div class="sm:col-span-2">
-            <label for="address" class="block text-sm font-medium text-gray-700">Dirección de notificación *</label>
+            <label for="address" class="block text-sm font-medium text-gray-700"
+              >Dirección de notificación *</label
+            >
             <input
               id="address"
               v-model="claimantData.address"
@@ -247,7 +312,10 @@
       </div>
 
       <div class="flex justify-between">
-        <button class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 text-sm" @click="step = 2">
+        <button
+          class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 text-sm"
+          @click="step = 2"
+        >
           Anterior
         </button>
         <button
@@ -255,7 +323,7 @@
           :disabled="!canGenerate"
           @click="generateAndPreview"
         >
-          Generar documento
+          🛡️ Proteger mi derecho
         </button>
       </div>
     </div>
@@ -265,7 +333,9 @@
       <div class="bg-white shadow rounded-lg p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-semibold text-gray-900">Vista previa del documento</h2>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+          <span
+            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700"
+          >
             Borrador
           </span>
         </div>
@@ -278,7 +348,10 @@
 
       <!-- Acciones -->
       <div class="flex justify-between">
-        <button class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 text-sm" @click="step = 3">
+        <button
+          class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 text-sm"
+          @click="step = 3"
+        >
           Editar datos
         </button>
         <div class="flex gap-3">
@@ -294,7 +367,7 @@
             :disabled="saving"
             @click="saveAndFinalize"
           >
-            {{ saving ? 'Guardando...' : 'Finalizar documento' }}
+            {{ saving ? 'Guardando...' : '🛡️ Finalizar y proteger mi derecho' }}
           </button>
         </div>
       </div>
@@ -310,11 +383,11 @@ import type { ClaimDocumentType, ClaimReason, ClaimTemplateVariables } from '~/t
 import { CLAIM_REASON_LABELS } from '~/types/claim'
 
 definePageMeta({
-  middleware: 'auth',
+  middleware: 'auth'
 })
 
 useHead({
-  title: 'Nueva Reclamación - Lumen Scan',
+  title: 'Nueva Reclamación - Lumen Scan'
 })
 
 const route = useRoute()
@@ -326,6 +399,7 @@ const { extractBillData } = useBillExtractor()
 const { generateDocument } = useClaimsGenerator()
 const { analyzeBill } = useBillAnalyzer()
 const { formatCurrency } = useCurrencyFormat()
+const { analyzeText, applyTechnicalFilter } = useEmotionalFilter()
 
 const step = ref(1)
 const selectedBill = ref<Bill | null>(null)
@@ -341,7 +415,7 @@ const form = reactive({
   documentType: '' as ClaimDocumentType | '',
   reason: '' as ClaimReason | '',
   reasonDetail: '',
-  claimedAmount: 0,
+  claimedAmount: 0
 })
 
 // Datos del reclamante
@@ -352,26 +426,27 @@ const claimantData = reactive({
   email: authStore.user?.email || '',
   phone: '',
   city: '',
-  address: '',
+  address: ''
 })
 
 const documentTypes = {
   PETICION_INICIAL: {
     title: 'Derecho de Petición',
-    description: 'Solicitud formal a la empresa (Art. 152-153, Ley 142/94). Primer paso recomendado.',
+    description:
+      'Solicitud formal a la empresa (Art. 152-153, Ley 142/94). Primer paso recomendado.'
   },
   RECURSO_REPOSICION: {
     title: 'Recurso de Reposición',
-    description: 'Recurso ante la empresa dentro de 5 días hábiles (Art. 154, Ley 142/94).',
+    description: 'Recurso ante la empresa dentro de 5 días hábiles (Art. 154, Ley 142/94).'
   },
   RECURSO_APELACION: {
     title: 'Recurso de Apelación',
-    description: 'Apelación ante Superservicios si la empresa niega el recurso (Art. 158).',
+    description: 'Apelación ante Superservicios si la empresa niega el recurso (Art. 158).'
   },
   QUEJA_SUPERSERVICIOS: {
     title: 'Queja ante Superservicios',
-    description: 'Queja formal ante la Superintendencia de Servicios Públicos.',
-  },
+    description: 'Queja formal ante la Superintendencia de Servicios Públicos.'
+  }
 } as Record<string, { title: string; description: string }>
 
 const canGenerate = computed(() => {
@@ -383,6 +458,15 @@ const canGenerate = computed(() => {
     claimantData.address
   )
 })
+
+// Análisis emocional del texto de motivo
+const emotionalAnalysis = computed(() => analyzeText(form.reasonDetail))
+
+const applyEmotionalFilter = () => {
+  if (form.reasonDetail) {
+    form.reasonDetail = applyTechnicalFilter(form.reasonDetail)
+  }
+}
 
 // Cargar factura si viene en query params
 onMounted(() => {
@@ -407,9 +491,7 @@ const loadBill = async () => {
   try {
     const response = await $api.get(`/api/bills/${billIdInput.value}`)
     const rawBill =
-      'data' in response.data && response.data.data
-        ? response.data.data
-        : (response.data as Bill)
+      'data' in response.data && response.data.data ? response.data.data : (response.data as Bill)
 
     if (rawBill.fullTextDetected && !rawBill.serviceProvider) {
       const extractedData = extractBillData(rawBill.fullTextDetected)
@@ -469,7 +551,7 @@ const generateAndPreview = () => {
     issueDate: bill.issueDate || '',
     totalAmount: bill.totalAmount || 0,
     totalAmountFormatted: formatCurrency(bill.totalAmount),
-    reason: form.reason ? (CLAIM_REASON_LABELS[form.reason as ClaimReason] || form.reason) : '',
+    reason: form.reason ? CLAIM_REASON_LABELS[form.reason as ClaimReason] || form.reason : '',
     reasonDetail: form.reasonDetail || 'Sin descripción detallada.',
     claimedAmount: form.claimedAmount || bill.totalAmount || 0,
     claimedAmountFormatted: formatCurrency(form.claimedAmount || bill.totalAmount),
@@ -481,9 +563,9 @@ const generateAndPreview = () => {
     currentDateFormatted: new Date().toLocaleDateString('es-CO', {
       year: 'numeric',
       month: 'long',
-      day: 'numeric',
+      day: 'numeric'
     }),
-    applicableLaws: analysis.applicableLaws,
+    applicableLaws: analysis.applicableLaws
   }
 
   generatedDoc.value = generateDocument(form.documentType as ClaimDocumentType, variables)
@@ -511,10 +593,12 @@ const saveClaim = async (status: 'BORRADOR' | 'GENERADO') => {
       claimType: form.documentType as ClaimDocumentType,
       argumentText: [
         form.reason ? CLAIM_REASON_LABELS[form.reason as ClaimReason] : '',
-        form.reasonDetail,
-      ].filter(Boolean).join(': '),
+        form.reasonDetail
+      ]
+        .filter(Boolean)
+        .join(': '),
       generatedDocument: generatedDoc.value.content,
-      status,
+      status
     })
 
     if (claim) {

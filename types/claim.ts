@@ -59,11 +59,7 @@ export interface ClaimEvidence {
 /**
  * Tipos de evidencia (coincide con backend)
  */
-export type ClaimEvidenceType =
-  | 'FOTO_MEDIDOR'
-  | 'RESPUESTA_EMPRESA'
-  | 'COMPROBANTE_PAGO'
-  | 'OTRO'
+export type ClaimEvidenceType = 'FOTO_MEDIDOR' | 'RESPUESTA_EMPRESA' | 'COMPROBANTE_PAGO' | 'OTRO'
 
 /**
  * Reclamación legal completa (modelo LegalClaim del backend)
@@ -235,8 +231,14 @@ export interface ClaimStatusTransition {
 export const CLAIM_STATUS_TRANSITIONS: ClaimStatusTransition[] = [
   { from: 'BORRADOR', to: 'GENERADO', label: 'Generar documento' },
   { from: 'GENERADO', to: 'RADICADO', label: 'Marcar como radicado', requiresDate: true },
-  { from: 'RADICADO', to: 'RESPUESTA_RECIBIDA', label: 'Registrar respuesta', requiresEvidence: true, requiresDate: true },
-  { from: 'RESPUESTA_RECIBIDA', to: 'FINALIZADO', label: 'Finalizar proceso' },
+  {
+    from: 'RADICADO',
+    to: 'RESPUESTA_RECIBIDA',
+    label: 'Registrar respuesta',
+    requiresEvidence: true,
+    requiresDate: true
+  },
+  { from: 'RESPUESTA_RECIBIDA', to: 'FINALIZADO', label: 'Finalizar proceso' }
 ]
 
 /**
@@ -248,7 +250,7 @@ export const CLAIM_DOCUMENT_TYPE_LABELS: Record<ClaimDocumentType, string> = {
   RECURSO_QUEJA: 'Queja ante Superservicios',
   RECURSO_APELACION: 'Recurso de Apelación',
   QUEJA_SUPERSERVICIOS: 'Queja ante Superservicios',
-  ACCION_TUTELA: 'Acción de Tutela',
+  ACCION_TUTELA: 'Acción de Tutela'
 }
 
 /**
@@ -260,7 +262,7 @@ export const CLAIM_STATUS_LABELS: Record<ClaimStatus, string> = {
   RADICADO: 'Radicado',
   RESPUESTA_RECIBIDA: 'Respuesta recibida',
   FINALIZADO: 'Finalizado',
-  EXTEMPORANEO: 'Extemporáneo',
+  EXTEMPORANEO: 'Extemporáneo'
 }
 
 /**
@@ -272,7 +274,7 @@ export const CLAIM_STATUS_COLORS: Record<ClaimStatus, { bg: string; text: string
   RADICADO: { bg: 'bg-yellow-100', text: 'text-yellow-700' },
   RESPUESTA_RECIBIDA: { bg: 'bg-purple-100', text: 'text-purple-700' },
   FINALIZADO: { bg: 'bg-green-100', text: 'text-green-700' },
-  EXTEMPORANEO: { bg: 'bg-red-100', text: 'text-red-800' },
+  EXTEMPORANEO: { bg: 'bg-red-100', text: 'text-red-800' }
 }
 
 /**
@@ -286,7 +288,7 @@ export const CLAIM_REASON_LABELS: Record<ClaimReason, string> = {
   ERROR_LECTURA: 'Error en lectura del medidor',
   CONSUMO_ATIPICO: 'Consumo atípico',
   COBRO_INDEBIDO: 'Cobros indebidos',
-  OTRO: 'Otro motivo',
+  OTRO: 'Otro motivo'
 }
 
 /**
@@ -296,5 +298,5 @@ export const CLAIM_EVIDENCE_TYPE_LABELS: Record<ClaimEvidenceType, string> = {
   FOTO_MEDIDOR: 'Foto del medidor',
   RESPUESTA_EMPRESA: 'Respuesta de la empresa',
   COMPROBANTE_PAGO: 'Comprobante de pago',
-  OTRO: 'Otro documento',
+  OTRO: 'Otro documento'
 }

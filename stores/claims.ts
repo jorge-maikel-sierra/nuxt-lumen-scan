@@ -13,7 +13,7 @@ export const useClaimsStore = defineStore('claims', {
     claims: [],
     currentClaim: null,
     loading: false,
-    error: null,
+    error: null
   }),
 
   getters: {
@@ -21,9 +21,7 @@ export const useClaimsStore = defineStore('claims', {
      * Reclamaciones activas (no finalizadas ni extemporáneas)
      */
     activeClaims: (state): Claim[] => {
-      return state.claims.filter(
-        c => c.status !== 'FINALIZADO' && c.status !== 'EXTEMPORANEO'
-      )
+      return state.claims.filter(c => c.status !== 'FINALIZADO' && c.status !== 'EXTEMPORANEO')
     },
 
     /**
@@ -39,9 +37,7 @@ export const useClaimsStore = defineStore('claims', {
         if (!deadline) return false
 
         const deadlineDate = new Date(deadline)
-        const diffDays = Math.ceil(
-          (deadlineDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
-        )
+        const diffDays = Math.ceil((deadlineDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
         return diffDays <= 3 && diffDays >= 0
       })
     },
@@ -59,7 +55,7 @@ export const useClaimsStore = defineStore('claims', {
         deadlineDate: c.deadlineDate,
         isWithinDeadline: c.isWithinDeadline,
         daysRemaining: c.daysRemaining,
-        createdAt: c.createdAt,
+        createdAt: c.createdAt
       }))
     },
 
@@ -72,7 +68,7 @@ export const useClaimsStore = defineStore('claims', {
      * Reclamaciones por estado
      */
     claimsByStatus:
-      (state) =>
+      state =>
       (status: ClaimStatus): Claim[] => {
         return state.claims.filter(c => c.status === status)
       },
@@ -81,10 +77,10 @@ export const useClaimsStore = defineStore('claims', {
      * Reclamaciones de una factura específica
      */
     claimsByBillId:
-      (state) =>
+      state =>
       (billId: number | string): Claim[] => {
         return state.claims.filter(c => c.billId === billId)
-      },
+      }
   },
 
   actions: {
@@ -109,8 +105,7 @@ export const useClaimsStore = defineStore('claims', {
         if (axiosErr.response?.status === 429) {
           this.error = 'Demasiadas solicitudes. Intenta de nuevo en unos momentos.'
         } else {
-          this.error =
-            axiosErr.response?.data?.message || 'Error al cargar las reclamaciones'
+          this.error = axiosErr.response?.data?.message || 'Error al cargar las reclamaciones'
         }
       } finally {
         this.loading = false
@@ -133,8 +128,7 @@ export const useClaimsStore = defineStore('claims', {
         const axiosErr = err as {
           response?: { data?: { message?: string } }
         }
-        this.error =
-          axiosErr.response?.data?.message || 'Error al cargar la reclamación'
+        this.error = axiosErr.response?.data?.message || 'Error al cargar la reclamación'
         return null
       } finally {
         this.loading = false
@@ -152,7 +146,7 @@ export const useClaimsStore = defineStore('claims', {
         const { $api } = useNuxtApp()
         const response = await $api.post('/api/v1/claims', {
           ...data,
-          status: data.status || 'BORRADOR',
+          status: data.status || 'BORRADOR'
         })
         const newClaim: Claim = response.data.data || response.data
 
@@ -160,19 +154,21 @@ export const useClaimsStore = defineStore('claims', {
         return newClaim
       } catch (err: unknown) {
         const axiosErr = err as {
-          response?: { status?: number; data?: { message?: string; errors?: Record<string, string[]> } }
+          response?: {
+            status?: number
+            data?: { message?: string; errors?: Record<string, string[]> }
+          }
         }
         if (axiosErr.response?.status === 422) {
           const errors = axiosErr.response.data?.errors
           if (errors) {
             const firstError = Object.values(errors)[0]
-            this.error = Array.isArray(firstError) ? firstError[0] ?? null : String(firstError)
+            this.error = Array.isArray(firstError) ? (firstError[0] ?? null) : String(firstError)
           } else {
             this.error = axiosErr.response.data?.message ?? 'Datos inválidos'
           }
         } else {
-          this.error =
-            axiosErr.response?.data?.message ?? 'Error al crear la reclamación'
+          this.error = axiosErr.response?.data?.message ?? 'Error al crear la reclamación'
         }
         return null
       } finally {
@@ -200,7 +196,7 @@ export const useClaimsStore = defineStore('claims', {
         const { $api } = useNuxtApp()
         const response = await $api.put(`/api/v1/claims/${id}/status`, {
           status: newStatus,
-          ...extraData,
+          ...extraData
         })
         const updated: Claim = response.data.data || response.data
 
@@ -219,8 +215,7 @@ export const useClaimsStore = defineStore('claims', {
         const axiosErr = err as {
           response?: { data?: { message?: string } }
         }
-        this.error =
-          axiosErr.response?.data?.message || 'Error al actualizar el estado'
+        this.error = axiosErr.response?.data?.message || 'Error al actualizar el estado'
         return false
       } finally {
         this.loading = false
@@ -230,11 +225,7 @@ export const useClaimsStore = defineStore('claims', {
     /**
      * Guardar el contenido del documento generado
      */
-    async saveDocument(
-      id: number | string,
-      content: string,
-      title: string
-    ): Promise<boolean> {
+    async saveDocument(id: number | string, content: string, title: string): Promise<boolean> {
       this.loading = true
       this.error = null
 
@@ -243,7 +234,7 @@ export const useClaimsStore = defineStore('claims', {
         const response = await $api.put(`/api/v1/claims/${id}`, {
           documentContent: content,
           documentTitle: title,
-          status: 'GENERADO',
+          status: 'GENERADO'
         })
         const updated: Claim = response.data.data || response.data
 
@@ -261,8 +252,7 @@ export const useClaimsStore = defineStore('claims', {
         const axiosErr = err as {
           response?: { data?: { message?: string } }
         }
-        this.error =
-          axiosErr.response?.data?.message || 'Error al guardar el documento'
+        this.error = axiosErr.response?.data?.message || 'Error al guardar el documento'
         return false
       } finally {
         this.loading = false
@@ -290,8 +280,7 @@ export const useClaimsStore = defineStore('claims', {
         const axiosErr = err as {
           response?: { data?: { message?: string } }
         }
-        this.error =
-          axiosErr.response?.data?.message || 'Error al eliminar la reclamación'
+        this.error = axiosErr.response?.data?.message || 'Error al eliminar la reclamación'
         return false
       } finally {
         this.loading = false
@@ -313,8 +302,7 @@ export const useClaimsStore = defineStore('claims', {
         const axiosErr = err as {
           response?: { data?: { message?: string } }
         }
-        this.error =
-          axiosErr.response?.data?.message || 'Error al generar el PDF'
+        this.error = axiosErr.response?.data?.message || 'Error al generar el PDF'
         return null
       } finally {
         this.loading = false
@@ -326,6 +314,6 @@ export const useClaimsStore = defineStore('claims', {
      */
     clearError() {
       this.error = null
-    },
-  },
+    }
+  }
 })
