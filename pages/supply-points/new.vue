@@ -18,6 +18,8 @@
 </template>
 
 <script setup lang="ts">
+import SupplyPointForm from '~/components/SupplyPointForm.vue'
+
 definePageMeta({
   middleware: 'auth',
 })

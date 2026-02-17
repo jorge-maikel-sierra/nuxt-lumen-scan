@@ -194,6 +194,7 @@
 
 <script setup lang="ts">
 import type { SupplyPoint, SupplyPointFormData } from '~/types/supply-point'
+import { useSupplyPointsStore } from '~/stores/supply-points'
 
 const props = defineProps<{
   initialData?: SupplyPoint
