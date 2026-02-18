@@ -190,7 +190,7 @@
             <p class="mt-1 text-xs text-gray-500">
               Use el
               <NuxtLink
-                :to="`/bills/${selectedBill?.id}/calculator`"
+                :to="`/bills/calculator-${selectedBill?.id}`"
                 class="text-blue-600 hover:underline"
                 >Calculador Art. 155</NuxtLink
               >

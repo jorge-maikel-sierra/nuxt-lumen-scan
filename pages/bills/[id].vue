@@ -493,7 +493,7 @@
                   Crear reclamación
                 </NuxtLink>
                 <NuxtLink
-                  :to="`/bills/${bill.id}/calculator`"
+                  :to="`/bills/calculator-${bill.id}`"
                   class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
