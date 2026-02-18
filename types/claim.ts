@@ -300,3 +300,80 @@ export const CLAIM_EVIDENCE_TYPE_LABELS: Record<ClaimEvidenceType, string> = {
   COMPROBANTE_PAGO: 'Comprobante de pago',
   OTRO: 'Otro documento'
 }
+
+// =============================================
+// Tipos para acciones de reclamos (PDF / Email)
+// =============================================
+
+/**
+ * Payload para enviar un reclamo por email
+ * POST /api/v1/claims/:id/send-email
+ */
+export interface SendClaimEmailPayload {
+  to: string
+  subject: string
+  message: string
+}
+
+/**
+ * Respuesta exitosa del endpoint de envío de email
+ */
+export interface SendClaimEmailResponse {
+  message: string
+  sentTo: string
+  claimId: number | string
+}
+
+/**
+ * Respuesta de error 400 cuando faltan datos del perfil
+ */
+export interface ClaimProfileIncompleteError {
+  message: string
+  missingFields: string[]
+}
+
+/**
+ * Mapeo de campos del backend a labels legibles en español
+ */
+export const PROFILE_FIELD_LABELS: Record<string, string> = {
+  fullName: 'Nombre completo',
+  full_name: 'Nombre completo',
+  cedula: 'Número de cédula',
+  identification_number: 'Número de cédula',
+  identificationNumber: 'Número de cédula',
+  email: 'Correo electrónico',
+  phone: 'Teléfono',
+  address: 'Dirección',
+  city: 'Ciudad'
+}
+
+/**
+ * Genera un asunto de email inteligente según el tipo de reclamo
+ */
+export function getDefaultEmailSubject(claimType: ClaimDocumentType, nic?: string): string {
+  const nicSuffix = nic ? ` - NIC ${nic}` : ''
+  const subjects: Partial<Record<ClaimDocumentType, string>> = {
+    PETICION_INICIAL: `Derecho de Petición${nicSuffix}`,
+    RECURSO_REPOSICION: `Recurso de Reposición${nicSuffix}`,
+    RECURSO_QUEJA: `Recurso de Queja ante Superintendencia${nicSuffix}`,
+    RECURSO_APELACION: `Recurso de Apelación${nicSuffix}`,
+    QUEJA_SUPERSERVICIOS: `Queja ante Superservicios${nicSuffix}`,
+    ACCION_TUTELA: `Acción de Tutela${nicSuffix}`
+  }
+  return subjects[claimType] || `Reclamación Legal${nicSuffix}`
+}
+
+/**
+ * Genera un mensaje de email profesional por defecto
+ */
+export function getDefaultEmailMessage(claimType: ClaimDocumentType, companyName?: string): string {
+  const empresa = companyName || 'la empresa prestadora del servicio'
+  const tipoDoc = CLAIM_DOCUMENT_TYPE_LABELS[claimType] || 'documento legal'
+  return `Cordial saludo,
+
+Adjunto al presente correo electrónico encontrará ${tipoDoc} dirigido a ${empresa}, en ejercicio de los derechos consagrados en la Ley 142 de 1994 y demás normas concordantes.
+
+Agradezco su atención y quedo atento(a) a su respuesta dentro de los términos legales establecidos.
+
+Atentamente,`
+}

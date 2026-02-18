@@ -8,6 +8,8 @@ export interface User {
   fullName: string
   role?: string
   avatar?: string
+  cedula?: string | null
+  phone?: string | null
   createdAt?: string
   updatedAt?: string
 }
