@@ -70,6 +70,41 @@
           />
         </div>
 
+        <!-- Cédula -->
+        <div>
+          <label for="cedula" class="block text-sm font-medium text-gray-700 mb-1">
+            Número de cédula
+          </label>
+          <input
+            id="cedula"
+            v-model="form.cedula"
+            type="text"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            placeholder="Ej: 1234567890"
+            minlength="5"
+            maxlength="20"
+          />
+          <p class="text-xs text-gray-400 mt-1">
+            Requerido para generar documentos legales (PDF)
+          </p>
+        </div>
+
+        <!-- Teléfono -->
+        <div>
+          <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">
+            Teléfono de contacto
+          </label>
+          <input
+            id="phone"
+            v-model="form.phone"
+            type="tel"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+            placeholder="Ej: 3001234567"
+            minlength="7"
+            maxlength="20"
+          />
+        </div>
+
         <!-- Email (solo lectura) -->
         <div>
           <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
@@ -312,7 +347,9 @@ const showDeleteModal = ref(false)
 // Formulario
 const form = ref({
   fullName: authStore.user?.fullName || '',
-  email: authStore.user?.email || ''
+  email: authStore.user?.email || '',
+  cedula: authStore.user?.cedula || '',
+  phone: authStore.user?.phone || ''
 })
 
 // Iniciales del usuario
@@ -330,7 +367,11 @@ const userInitials = computed(() => {
 
 // Verificar si hay cambios
 const hasChanges = computed(() => {
-  return form.value.fullName !== authStore.user?.fullName
+  return (
+    form.value.fullName !== (authStore.user?.fullName || '') ||
+    form.value.cedula !== (authStore.user?.cedula || '') ||
+    form.value.phone !== (authStore.user?.phone || '')
+  )
 })
 
 // Formatear fecha
@@ -358,7 +399,9 @@ const formatDateTime = (date?: string): string => {
 const startEditing = () => {
   form.value = {
     fullName: authStore.user?.fullName || '',
-    email: authStore.user?.email || ''
+    email: authStore.user?.email || '',
+    cedula: authStore.user?.cedula || '',
+    phone: authStore.user?.phone || ''
   }
   error.value = null
   success.value = null
@@ -382,14 +425,21 @@ const handleSubmit = async () => {
 
   try {
     const response = await $api.put(`/users/${authStore.user.id}`, {
-      fullName: form.value.fullName
+      fullName: form.value.fullName,
+      cedula: form.value.cedula || undefined,
+      phone: form.value.phone || undefined
     })
 
-    // Actualizar el store con el nuevo nombre
+    // Actualizar el store con los datos actualizados
     // API PUT /users/:id devuelve el user serializado directamente
     const updatedUser = response.data
     if (authStore.user) {
       authStore.user.fullName = updatedUser.fullName || form.value.fullName
+      authStore.user.cedula = updatedUser.cedula ?? form.value.cedula ?? null
+      authStore.user.phone = updatedUser.phone ?? form.value.phone ?? null
+
+      // Persistir en localStorage
+      localStorage.setItem('auth_user', JSON.stringify(authStore.user))
     }
 
     success.value = '¡Perfil actualizado correctamente!'

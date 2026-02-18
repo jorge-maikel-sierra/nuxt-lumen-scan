@@ -149,6 +149,144 @@
         </div>
       </div>
 
+      <!-- Acciones: Descargar PDF / Enviar Email -->
+      <div v-if="claim.status !== 'BORRADOR'" class="bg-white shadow rounded-lg p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Acciones del documento</h2>
+
+        <!-- Badge del tipo de documento -->
+        <div class="mb-4">
+          <span
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-blue-50 text-blue-700"
+          >
+            📄 {{ getDocTypeLabel(claim.claimType) }}
+          </span>
+        </div>
+
+        <!-- Alerta de perfil incompleto -->
+        <div
+          v-if="claimActions.isProfileIncomplete.value"
+          class="mb-4 p-4 bg-amber-50 border border-amber-200 rounded-lg"
+        >
+          <div class="flex items-start gap-3">
+            <svg
+              class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.27 16.5c-.77.833.192 2.5 1.732 2.5z"
+              />
+            </svg>
+            <div>
+              <p class="text-sm font-medium text-amber-800">
+                Para usar esta función, completa tu perfil
+              </p>
+              <ul
+                v-if="claimActions.missingProfileFields.value.length > 0"
+                class="mt-2 text-xs text-amber-700 space-y-1"
+              >
+                <li
+                  v-for="field in claimActions.missingProfileFields.value"
+                  :key="field.key"
+                  class="flex items-center gap-1"
+                >
+                  <span class="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
+                  {{ field.label }}
+                </li>
+              </ul>
+              <NuxtLink
+                to="/profile"
+                class="inline-flex items-center gap-1 mt-2 text-xs font-medium text-amber-700 hover:text-amber-900 underline"
+              >
+                Ir al perfil →
+              </NuxtLink>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error de descarga -->
+        <div
+          v-if="claimActions.downloadError.value && !claimActions.isProfileIncomplete.value"
+          class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg"
+        >
+          <p class="text-sm text-red-700">{{ claimActions.downloadError.value }}</p>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="flex flex-wrap gap-3">
+          <!-- Descargar PDF -->
+          <button
+            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            :disabled="claimActions.isDownloading.value"
+            @click="handleDownloadPdf"
+          >
+            <svg
+              v-if="claimActions.isDownloading.value"
+              class="animate-spin h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              />
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+              />
+            </svg>
+            <svg
+              v-else
+              class="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              />
+            </svg>
+            {{ claimActions.isDownloading.value ? 'Descargando...' : 'Descargar PDF' }}
+          </button>
+
+          <!-- Enviar por Email -->
+          <button
+            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            @click="showEmailModal = true"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+              />
+            </svg>
+            Enviar por email
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal de envío de email -->
+      <SendClaimEmailModal
+        :is-open="showEmailModal"
+        :claim="claim"
+        @close="showEmailModal = false"
+        @sent="handleEmailSent"
+      />
+
       <!-- Cambiar estado -->
       <div v-if="availableTransitions.length > 0" class="bg-white shadow rounded-lg p-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Actualizar estado</h2>
@@ -250,9 +388,11 @@ const router = useRouter()
 const store = useClaimsStore()
 const { formatCurrency } = useCurrencyFormat()
 const { generateTimeline } = useDeadlineCalculator()
+const claimActions = useClaimActions()
 
 const deleting = ref(false)
 const showFilingForm = ref(false)
+const showEmailModal = ref(false)
 
 const filingData = reactive({
   filingNumber: '',
@@ -326,6 +466,16 @@ const handleDelete = async () => {
 
 const printDocument = () => {
   window.print()
+}
+
+const handleDownloadPdf = async () => {
+  if (!claim.value) return
+  await claimActions.downloadPdf(claim.value.id, claim.value)
+}
+
+const handleEmailSent = () => {
+  // Mantener el modal abierto para mostrar el mensaje de éxito
+  // El usuario puede cerrarlo manualmente
 }
 
 onMounted(() => {
