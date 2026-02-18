@@ -106,6 +106,18 @@
       </div>
     </div>
 
+    <!-- Aviso de fallback local -->
+    <div
+      v-if="analysisError"
+      class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-start gap-3"
+    >
+      <span class="text-yellow-600 text-lg">⚠️</span>
+      <div>
+        <p class="text-sm text-yellow-800 font-medium">Análisis local</p>
+        <p class="text-xs text-yellow-700 mt-1">{{ analysisError }}</p>
+      </div>
+    </div>
+
     <!-- Resultados -->
     <div v-if="analysis" class="space-y-4">
       <!-- Decisión detectada -->
@@ -339,9 +351,31 @@ const formatFileSize = (bytes: number): string => {
   return `${(bytes / 1048576).toFixed(1)} MB`
 }
 
+/**
+ * Extraer texto de un archivo PDF o imagen
+ * Para PDFs: lee como texto plano (funciona con PDFs de texto)
+ * Para imágenes: no se puede extraer texto sin OCR backend
+ */
+const extractTextFromFile = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      const text = e.target?.result as string
+      resolve(text || '')
+    }
+    reader.onerror = () => reject(new Error('Error al leer el archivo'))
+    reader.readAsText(file)
+  })
+}
+
+const analysisError = ref<string | null>(null)
+
 const runAnalysis = async () => {
   analyzing.value = true
+  analysisError.value = null
+
   try {
+    // Intentar primero con el backend (IA)
     if (selectedFile.value) {
       const result = await analyzeResponse({ file: selectedFile.value })
       analysis.value = result
@@ -350,13 +384,34 @@ const runAnalysis = async () => {
       analysis.value = result
     }
   } catch {
-    // Error handled by Axios interceptor
+    // Si el backend no está disponible, usar análisis local
+    try {
+      let textToAnalyze = responseText.value.trim()
+
+      // Si hay archivo pero no texto, intentar extraer texto del archivo
+      if (!textToAnalyze && selectedFile.value) {
+        textToAnalyze = await extractTextFromFile(selectedFile.value)
+      }
+
+      if (textToAnalyze) {
+        analysis.value = quickAnalyze(textToAnalyze)
+        analysisError.value =
+          'El análisis con IA no está disponible. Se realizó un análisis local basado en patrones.'
+      } else {
+        analysisError.value =
+          'No se pudo extraer texto del archivo. Intenta pegando el texto manualmente y usando "Análisis rápido".'
+      }
+    } catch {
+      analysisError.value =
+        'No se pudo analizar el archivo. Intenta pegando el texto manualmente.'
+    }
   } finally {
     analyzing.value = false
   }
 }
 
 const runQuickAnalysis = () => {
+  analysisError.value = null
   if (responseText.value.trim()) {
     analysis.value = quickAnalyze(responseText.value)
   }
