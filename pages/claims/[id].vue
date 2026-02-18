@@ -262,6 +262,16 @@ const filingData = reactive({
 
 const claim = computed(() => store.currentClaim)
 
+// Helper functions (deben estar antes de useHead para evitar hoisting issues)
+const getDocTypeLabel = (type: ClaimDocumentType): string =>
+  CLAIM_DOCUMENT_TYPE_LABELS[type] || type
+const getStatusLabel = (status: ClaimStatus): string => CLAIM_STATUS_LABELS[status] || status
+
+const getStatusColor = (status: ClaimStatus): string => {
+  const colors = CLAIM_STATUS_COLORS[status]
+  return colors ? `${colors.bg} ${colors.text}` : 'bg-gray-100 text-gray-700'
+}
+
 useHead({
   title: computed(() =>
     claim.value
@@ -280,15 +290,6 @@ const availableTransitions = computed((): ClaimStatusTransition[] => {
   if (!claim.value) return []
   return CLAIM_STATUS_TRANSITIONS.filter(t => t.from === claim.value!.status)
 })
-
-const getDocTypeLabel = (type: ClaimDocumentType): string =>
-  CLAIM_DOCUMENT_TYPE_LABELS[type] || type
-const getStatusLabel = (status: ClaimStatus): string => CLAIM_STATUS_LABELS[status] || status
-
-const getStatusColor = (status: ClaimStatus): string => {
-  const colors = CLAIM_STATUS_COLORS[status]
-  return colors ? `${colors.bg} ${colors.text}` : 'bg-gray-100 text-gray-700'
-}
 
 const handleTransition = async (transition: ClaimStatusTransition) => {
   if (!claim.value) return
