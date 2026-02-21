@@ -341,12 +341,12 @@
           <div
             v-if="analysis"
             class="bg-white rounded-lg shadow p-6 border-l-4"
-            :class="analysis.isImpugnable ? 'border-l-red-500' : 'border-l-green-500'"
+            :class="analysis.isImpugnable && !isAppealDeadlineExpired ? 'border-l-red-500' : 'border-l-gray-400'"
           >
             <h2 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
               <svg
                 class="w-5 h-5 mr-2"
-                :class="analysis.isImpugnable ? 'text-red-500' : 'text-green-500'"
+                :class="analysis.isImpugnable && !isAppealDeadlineExpired ? 'text-red-500' : 'text-gray-500'"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -386,26 +386,61 @@
               </span>
             </div>
 
+            <!-- Alerta de plazo vencido -->
+            <div
+              v-if="isAppealDeadlineExpired && analysis.isImpugnable"
+              class="flex items-start gap-2 p-3 rounded-lg bg-gray-100 mb-4"
+            >
+              <svg
+                class="w-5 h-5 mt-0.5 flex-shrink-0 text-gray-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"
+                />
+              </svg>
+              <div>
+                <p class="text-sm font-semibold text-gray-800">
+                  Plazo de recurso vencido
+                </p>
+                <p class="text-xs text-gray-600 mt-1">
+                  Aunque esta factura puede ser impugnada, el plazo legal para presentar un recurso
+                  de reposición ha expirado (máximo 5 días hábiles desde la notificación). Sin embargo,
+                  aún puede presentar un Derecho de Petición o una Acción de Tutela si sus derechos
+                  continúan siendo vulnerados.
+                </p>
+              </div>
+            </div>
+
             <!-- Estado de impugnabilidad -->
             <div v-if="analysis.isImpugnable" class="space-y-3">
               <div
                 class="flex items-start gap-2 p-3 rounded-lg"
                 :class="
-                  analysis.riskLevel === 'high'
-                    ? 'bg-red-50'
-                    : analysis.riskLevel === 'medium'
-                      ? 'bg-yellow-50'
-                      : 'bg-blue-50'
+                  isAppealDeadlineExpired
+                    ? 'bg-gray-50'
+                    : analysis.riskLevel === 'high'
+                      ? 'bg-red-50'
+                      : analysis.riskLevel === 'medium'
+                        ? 'bg-yellow-50'
+                        : 'bg-blue-50'
                 "
               >
                 <svg
                   class="w-5 h-5 mt-0.5 flex-shrink-0"
                   :class="
-                    analysis.riskLevel === 'high'
-                      ? 'text-red-500'
-                      : analysis.riskLevel === 'medium'
-                        ? 'text-yellow-500'
-                        : 'text-blue-500'
+                    isAppealDeadlineExpired
+                      ? 'text-gray-500'
+                      : analysis.riskLevel === 'high'
+                        ? 'text-red-500'
+                        : analysis.riskLevel === 'medium'
+                          ? 'text-yellow-500'
+                          : 'text-blue-500'
                   "
                   fill="none"
                   viewBox="0 0 24 24"
@@ -422,11 +457,13 @@
                   <p
                     class="text-sm font-semibold"
                     :class="
-                      analysis.riskLevel === 'high'
-                        ? 'text-red-800'
-                        : analysis.riskLevel === 'medium'
-                          ? 'text-yellow-800'
-                          : 'text-blue-800'
+                      isAppealDeadlineExpired
+                        ? 'text-gray-800'
+                        : analysis.riskLevel === 'high'
+                          ? 'text-red-800'
+                          : analysis.riskLevel === 'medium'
+                            ? 'text-yellow-800'
+                            : 'text-blue-800'
                     "
                   >
                     Esta factura puede ser impugnada
@@ -469,15 +506,15 @@
                 </div>
               </div>
 
-              <!-- Recomendación -->
-              <div v-if="analysis.recommendedAction" class="p-3 bg-blue-50 rounded-lg">
+              <!-- Recomendación - Solo si el plazo NO está vencido -->
+              <div v-if="analysis.recommendedAction && !isAppealDeadlineExpired" class="p-3 bg-blue-50 rounded-lg">
                 <p class="text-sm text-blue-800">
                   <strong>Recomendación:</strong> {{ analysis.recommendedAction }}
                 </p>
               </div>
 
-              <!-- Acciones -->
-              <div class="flex flex-wrap gap-2 pt-2">
+              <!-- Acciones - Solo si el plazo NO está vencido -->
+              <div v-if="!isAppealDeadlineExpired" class="flex flex-wrap gap-2 pt-2">
                 <NuxtLink
                   :to="`/claims/new?billId=${bill.id}`"
                   class="inline-flex items-center px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 text-sm font-medium"
@@ -695,6 +732,12 @@ const imageLoading = ref(false)
 const imageError = ref(false)
 const analysis = ref<BillImpugnabilityAnalysis | null>(null)
 const appealDeadline = ref<ReturnType<typeof calculateAppealDeadline>>(null)
+
+// Verificar si el plazo de recurso está vencido
+const isAppealDeadlineExpired = computed(() => {
+  if (!appealDeadline.value) return false
+  return appealDeadline.value.businessDaysRemaining < 0
+})
 
 useHead({
   title: computed(() =>
