@@ -142,13 +142,22 @@ export const useDeadlineCalculator = () => {
   }
 
   /**
-   * Verificar si una factura aún es impugnable (dentro del plazo)
+   * Verificar si una factura aún es impugnable (dentro del plazo de 5 meses)
+   * Facturas con más de 5 meses de antigüedad NO pueden ser impugnadas
    * @param billDate Fecha de expedición o notificación de la factura
-   * @returns true si aún se puede recurrir
+   * @returns true si aún se puede recurrir (menos de 5 meses)
    */
   const isBillStillAppealable = (billDate: Date | string): boolean => {
-    const result = calculateAppealDeadline(billDate)
-    return result ? !result.isExpired : false
+    const billDateObj = typeof billDate === 'string' ? new Date(billDate) : billDate
+    const now = new Date()
+    
+    // Calcular la diferencia en meses
+    const monthsDifference = 
+      (now.getFullYear() - billDateObj.getFullYear()) * 12 + 
+      (now.getMonth() - billDateObj.getMonth())
+    
+    // La factura es impugnable si tiene menos de 5 meses de antigüedad
+    return monthsDifference < 5
   }
 
   /**
