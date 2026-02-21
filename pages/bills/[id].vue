@@ -514,20 +514,6 @@
               <!-- Acciones - Solo si el plazo NO está vencido -->
               <div v-if="!isAppealDeadlineExpired" class="flex flex-wrap gap-2 pt-2">
                 <NuxtLink
-                  :to="`/claims/new?billId=${bill.id}`"
-                  class="inline-flex items-center px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 text-sm font-medium"
-                >
-                  <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                    />
-                  </svg>
-                  Crear reclamación
-                </NuxtLink>
-                <NuxtLink
                   :to="`/bills/calculator-${bill.id}`"
                   class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium"
                 >
