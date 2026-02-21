@@ -64,103 +64,120 @@
     </div>
 
     <!-- Lista de facturas -->
-    <div v-else class="bg-white shadow overflow-hidden sm:rounded-lg">
-      <ul role="list" class="divide-y divide-gray-200">
-        <li v-for="bill in bills" :key="bill.id">
-          <NuxtLink :to="`/bills/${bill.id}`" class="block hover:bg-gray-50 transition-colors">
-            <div class="px-4 py-4 sm:px-6">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center min-w-0 flex-1">
-                  <div class="flex-shrink-0">
-                    <div
-                      class="h-12 w-12 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-sm"
-                    >
-                      <svg
-                        class="h-6 w-6 text-white"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M13 10V3L4 14h7v7l9-11h-7z"
-                        />
-                      </svg>
-                    </div>
-                  </div>
-                  <div class="ml-4 min-w-0 flex-1">
-                    <div class="flex items-center gap-2">
-                      <p class="text-sm font-semibold text-gray-900 truncate">
-                        {{
-                          bill.invoiceNumber
-                            ? `Factura #${bill.invoiceNumber}`
-                            : `Factura #${bill.id}`
-                        }}
-                      </p>
-                      <span
-                        v-if="bill.stratum"
-                        class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800"
-                      >
-                        {{ bill.stratum }}
-                      </span>
-                    </div>
-                    <p class="text-sm text-gray-600 truncate">
-                      {{ bill.serviceProvider || 'Proveedor no especificado' }}
-                    </p>
-                    <div class="flex items-center gap-3 mt-1">
-                      <p v-if="bill.accountHolder" class="text-xs text-gray-500 truncate">
-                        <span class="text-gray-400">Titular:</span> {{ bill.accountHolder }}
-                      </p>
-                      <p v-if="bill.kwhUsage" class="text-xs text-gray-500">
-                        <span class="text-gray-400">Consumo:</span> {{ bill.kwhUsage }} kWh
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex flex-col items-end ml-4">
-                  <p class="text-lg font-bold text-blue-600">
-                    {{ formatCurrency(bill.totalAmount) }}
-                  </p>
-                  <p v-if="bill.dueDate" class="text-xs text-gray-500 mt-1">
-                    <span class="text-gray-400">Pago:</span> {{ formatDate(bill.dueDate) }}
-                  </p>
-                  <p v-else-if="bill.issueDate" class="text-xs text-gray-500 mt-1">
-                    {{ formatDate(bill.issueDate) }}
-                  </p>
-                  <span
-                    v-if="bill.billingPeriod"
-                    class="mt-1 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600"
-                  >
-                    {{ bill.billingPeriod }}
-                  </span>
-                </div>
-              </div>
+    <div v-else class="space-y-3">
+      <NuxtLink
+        v-for="bill in bills"
+        :key="bill.id"
+        :to="`/bills/${bill.id}`"
+        class="block bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md hover:border-blue-300 transition-all p-4"
+      >
+        <!-- Header: Icono + Número + Monto (Mobile friendly) -->
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div class="flex items-start gap-3 min-w-0 flex-1">
+            <div
+              class="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-sm flex-shrink-0 mt-1"
+            >
+              <svg
+                class="h-5 w-5 text-white"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13 10V3L4 14h7v7l9-11h-7z"
+                />
+              </svg>
             </div>
-          </NuxtLink>
-        </li>
-      </ul>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <p class="text-sm font-semibold text-gray-900">
+                  {{
+                    bill.invoiceNumber
+                      ? `Factura #${bill.invoiceNumber}`
+                      : `Factura #${bill.id}`
+                  }}
+                </p>
+                <span
+                  v-if="bill.stratum"
+                  class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800 flex-shrink-0"
+                >
+                  {{ bill.stratum }}
+                </span>
+              </div>
+              <p class="text-xs text-gray-600 mt-1 truncate">
+                {{ bill.serviceProvider || 'Proveedor no especificado' }}
+              </p>
+            </div>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <p class="text-base sm:text-lg font-bold text-blue-600">
+              {{ formatCurrency(bill.totalAmount) }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="border-t border-gray-100 my-3"></div>
+
+        <!-- Meta información en grid (Responsivo) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+          <!-- Titular -->
+          <div v-if="bill.accountHolder" class="min-w-0">
+            <p class="text-gray-400 font-medium mb-0.5">Titular</p>
+            <p class="text-gray-700 truncate">{{ bill.accountHolder }}</p>
+          </div>
+
+          <!-- Consumo -->
+          <div v-if="bill.kwhUsage" class="min-w-0">
+            <p class="text-gray-400 font-medium mb-0.5">Consumo</p>
+            <p class="text-gray-700">{{ bill.kwhUsage }} kWh</p>
+          </div>
+
+          <!-- Período de facturación -->
+          <div v-if="bill.billingPeriod" class="min-w-0">
+            <p class="text-gray-400 font-medium mb-0.5">Período</p>
+            <p class="text-gray-700 truncate">{{ bill.billingPeriod }}</p>
+          </div>
+
+          <!-- Fecha de pago -->
+          <div v-if="bill.dueDate" class="min-w-0">
+            <p class="text-gray-400 font-medium mb-0.5">Pago</p>
+            <p class="text-gray-700">{{ formatDate(bill.dueDate) }}</p>
+          </div>
+
+          <!-- Fecha de emisión (si no hay fecha de pago) -->
+          <div v-else-if="bill.issueDate" class="min-w-0">
+            <p class="text-gray-400 font-medium mb-0.5">Emisión</p>
+            <p class="text-gray-700">{{ formatDate(bill.issueDate) }}</p>
+          </div>
+        </div>
+      </NuxtLink>
 
       <!-- Paginación -->
       <div
         v-if="lastPage > 1"
-        class="flex items-center justify-between px-4 py-3 border-t border-gray-200 sm:px-6"
+        class="flex flex-col sm:flex-row items-center justify-between gap-3 mt-6 pt-4 border-t border-gray-200"
       >
         <button
           :disabled="currentPage <= 1"
-          class="px-3 py-1 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="w-full sm:w-auto px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           @click="fetchBills(currentPage - 1)"
         >
-          Anterior
+          ← Anterior
         </button>
-        <span class="text-sm text-gray-700"> Página {{ currentPage }} de {{ lastPage }} </span>
+        <span class="text-sm text-gray-700 font-medium">
+          Página <span class="font-semibold">{{ currentPage }}</span> de
+          <span class="font-semibold">{{ lastPage }}</span>
+        </span>
         <button
           :disabled="currentPage >= lastPage"
-          class="px-3 py-1 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="w-full sm:w-auto px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           @click="fetchBills(currentPage + 1)"
         >
-          Siguiente
+          Siguiente →
         </button>
       </div>
     </div>
