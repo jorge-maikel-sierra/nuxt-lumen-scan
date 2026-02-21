@@ -318,9 +318,17 @@ const radarStore = useLegalRadarStore()
 const { calculateDeadline } = useDeadlineCalculator()
 
 const showCreateModal = ref(false)
+
+// Obtener fecha de hoy en formato YYYY-MM-DD
+const getTodayDate = (): string => {
+  const today = new Date()
+  const isoString = today.toISOString()
+  return isoString.split('T')[0]!
+}
+
 const form = ref({
   documentType: 'RECURSO_REPOSICION' as ClaimDocumentType,
-  notificationDate: '',
+  notificationDate: getTodayDate(),
   title: '',
   description: '',
   companyName: 'Air-e S.A.S.'
@@ -352,6 +360,10 @@ const documentDescriptions: Record<ClaimDocumentType, string> = {
     'Acción de tutela para la protección inmediata de derechos constitucionales fundamentales.'
 }
 
+// Track si el título fue editado manualmente por el usuario
+const titleManuallyEdited = ref(false)
+const descriptionManuallyEdited = ref(false)
+
 // Auto-generar título basado en documentType y notificationDate
 const generatedTitle = computed(() => {
   if (!form.value.notificationDate) return ''
@@ -372,13 +384,37 @@ const generatedDescription = computed(() => {
 watch(
   () => [form.value.documentType, form.value.notificationDate],
   () => {
-    // Auto-llenar título si está vacío
-    if (!form.value.title && generatedTitle.value) {
+    // Auto-llenar título si no ha sido editado manualmente
+    if (!titleManuallyEdited.value && generatedTitle.value) {
       form.value.title = generatedTitle.value
     }
-    // Auto-llenar descripción si está vacía
-    if (!form.value.description && generatedDescription.value) {
+    // Auto-llenar descripción si no ha sido editada manualmente
+    if (!descriptionManuallyEdited.value && generatedDescription.value) {
       form.value.description = generatedDescription.value
+    }
+  }
+)
+
+// Watch para detectar cuando el usuario edita manualmente el título
+watch(
+  () => form.value.title,
+  (newTitle) => {
+    if (newTitle && newTitle !== generatedTitle.value) {
+      titleManuallyEdited.value = true
+    } else if (!newTitle) {
+      titleManuallyEdited.value = false
+    }
+  }
+)
+
+// Watch para detectar cuando el usuario edita manualmente la descripción
+watch(
+  () => form.value.description,
+  (newDescription) => {
+    if (newDescription && newDescription !== generatedDescription.value) {
+      descriptionManuallyEdited.value = true
+    } else if (!newDescription) {
+      descriptionManuallyEdited.value = false
     }
   }
 )
@@ -406,13 +442,16 @@ const createEvent = async () => {
     companyName: form.value.companyName
   })
   showCreateModal.value = false
+  // Resetear el formulario
   form.value = {
     documentType: 'RECURSO_REPOSICION',
-    notificationDate: '',
+    notificationDate: getTodayDate(),
     title: '',
     description: '',
-    companyName: ''
+    companyName: 'Air-e S.A.S.'
   }
+  titleManuallyEdited.value = false
+  descriptionManuallyEdited.value = false
 }
 
 const completeEvent = async (id: number | string) => {
