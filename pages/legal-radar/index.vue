@@ -224,6 +224,7 @@
               <option value="RECURSO_REPOSICION">Recurso de Reposición (5 días hábiles)</option>
               <option value="PETICION_INICIAL">Derecho de Petición (15 días)</option>
               <option value="RECURSO_APELACION">Recurso de Apelación (5 días)</option>
+              <option value="RECURSO_QUEJA">Queja ante Superintendencia (15 días)</option>
               <option value="QUEJA_SUPERSERVICIOS">Queja Superservicios (15 días)</option>
               <option value="ACCION_TUTELA">Acción de Tutela (10 días)</option>
             </select>
@@ -246,29 +247,28 @@
             <input
               v-model="form.title"
               type="text"
-              placeholder="Ej: Recurso contra factura Air-e junio 2025"
+              :placeholder="generatedTitle"
               class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
             />
           </div>
 
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1"
-              >Descripción (opcional)</label
+              >Descripción</label
             >
             <textarea
               v-model="form.description"
               rows="2"
-              placeholder="Detalles adicionales..."
+              :placeholder="generatedDescription"
               class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
             ></textarea>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Empresa (opcional)</label>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Empresa</label>
             <input
               v-model="form.companyName"
               type="text"
-              placeholder="Ej: Air-e S.A.S. ESP"
               class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
             />
           </div>
@@ -306,7 +306,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import type { ClaimDocumentType } from '~/types/claim'
 import type { LegalEventStatus } from '~/types/legal-radar'
 
@@ -323,8 +323,65 @@ const form = ref({
   notificationDate: '',
   title: '',
   description: '',
-  companyName: ''
+  companyName: 'Air-e S.A.S.'
 })
+
+// Mapeo de tipos de documento a nombres legibles
+const documentTypeNames: Record<ClaimDocumentType, string> = {
+  RECURSO_REPOSICION: 'Recurso de Reposición',
+  PETICION_INICIAL: 'Derecho de Petición',
+  RECURSO_APELACION: 'Recurso de Apelación',
+  QUEJA_SUPERSERVICIOS: 'Queja Superservicios',
+  RECURSO_QUEJA: 'Queja ante Superintendencia',
+  ACCION_TUTELA: 'Acción de Tutela'
+}
+
+// Mapeo de tipos de documento a descripciones
+const documentDescriptions: Record<ClaimDocumentType, string> = {
+  RECURSO_REPOSICION:
+    'Recurso de reposición contra la resolución de reclamo. Este es el primer nivel de recurso administrativo para impugnar decisiones de la empresa de servicios públicos.',
+  PETICION_INICIAL:
+    'Derecho de petición para solicitar información o formular reclamo inicial ante la empresa de servicios públicos.',
+  RECURSO_APELACION:
+    'Recurso de apelación contra la decisión de primera instancia. Este recurso busca que la decisión sea revisada por una instancia superior.',
+  QUEJA_SUPERSERVICIOS:
+    'Queja presentada ante la Superintendencia de Servicios Públicos Domiciliarios para la protección de derechos.',
+  RECURSO_QUEJA:
+    'Queja ante la Superintendencia de Servicios Públicos contra decisiones de la empresa de servicios públicos.',
+  ACCION_TUTELA:
+    'Acción de tutela para la protección inmediata de derechos constitucionales fundamentales.'
+}
+
+// Auto-generar título basado en documentType y notificationDate
+const generatedTitle = computed(() => {
+  if (!form.value.notificationDate) return ''
+  const docType = documentTypeNames[form.value.documentType] || form.value.documentType
+  const date = new Date(form.value.notificationDate)
+  const monthName =
+    date.toLocaleDateString('es-CO', { month: 'long' }).charAt(0).toUpperCase() +
+    date.toLocaleDateString('es-CO', { month: 'long' }).slice(1)
+  return `${docType} — ${monthName} 2025`
+})
+
+// Auto-generar descripción basada en documentType
+const generatedDescription = computed(() => {
+  return documentDescriptions[form.value.documentType] || ''
+})
+
+// Watch para auto-completar título y descripción cuando cambian documentType o notificationDate
+watch(
+  () => [form.value.documentType, form.value.notificationDate],
+  () => {
+    // Auto-llenar título si está vacío
+    if (!form.value.title && generatedTitle.value) {
+      form.value.title = generatedTitle.value
+    }
+    // Auto-llenar descripción si está vacía
+    if (!form.value.description && generatedDescription.value) {
+      form.value.description = generatedDescription.value
+    }
+  }
+)
 
 // Preview del deadline calculado
 const calculatedDeadline = computed(() => {
