@@ -406,13 +406,12 @@
               </svg>
               <div>
                 <p class="text-sm font-semibold text-gray-800">
-                  Plazo de recurso vencido
+                  Plazo de impugnación vencido
                 </p>
                 <p class="text-xs text-gray-600 mt-1">
-                  Aunque esta factura puede ser impugnada, el plazo legal para presentar un recurso
-                  de reposición ha expirado (máximo 5 días hábiles desde la notificación). Sin embargo,
-                  aún puede presentar un Derecho de Petición o una Acción de Tutela si sus derechos
-                  continúan siendo vulnerados.
+                  Esta factura tiene más de 5 meses de antigüedad y no puede ser impugnada mediante
+                  un Recurso de Reposición. Sin embargo, puede presentar una Acción de Tutela si
+                  considera que sus derechos fundamentales están siendo vulnerados.
                 </p>
               </div>
             </div>
@@ -733,10 +732,33 @@ const imageError = ref(false)
 const analysis = ref<BillImpugnabilityAnalysis | null>(null)
 const appealDeadline = ref<ReturnType<typeof calculateAppealDeadline>>(null)
 
-// Verificar si el plazo de recurso está vencido
+// Verificar si el plazo de recurso está vencido (5 días hábiles O más de 5 meses de antigüedad)
 const isAppealDeadlineExpired = computed(() => {
-  if (!appealDeadline.value) return false
-  return appealDeadline.value.businessDaysRemaining < 0
+  if (!bill.value?.issueDate) return false
+  
+  // Verificar si tiene más de 5 meses (límite general de impugnabilidad)
+  if (!calculateAppealDeadline(bill.value.issueDate)) {
+    return false
+  }
+  
+  const billDateObj = new Date(bill.value.issueDate)
+  const now = new Date()
+  
+  // Calcular meses de diferencia
+  const monthsDifference = 
+    (now.getFullYear() - billDateObj.getFullYear()) * 12 + 
+    (now.getMonth() - billDateObj.getMonth())
+  
+  // Vencido si tiene más de 5 meses O si el plazo de 5 días hábiles pasó
+  if (monthsDifference >= 5) {
+    return true
+  }
+  
+  if (appealDeadline.value) {
+    return appealDeadline.value.businessDaysRemaining < 0
+  }
+  
+  return false
 })
 
 useHead({
