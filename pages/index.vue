@@ -118,7 +118,7 @@
               to="/legal-radar"
               class="text-sm text-yellow-600 hover:text-yellow-800 underline mt-1 inline-block"
             >
-              Ver Radar de Términos →
+              Ver Control de Plazos →
             </NuxtLink>
           </div>
         </div>

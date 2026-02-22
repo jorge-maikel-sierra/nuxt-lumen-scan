@@ -336,7 +336,7 @@ const navigationItems: NavigationItem[] = [
     icon: ClaimsIcon
   },
   {
-    name: 'Radar de Términos',
+    name: 'Control de Plazos',
     to: '/legal-radar',
     icon: RadarIcon
   },

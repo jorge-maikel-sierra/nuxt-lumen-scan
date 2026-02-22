@@ -1,18 +1,18 @@
 <template>
   <div class="space-y-6">
     <!-- Header -->
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-900">🛡️ Radar de Términos</h1>
-        <p class="mt-2 text-sm text-gray-600">
-          Protege tus derechos dentro del plazo legal — No pierdas ni un día
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="min-w-0">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight">⏱️ Control de Plazos Legales</h1>
+        <p class="mt-1 text-sm text-gray-600 leading-snug">
+          No pierdas tu derecho a reclamar — actúa antes de que venza el plazo
         </p>
       </div>
       <button
-        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+        class="self-start sm:self-auto shrink-0 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 text-sm font-medium"
         @click="showCreateModal = true"
       >
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -53,21 +53,21 @@
     </div>
 
     <!-- Resumen de alertas -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 text-center">
-        <p class="text-3xl font-bold text-blue-600">{{ radarStore.alertSummary.totalActive }}</p>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4 text-center">
+        <p class="text-2xl sm:text-3xl font-bold text-blue-600">{{ radarStore.alertSummary.totalActive }}</p>
         <p class="text-xs text-gray-500 mt-1">Plazos activos</p>
       </div>
-      <div class="bg-white rounded-xl shadow-sm border border-orange-200 p-4 text-center">
-        <p class="text-3xl font-bold text-orange-600">{{ radarStore.alertSummary.urgent }}</p>
+      <div class="bg-white rounded-xl shadow-sm border border-orange-200 p-3 sm:p-4 text-center">
+        <p class="text-2xl sm:text-3xl font-bold text-orange-600">{{ radarStore.alertSummary.urgent }}</p>
         <p class="text-xs text-gray-500 mt-1">Urgentes (≤2 días)</p>
       </div>
-      <div class="bg-white rounded-xl shadow-sm border border-red-200 p-4 text-center">
-        <p class="text-3xl font-bold text-red-600">{{ radarStore.alertSummary.critical }}</p>
+      <div class="bg-white rounded-xl shadow-sm border border-red-200 p-3 sm:p-4 text-center">
+        <p class="text-2xl sm:text-3xl font-bold text-red-600">{{ radarStore.alertSummary.critical }}</p>
         <p class="text-xs text-gray-500 mt-1">¡Último día!</p>
       </div>
-      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 text-center">
-        <p class="text-3xl font-bold text-gray-400">{{ radarStore.alertSummary.expired }}</p>
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-3 sm:p-4 text-center">
+        <p class="text-2xl sm:text-3xl font-bold text-gray-400">{{ radarStore.alertSummary.expired }}</p>
         <p class="text-xs text-gray-500 mt-1">Vencidos</p>
       </div>
     </div>
@@ -75,21 +75,21 @@
     <!-- Próximo deadline -->
     <div
       v-if="radarStore.alertSummary.nextDeadline"
-      class="bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-200 rounded-xl p-5"
+      class="bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-200 rounded-xl p-4 sm:p-5"
     >
-      <div class="flex items-center justify-between">
-        <div>
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
           <p class="text-sm font-medium text-blue-600">Próximo plazo a vencer</p>
-          <p class="text-lg font-bold text-blue-900 mt-1">
+          <p class="text-base sm:text-lg font-bold text-blue-900 mt-1 leading-tight">
             {{ radarStore.alertSummary.nextDeadline.title }}
           </p>
           <p class="text-sm text-blue-700 mt-1">
             {{ radarStore.alertSummary.nextDeadline.actionRequired }}
           </p>
         </div>
-        <div class="text-center">
+        <div class="text-center shrink-0">
           <p
-            class="text-4xl font-bold"
+            class="text-3xl sm:text-4xl font-bold"
             :class="
               radarStore.alertSummary.nextDeadline.businessDaysRemaining <= 2
                 ? 'text-red-600'
@@ -138,16 +138,16 @@
       <div
         v-for="event in radarStore.sortedByUrgency"
         :key="event.id"
-        class="bg-white rounded-xl shadow-sm border p-5 transition-all hover:shadow-md"
+        class="bg-white rounded-xl shadow-sm border p-4 sm:p-5 transition-all hover:shadow-md"
         :class="getEventBorderColor(event.status)"
       >
-        <div class="flex items-start justify-between">
-          <div class="flex-1">
-            <div class="flex items-center gap-2 mb-1">
-              <span class="text-lg">{{ getStatusEmoji(event.status) }}</span>
-              <h3 class="font-semibold text-gray-900">{{ event.title }}</h3>
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="text-base">{{ getStatusEmoji(event.status) }}</span>
+              <h3 class="font-semibold text-gray-900 text-sm sm:text-base leading-tight">{{ event.title }}</h3>
               <span
-                class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium"
+                class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium shrink-0"
                 :class="getStatusBadgeColor(event.status)"
               >
                 {{ getStatusLabel(event.status) }}
@@ -156,7 +156,7 @@
             <p v-if="event.description" class="text-sm text-gray-600 mt-1">
               {{ event.description }}
             </p>
-            <div class="flex items-center gap-4 mt-2 text-xs text-gray-500">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 mt-2 text-xs text-gray-500">
               <span>📅 Notificación: {{ formatDate(event.notificationDate) }}</span>
               <span>⏰ Vence: {{ formatDate(event.deadlineDate) }}</span>
               <span v-if="event.legalBasis">📜 {{ event.legalBasis }}</span>
@@ -165,9 +165,9 @@
               {{ event.actionRequired }}
             </p>
           </div>
-          <div class="text-center ml-4 min-w-[80px]">
+          <div class="text-center shrink-0 min-w-[60px]">
             <p
-              class="text-3xl font-bold"
+              class="text-2xl sm:text-3xl font-bold"
               :class="
                 event.businessDaysRemaining <= 2
                   ? 'text-red-600'
@@ -178,7 +178,7 @@
             >
               {{ event.businessDaysRemaining }}
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-gray-500 leading-tight">
               {{ event.businessDaysRemaining === 1 ? 'día hábil' : 'días hábiles' }}
             </p>
           </div>
@@ -187,7 +187,7 @@
         <!-- Acciones -->
         <div
           v-if="event.status !== 'COMPLETADO' && event.status !== 'CANCELADO'"
-          class="flex items-center gap-2 mt-4 pt-3 border-t border-gray-100"
+          class="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-gray-100"
         >
           <button
             v-if="event.status !== 'VENCIDO'"
@@ -209,17 +209,27 @@
     <!-- Modal crear plazo -->
     <div
       v-if="showCreateModal"
-      class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+      class="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
-      <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6">
-        <h2 class="text-xl font-bold text-gray-900 mb-4">Agregar plazo a rastrear</h2>
+      <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-xl w-full sm:max-w-lg p-5 sm:p-6 max-h-[90dvh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg sm:text-xl font-bold text-gray-900">Agregar plazo</h2>
+          <button
+            class="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+            @click="showCreateModal = false"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
 
         <div class="space-y-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de documento</label>
             <select
               v-model="form.documentType"
-              class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
             >
               <option value="RECURSO_REPOSICION">Recurso de Reposición (5 días hábiles)</option>
               <option value="PETICION_INICIAL">Derecho de Petición (15 días)</option>
@@ -238,7 +248,7 @@
             <input
               v-model="form.notificationDate"
               type="date"
-              class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
             />
           </div>
 
@@ -248,19 +258,17 @@
               v-model="form.title"
               type="text"
               :placeholder="generatedTitle"
-              class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
             />
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1"
-              >Descripción</label
-            >
+            <label class="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
             <textarea
               v-model="form.description"
               rows="2"
               :placeholder="generatedDescription"
-              class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
             ></textarea>
           </div>
 
@@ -269,35 +277,34 @@
             <input
               v-model="form.companyName"
               type="text"
-              class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
             />
           </div>
 
           <!-- Preview del deadline calculado -->
           <div v-if="calculatedDeadline" class="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <p class="text-sm text-blue-700">
-              <strong>Fecha límite calculada:</strong> {{ calculatedDeadline.deadlineFormatted }}
+              <strong>Fecha límite:</strong> {{ calculatedDeadline.deadlineFormatted }}
             </p>
             <p class="text-xs text-blue-600 mt-1">
-              {{ calculatedDeadline.businessDaysRemaining }} días hábiles restantes (incluye sábados
-              como hábiles, excluye domingos y festivos)
+              {{ calculatedDeadline.businessDaysRemaining }} días hábiles restantes (sábados hábiles, sin domingos ni festivos)
             </p>
           </div>
         </div>
 
-        <div class="flex justify-end gap-3 mt-6">
+        <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 mt-6">
           <button
-            class="px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
+            class="w-full sm:w-auto px-4 py-2.5 text-sm text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 text-center"
             @click="showCreateModal = false"
           >
             Cancelar
           </button>
           <button
-            class="px-4 py-2 text-sm text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+            class="w-full sm:w-auto px-4 py-2.5 text-sm text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 text-center font-medium"
             :disabled="!form.notificationDate || !form.title"
             @click="createEvent"
           >
-            Proteger mi derecho dentro del plazo legal
+            Proteger mi derecho
           </button>
         </div>
       </div>
