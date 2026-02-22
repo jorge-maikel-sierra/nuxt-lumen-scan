@@ -460,63 +460,62 @@ export function useBillExtractor() {
 
     // Servicio de aseo
     // En Air-e: "Convenio Recaudo Aseo\nINTERASEO S.A.S...\ny\n$175.991"
-    // Estrategia: Buscar "Aseo" o "INTERASEO" y capturar el primer $ después
-    // Permitir hasta 100 caracteres de diferencia (varias líneas)
     const cleaningPatterns = [
-      // Patrón 1: "Convenio Recaudo Aseo" + siguiente $ (hasta 150 caracteres)
-      /Convenio Recaudo Aseo[\s\S]{0,150}?\$\s*([\d.,]+)/i,
-      // Patrón 2: "INTERASEO" + siguiente $ (hasta 100 caracteres)
-      /INTERASEO[\s\S]{0,100}?\$\s*([\d.,]+)/i,
-      // Patrón 3: Solo "Aseo" + siguiente $ (hasta 80 caracteres)
-      /Aseo[\s\S]{0,80}?\$\s*([\d.,]+)/i,
-      // Patrón 4: "Otros Servicios (Aseo)" o similares
-      /Otros Servicios[\s\S]{0,100}?\$\s*([\d.,]+)/i
+      new RegExp('Convenio Recaudo Aseo[^$]*\\$\\s*([\\d.,]+)', 'i'),
+      new RegExp('INTERASEO[^$]*\\$\\s*([\\d.,]+)', 'i'),
+      new RegExp('Aseo[^$]*\\$\\s*([\\d.,]+)', 'i')
     ]
-    
     for (const pattern of cleaningPatterns) {
       const match = normalizedText.match(pattern)
-      if (match && match[1]) {
-        const amount = parseAmount(match[1])
-        // Validación: el aseo típicamente es entre $50k-$200k
-        // Debe ser menor al total y menor al alumbrado
-        if (amount > 1000 && amount < 500000) {
-          // Validación adicional: no debe ser igual al total
-          if (amount !== data.totalAmount) {
-            data.cleaningService = amount
-            fieldsExtracted++
-            break
-          }
-        }
+      if (match) {
+        data.cleaningService = parseAmount(match[1])
+        fieldsExtracted++
+        break
       }
     }
 
     // Alumbrado público
-    // En Air-e el valor puede aparecer en varios formatos:
-    // 1. "Impuesto Alumbrado Público\nAlcaldia de RIOHACHA\nJ\n$656.810"
-    // 2. "Alumbrado\n...\n$XX.XXX" antes de "Tasa de Seguridad"
-    // Estrategia: Buscar "Alumbrado" y capturar el primer $ después (dentro de ~100 chars)
-    // Pero EVITAR capturar "Total Mes" o "Total A Pagar"
-    
-    const lightingPatterns = [
-      // Patrón 1: "Impuesto Alumbrado Público" + siguiente $ (hasta 150 caracteres de diferencia)
-      // Esto captura casos donde el valor está varias líneas abajo
-      /Impuesto Alumbrado P[úu]blico[\s\S]{0,150}?\$\s*([\d.,]+)/i,
-      // Patrón 2: Solo "Alumbrado" seguido de $ (hasta 100 caracteres)
-      /Alumbrado[\s\S]{0,100}?\$\s*([\d.,]+)/i,
-      // Patrón 3: Alternativa con "Público"
-      /Alumbrado P[úu]blico[\s\S]{0,100}?\$\s*([\d.,]+)/i
-    ]
-    
-    for (const pattern of lightingPatterns) {
-      const match = normalizedText.match(pattern)
-      if (match && match[1]) {
-        const amount = parseAmount(match[1])
-        // Validación: el alumbrado típicamente es entre $50k-$700k en facturas colombianas
-        // Debe ser menor al total (que es típicamente > $500k)
-        if (amount > 1000 && amount < 2000000) {
-          // Validación adicional: no debe ser igual al total ni al valor de aseo
-          if (amount !== data.totalAmount && amount !== data.cleaningService) {
-            data.publicLighting = amount
+    // En Air-e existen DOS estructuras según la factura:
+    //
+    // Estructura A (json.json):
+    //   Suspensión a partir de → 19/09/2025 → $74.699 → Tasa de Seguridad
+    //
+    // Estructura B (facturas con INMEDIATO):
+    //   Alumbrado Público → Alcaldia de RIOHACHA → $74.699 → TOTAL → A PAGAR
+    //
+    // El patrón más confiable es buscar "Alumbrado Público" → "Alcaldia" → $valor
+    // ya que en AMBAS estructuras el valor siempre aparece en ese bloque.
+
+    // Patrón principal: Alumbrado Público → Alcaldía → $valor (aplica a ambas estructuras)
+    const lightingDirectMatch = normalizedText.match(
+      /Impuesto Alumbrado P[úu]blico\s*\n\s*Alcald[íi]a[^\n]*\n\s*\$\s*([\d.,]+)/i
+    )
+    if (lightingDirectMatch?.[1]) {
+      data.publicLighting = parseAmount(lightingDirectMatch[1])
+      fieldsExtracted++
+    } else {
+      // Patrón alternativo A: fecha de suspensión → $valor → Tasa de Seguridad
+      const lightingByDateMatch = normalizedText.match(
+        /Suspensi[óo]n a partir de\s*\n\s*\d{1,2}\/\d{1,2}\/\d{4}\s*\n\s*\$\s*([\d.,]+)\s*\n\s*Tasa de Seguridad/i
+      )
+      if (lightingByDateMatch?.[1]) {
+        data.publicLighting = parseAmount(lightingByDateMatch[1])
+        fieldsExtracted++
+      } else {
+        // Patrón alternativo B: $valor → Tasa de Seguridad, descartando "Total Mes" como línea anterior
+        const lightingCandidates = [
+          ...normalizedText.matchAll(/\$\s*([\d.,]+)\s*\n\s*Tasa de Seguridad/gi)
+        ]
+        for (const candidate of lightingCandidates) {
+          const idx = candidate.index ?? 0
+          const textBefore = normalizedText.substring(Math.max(0, idx - 80), idx)
+          const lastNonEmptyLine = textBefore
+            .split('\n')
+            .map(l => l.trim())
+            .filter(l => l.length > 0)
+            .pop() ?? ''
+          if (!/Total Mes|TOTAL|A PAGAR/i.test(lastNonEmptyLine)) {
+            data.publicLighting = parseAmount(candidate[1])
             fieldsExtracted++
             break
           }
@@ -527,30 +526,21 @@ export function useBillExtractor() {
     // Tasa de seguridad
     // En Air-e el valor $0 aparece DESPUÉS de "Tasa de Seguridad"
     // Estructura: "Tasa de Seguridad\n)8(\n$0\nTotal Mes..."
-    // Estrategia: Buscar "Tasa de Seguridad" y capturar el primer $ después
-    // Permitir hasta 100 caracteres de diferencia (incluye caracteres raros y saltos de línea)
+    // El patrón busca un valor $ que suceda a "Tasa de Seguridad" pero ANTES de "Total Mes"
     const securityPatterns = [
-      // Patrón 1: "Tasa de Seguridad" + siguiente $ (hasta 100 caracteres)
-      /Tasa de Seguridad[\s\S]{0,100}?\$\s*([\d.,]+)/i,
-      // Patrón 2: "Tasa de Seguridad" + números aleatorios + siguiente $ (hasta 80 caracteres)
-      /Tasa de Seguridad[\s\S]{0,80}?\$\s*([\d.,]+)/i,
-      // Patrón 3: Alternativa más flexible
-      /Seguridad[\s\S]{0,100}?\$\s*([\d.,]+)/i
+      // Patrón principal: "Tasa de Seguridad" seguido dentro de ~30 caracteres de $
+      /Tasa de Seguridad[\s\S]{0,30}?\$\s*([\d.,]+)/i,
+      // Alternativa: con salto de línea directo
+      /Tasa de Seguridad\s*[)\s]*\n?\s*\d*\s*\n?\s*\(?\s*\n?\s*\$?\s*([\d.,]+)/i,
+      // Fallback: más permisivo
+      /Tasa de Seguridad[\s\S]{0,50}?\$\s*([\d.,]+)/i
     ]
-    
     for (const pattern of securityPatterns) {
       const match = normalizedText.match(pattern)
       if (match && match[1]) {
-        const amount = parseAmount(match[1])
-        // Validación: tasa de seguridad típicamente es $0 o entre $1k-$50k
-        if (amount >= 0 && amount < 500000) {
-          // Validación adicional: no debe ser igual al total
-          if (amount !== data.totalAmount) {
-            data.securityFee = amount
-            fieldsExtracted++
-            break
-          }
-        }
+        data.securityFee = parseAmount(match[1])
+        fieldsExtracted++
+        break
       }
     }
 
