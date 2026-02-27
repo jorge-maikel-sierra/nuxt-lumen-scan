@@ -230,14 +230,21 @@
             <label for="claimedAmount" class="block text-sm font-medium text-gray-700 mb-1.5">
               Monto reclamado (COP)
             </label>
+            <!-- Mostrar el monto con formato de moneda; el input es de texto para permitir formato legible -->
             <input
               id="claimedAmount"
-              v-model.number="form.claimedAmount"
-              type="number"
-              min="0"
+              v-model="claimedAmountDisplay"
+              type="text"
+              inputmode="numeric"
               :placeholder="`Total factura: ${formatCurrency(selectedBill?.totalAmount)}`"
               class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
+              @input="onClaimedInput"
+              @blur="formatClaimedOnBlur"
             />
+            <!-- Mostrar el valor formateado como ayuda (fallback a total de factura) -->
+            <p class="mt-2 text-xs text-gray-500">
+              Valor mostrado: <span class="font-medium">{{ claimedAmountDisplay || formatCurrency(selectedBill?.totalAmount) }}</span>
+            </p>
             <p class="mt-2 text-xs text-gray-500">
               Use el
               <NuxtLink
@@ -522,6 +529,30 @@ const applyEmotionalFilter = () => {
     form.reasonDetail = applyTechnicalFilter(form.reasonDetail)
   }
 }
+
+// Mostrar y editar el monto reclamado con formato de moneda legible
+const claimedAmountDisplay = ref('')
+
+const onClaimedInput = (e: Event) => {
+  const val = (e.target as HTMLInputElement).value || ''
+  // Actualizar la visualización tal como escribe el usuario
+  claimedAmountDisplay.value = val
+  // Extraer números y actualizar el valor numérico en el formulario
+  const numeric = Number(String(val).replace(/[^0-9]/g, ''))
+  form.claimedAmount = Number.isNaN(numeric) ? 0 : numeric
+}
+
+const formatClaimedOnBlur = () => {
+  claimedAmountDisplay.value = form.claimedAmount ? formatCurrency(form.claimedAmount) : ''
+}
+
+// Mantener sincronización si el valor numérico cambia desde código (ej. carga desde store o query)
+watch(
+  () => form.claimedAmount,
+  (val) => {
+    claimedAmountDisplay.value = val ? formatCurrency(val) : ''
+  }
+)
 
 // Cargar factura si viene en query params O desde datos OCR del store
 onMounted(() => {
