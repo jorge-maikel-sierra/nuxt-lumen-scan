@@ -85,9 +85,9 @@
           </div>
 
           <div class="text-sm">
-            <a href="#" class="font-medium text-blue-600 hover:text-blue-500">
+            <NuxtLink to="/forgot-password" class="font-medium text-blue-600 hover:text-blue-500">
               ¿Olvidaste tu contraseña?
-            </a>
+            </NuxtLink>
           </div>
         </div>
 
