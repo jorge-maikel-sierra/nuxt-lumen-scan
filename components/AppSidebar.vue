@@ -74,8 +74,21 @@
         </nav>
 
         <!-- Footer del sidebar -->
-        <div class="p-4 border-t border-gray-200">
-          <div class="text-xs text-gray-500 text-center">
+        <div class="p-4 border-t border-gray-200 space-y-2">
+          <ClientOnly>
+            <!-- Banner de upgrade para usuarios del plan free -->
+            <NuxtLink
+              to="/pricing"
+              class="flex items-center gap-3 px-3 py-3 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-medium hover:from-blue-700 hover:to-indigo-700 transition-all"
+              @click="$emit('navigate')"
+            >
+              <svg class="w-5 h-5 shrink-0 text-amber-300" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+              </svg>
+              <span>Actualizar a Premium</span>
+            </NuxtLink>
+          </ClientOnly>
+          <div class="text-xs text-gray-500 text-center pt-1">
             <p>Lumen Scan v1.0.0</p>
           </div>
         </div>

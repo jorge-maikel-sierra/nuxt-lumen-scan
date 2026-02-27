@@ -9,6 +9,7 @@ export interface User {
   role?: string
   avatar?: string
   cedula?: string | null
+  identificationType?: string | null
   phone?: string | null
   createdAt?: string
   updatedAt?: string

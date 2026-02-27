@@ -142,8 +142,18 @@ export default defineNuxtPlugin(() => {
           // Inyectar mensaje amigable para que los componentes lo muestren
           if (error.response) {
             ;(error.response as { data: ApiErrorResponse }).data = {
-              message: 'Has alcanzado el l\u00edmite del plan gratuito. Actualiza tu plan para continuar.'
+              message:
+                'Has alcanzado el l\u00edmite del plan gratuito. Actualiza tu plan para continuar.'
             }
+          }
+          // Redirigir a la página de planes si no estamos ya ahí
+          const currentPath = window.location.pathname
+          if (
+            !currentPath.startsWith('/pricing') &&
+            !currentPath.startsWith('/payment') &&
+            !currentPath.startsWith('/subscription')
+          ) {
+            window.location.href = '/pricing?reason=limit'
           }
         }
       }

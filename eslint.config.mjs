@@ -11,7 +11,7 @@ export default withNuxt(
       'vue/multi-word-component-names': [
         'error',
         {
-          ignores: ['default', 'index', 'login', 'register', 'upload', '[id]', 'calculator', 'new']
+          ignores: ['default', 'index', 'login', 'register', 'upload', '[id]', 'calculator', 'new', 'pricing', 'success', 'failure', 'pending', 'health', 'callback']
         }
       ],
       // Permitir v-html (contenido generado internamente, no proveniente de usuarios)

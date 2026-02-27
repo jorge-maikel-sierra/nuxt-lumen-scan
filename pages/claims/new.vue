@@ -1,5 +1,22 @@
 <template>
   <div>
+    <!-- Banner plan FREE al límite -->
+    <div v-if="subscriptionStore.isAtLimit" class="mb-6 p-5 bg-amber-50 border border-amber-300 rounded-xl flex items-start gap-4">
+      <span class="text-2xl shrink-0">⚠️</span>
+      <div class="flex-1">
+        <p class="font-semibold text-amber-900">Límite del plan gratuito alcanzado</p>
+        <p class="text-sm text-amber-700 mt-1">
+          Has generado {{ subscriptionStore.documentsUsed }}/{{ subscriptionStore.limit }} documento de tu plan FREE. Actualiza a Premium para generar documentos legales sin límite.
+        </p>
+      </div>
+      <NuxtLink
+        to="/pricing"
+        class="shrink-0 inline-flex items-center px-4 py-2 bg-amber-500 hover:bg-amber-400 text-white text-sm font-semibold rounded-lg transition-colors"
+      >
+        Actualizar a Premium
+      </NuxtLink>
+    </div>
+
     <!-- Stepper del proceso (siempre visible) -->
     <div class="mb-8">
       <nav aria-label="Pasos del proceso">
@@ -283,6 +300,24 @@
           Estos datos aparecerán en el documento legal generado.
         </p>
 
+        <!-- Banner: datos faltantes para mejorar aprobación MP -->
+        <div
+          v-if="missingPayerData"
+          class="mb-6 p-4 rounded-lg bg-blue-50 border border-blue-200"
+        >
+          <div class="flex items-start gap-3">
+            <span class="text-lg">ℹ️</span>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-blue-800">
+                Completa tu teléfono y documento de identidad para mejorar la aprobación de pagos.
+              </p>
+              <p class="text-xs text-blue-600 mt-1">
+                Esta información se guardará automáticamente en tu perfil.
+              </p>
+            </div>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div>
             <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1.5"
@@ -453,6 +488,7 @@ const router = useRouter()
 const { $api } = useNuxtApp()
 const authStore = useAuthStore()
 const claimsStore = useClaimsStore()
+const subscriptionStore = useSubscriptionStore()
 const { extractBillData } = useBillExtractor()
 const { generateDocument } = useClaimsGenerator()
 const { analyzeBill } = useBillAnalyzer()
@@ -476,13 +512,13 @@ const form = reactive({
   claimedAmount: 0
 })
 
-// Datos del reclamante
+// Datos del reclamante (auto-completados desde el perfil si disponibles)
 const claimantData = reactive({
   fullName: authStore.user?.fullName || '',
-  identificationNumber: '',
-  identificationType: 'C.C.',
+  identificationNumber: authStore.user?.cedula || '',
+  identificationType: authStore.user?.identificationType || 'C.C.',
   email: authStore.user?.email || '',
-  phone: '',
+  phone: authStore.user?.phone || '',
   city: '',
   address: ''
 })
@@ -520,6 +556,41 @@ const canGenerate = computed(() => {
     claimantData.address
   )
 })
+
+// Detectar si faltan datos de payer en el perfil (teléfono o cédula)
+const missingPayerData = computed(() => {
+  return !authStore.user?.phone || !authStore.user?.cedula
+})
+
+// Guardar datos de payer al perfil del usuario si fueron completados aquí
+const savePayerDataToProfile = async () => {
+  if (!authStore.user) return
+
+  const updates: Record<string, string> = {}
+
+  if (!authStore.user.phone && claimantData.phone) {
+    updates.phone = claimantData.phone
+  }
+  if (!authStore.user.cedula && claimantData.identificationNumber) {
+    updates.cedula = claimantData.identificationNumber
+  }
+  if (!authStore.user.identificationType && claimantData.identificationType) {
+    updates.identificationType = claimantData.identificationType
+  }
+
+  if (Object.keys(updates).length === 0) return
+
+  try {
+    await $api.put(`/users/${authStore.user.id}`, updates)
+    // Actualizar el estado local del usuario
+    if (updates.phone) authStore.user.phone = updates.phone
+    if (updates.cedula) authStore.user.cedula = updates.cedula
+    if (updates.identificationType) authStore.user.identificationType = updates.identificationType
+  } catch {
+    // No bloquear el flujo si falla guardar perfil
+    console.warn('No se pudieron guardar los datos de payer al perfil')
+  }
+}
 
 // Análisis emocional del texto de motivo
 const emotionalAnalysis = computed(() => analyzeText(form.reasonDetail))
@@ -726,6 +797,9 @@ const saveClaim = async (status: 'BORRADOR' | 'GENERADO') => {
 
   try {
     const { $api } = useNuxtApp()
+
+    // Guardar datos de payer al perfil si faltaban (mejora aprobación MP)
+    await savePayerDataToProfile()
 
     // Enviar al endpoint del backend
     const response = await $api.post('/api/v1/claims', {

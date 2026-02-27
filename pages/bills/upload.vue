@@ -48,6 +48,24 @@
       </p>
     </div>
 
+    <!-- Banner plan FREE al límite -->
+    <div v-if="subscriptionStore.isAtLimit" class="mb-6 p-5 bg-amber-50 border border-amber-300 rounded-xl flex items-start gap-4">
+      <span class="text-2xl shrink-0">⚠️</span>
+      <div class="flex-1">
+        <p class="font-semibold text-amber-900">Límite del plan gratuito alcanzado</p>
+        <p class="text-sm text-amber-700 mt-1">
+          Has usado {{ subscriptionStore.documentsUsed }}/{{ subscriptionStore.limit }} documento de tu plan FREE.
+          Actualiza a Premium para subir y reclamar sin límites.
+        </p>
+      </div>
+      <NuxtLink
+        to="/pricing"
+        class="shrink-0 inline-flex items-center px-4 py-2 bg-amber-500 hover:bg-amber-400 text-white text-sm font-semibold rounded-lg transition-colors"
+      >
+        Actualizar a Premium
+      </NuxtLink>
+    </div>
+
     <!-- Error de límite de plan -->
     <div v-if="limitError" class="mb-6 rounded-md bg-amber-50 border border-amber-200 p-4">
       <div class="flex items-start gap-3">
@@ -105,6 +123,7 @@ useHead({
 
 const router = useRouter()
 const claimsStore = useClaimsStore()
+const subscriptionStore = useSubscriptionStore()
 
 const isProcessing = ref(false)
 const limitError = ref<string | null>(null)

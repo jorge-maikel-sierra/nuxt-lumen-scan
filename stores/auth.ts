@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import type { User, LoginCredentials, RegisterData, AuthResponse, AuthState } from '~/types/auth'
+import { useSubscriptionStore } from '~/stores/subscription'
 
 export const useAuthStore = defineStore('auth', {
   state: (): AuthState => ({
@@ -120,6 +121,15 @@ export const useAuthStore = defineStore('auth', {
         const response = await $api.post<AuthResponse>('/auth/login', credentials)
 
         this.setAuth(response.data)
+
+        // Cargar estado de suscripción tras login exitoso
+        try {
+          const subscriptionStore = useSubscriptionStore()
+          await subscriptionStore.fetchSubscription()
+        } catch {
+          // No bloquear login si la suscripción falla
+        }
+
         return response.data
       } catch (error: unknown) {
         console.error('Error en login:', error)
@@ -158,6 +168,14 @@ export const useAuthStore = defineStore('auth', {
       this.token = null
       this.refreshToken = null
       this.isAuthenticated = false
+
+      // Resetear estado de suscripción
+      try {
+        const subscriptionStore = useSubscriptionStore()
+        subscriptionStore.reset()
+      } catch {
+        // Ignorar si el store no está disponible
+      }
 
       // Limpiar localStorage
       if (import.meta.client) {
