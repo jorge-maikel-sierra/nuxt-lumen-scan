@@ -29,8 +29,9 @@
         <!-- Navegación -->
         <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
           <ClientOnly>
+            <!-- Ítems del plan free -->
             <NuxtLink
-              v-for="item in navigationItems"
+              v-for="item in navigationItems.filter(i => i.free)"
               :key="item.name"
               :to="item.to"
               class="flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors"
@@ -43,11 +44,32 @@
             >
               <component
                 :is="item.icon"
-                class="mr-3 h-5 w-5"
+                class="mr-3 h-5 w-5 shrink-0"
                 :class="isActive(item.to) ? 'text-blue-600' : 'text-gray-400'"
               />
               {{ item.name }}
             </NuxtLink>
+
+            <!-- Divisor Pro -->
+            <div class="pt-3 pb-1 px-4">
+              <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Plan Pro</p>
+            </div>
+
+            <!-- Ítems bloqueados (Pro) -->
+            <div
+              v-for="item in navigationItems.filter(i => !i.free)"
+              :key="item.name"
+              class="flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium text-gray-300 cursor-not-allowed select-none"
+              :title="`${item.name} — disponible en Plan Pro`"
+            >
+              <div class="flex items-center">
+                <component :is="item.icon" class="mr-3 h-5 w-5 shrink-0 text-gray-300" />
+                {{ item.name }}
+              </div>
+              <svg class="w-3.5 h-3.5 shrink-0 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+              </svg>
+            </div>
           </ClientOnly>
         </nav>
 
@@ -78,6 +100,7 @@ interface NavigationItem {
   name: string
   to: string
   icon: Component
+  free: boolean
 }
 
 defineProps<{
@@ -313,47 +336,56 @@ const navigationItems: NavigationItem[] = [
   {
     name: 'Dashboard',
     to: '/',
-    icon: HomeIcon
+    icon: HomeIcon,
+    free: false
   },
   {
     name: 'Mis Facturas',
     to: '/bills',
-    icon: DocumentListIcon
+    icon: DocumentListIcon,
+    free: false
   },
   {
     name: 'Subir Factura',
     to: '/bills/upload',
-    icon: ScanIcon
+    icon: ScanIcon,
+    free: true
   },
   {
     name: 'Suministros',
     to: '/supply-points',
-    icon: SupplyPointIcon
+    icon: SupplyPointIcon,
+    free: false
   },
   {
     name: 'Reclamaciones',
     to: '/claims',
-    icon: ClaimsIcon
+    icon: ClaimsIcon,
+    free: true
   },
   {
     name: 'Control de Plazos',
     to: '/legal-radar',
-    icon: RadarIcon
+    icon: RadarIcon,
+    free: false
   },
   {
     name: 'Estrategia',
     to: '/strategy',
-    icon: StrategyIcon
+    icon: StrategyIcon,
+    free: false
   },
   {
     name: 'Detector de Riesgo',
     to: '/estimation-risk',
-    icon: RiskDetectorIcon
+    icon: RiskDetectorIcon,
+    free: false
   },
   {
     name: 'Analizar Respuesta',
     to: '/response-analysis',
-    icon: ResponseAnalysisIcon
+    icon: ResponseAnalysisIcon,
+    free: false
   }
 ]
 

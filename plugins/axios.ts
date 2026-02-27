@@ -128,6 +128,26 @@ export default defineNuxtPlugin(() => {
         }
       }
 
+      if (status === 403) {
+        // Límite mensual del plan gratuito u otro error de permisos
+        const serverMsg = error.response?.data?.message || ''
+        const isLimitError =
+          serverMsg.toLowerCase().includes('limit') ||
+          serverMsg.toLowerCase().includes('l\u00edmite') ||
+          serverMsg.toLowerCase().includes('plan') ||
+          serverMsg.toLowerCase().includes('suscripci\u00f3n') ||
+          serverMsg.toLowerCase().includes('subscription')
+
+        if (isLimitError || !serverMsg) {
+          // Inyectar mensaje amigable para que los componentes lo muestren
+          if (error.response) {
+            ;(error.response as { data: ApiErrorResponse }).data = {
+              message: 'Has alcanzado el l\u00edmite del plan gratuito. Actualiza tu plan para continuar.'
+            }
+          }
+        }
+      }
+
       return Promise.reject(error)
     }
   )

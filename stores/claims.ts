@@ -1,11 +1,56 @@
 import { defineStore } from 'pinia'
 import type { Claim, ClaimFormData, ClaimStatus, ClaimSummary } from '~/types/claim'
 
+/**
+ * Datos del invoice extraídos por OCR en /api/bills
+ * Se guardan aquí para pasarlos a /claims/new sin usar query params
+ */
+export interface OcrInvoice {
+  // identificadores
+  invoiceNumber?: string | null
+  billingPeriod?: string | null
+  issueDate?: string | null
+  dueDate?: string | null
+  // empresa
+  serviceProvider?: string | null
+  providerNit?: string | null
+  // usuario
+  serviceAddress?: string | null
+  nic?: string | null
+  stratum?: string | number | null
+  // montos
+  totalAmount?: number | null
+  energyCharge?: number | null
+  publicLighting?: number | null
+  // consumo
+  kwhUsage?: number | null
+  previousReading?: number | null
+  currentReading?: number | null
+  averageConsumption?: number | null
+  // texto original
+  fullTextDetected?: string | null
+  imagePath?: string | null
+  id?: number | string | null
+}
+
+export interface OcrEligibility {
+  nitValid: boolean
+  providerDetected: boolean
+  amountValid: boolean
+  invoiceNumberPresent: boolean
+  ocrTextSufficient: boolean
+  eligible: boolean
+}
+
 interface ClaimsState {
   claims: Claim[]
   currentClaim: Claim | null
   loading: boolean
   error: string | null
+  /** Datos OCR de la última factura procesada (para pre-rellenar /claims/new) */
+  ocrInvoice: OcrInvoice | null
+  /** Resultado de elegibilidad de la última factura procesada */
+  ocrEligibility: OcrEligibility | null
 }
 
 export const useClaimsStore = defineStore('claims', {
@@ -13,7 +58,9 @@ export const useClaimsStore = defineStore('claims', {
     claims: [],
     currentClaim: null,
     loading: false,
-    error: null
+    error: null,
+    ocrInvoice: null,
+    ocrEligibility: null
   }),
 
   getters: {
@@ -314,6 +361,23 @@ export const useClaimsStore = defineStore('claims', {
      */
     clearError() {
       this.error = null
+    },
+
+    /**
+     * Guardar datos OCR de la última factura procesada
+     * Se llama desde /bills/upload cuando el backend devuelve eligibility
+     */
+    setOcrInvoice(invoice: OcrInvoice, eligibility: OcrEligibility) {
+      this.ocrInvoice = invoice
+      this.ocrEligibility = eligibility
+    },
+
+    /**
+     * Limpiar estado OCR (cuando ya no se necesita)
+     */
+    clearOcrInvoice() {
+      this.ocrInvoice = null
+      this.ocrEligibility = null
     }
   }
 })

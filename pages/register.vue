@@ -252,8 +252,8 @@ const onSubmit = handleSubmit(async values => {
     })
 
     if (result.success) {
-      // Redirigir al dashboard
-      await router.push('/')
+      // Redirigir al flujo principal: subir factura
+      await router.push('/bills/upload')
     } else {
       errorMessage.value = result.error || 'Error al crear la cuenta'
     }

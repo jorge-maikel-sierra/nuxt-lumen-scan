@@ -119,9 +119,9 @@ onMounted(async () => {
 
     if (result.success) {
       statusMessage.value = 'Autenticación exitosa. Redirigiendo...'
-      // Redirigir al dashboard después de un pequeño delay
+      // Redirigir al flujo principal después de un pequeño delay
       setTimeout(() => {
-        router.push('/')
+        router.push('/bills/upload')
       }, 1000)
     } else {
       errorMessage.value = result.error || 'Error al procesar la autenticación'

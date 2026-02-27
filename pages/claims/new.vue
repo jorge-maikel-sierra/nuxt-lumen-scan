@@ -1,24 +1,54 @@
 <template>
   <div>
-    <div class="mb-6">
-      <NuxtLink
-        to="/claims"
-        class="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1"
-      >
-        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M15 19l-7-7 7-7"
-          />
-        </svg>
-        Volver a reclamaciones
-      </NuxtLink>
-      <h1 class="mt-2 text-3xl font-bold text-gray-900">Nueva Reclamación</h1>
-      <p class="mt-1 text-sm text-gray-600">
-        Genera un documento legal para reclamar ante tu empresa de servicios públicos
-      </p>
+    <!-- Stepper del proceso (siempre visible) -->
+    <div class="mb-8">
+      <nav aria-label="Pasos del proceso">
+        <ol class="flex items-center gap-0">
+          <!-- Paso 1: Subir factura (completado) -->
+          <li class="flex items-center flex-1">
+            <div class="flex flex-col items-center">
+              <span class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ring-2 bg-green-500 ring-green-500 text-white">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                </svg>
+              </span>
+              <span class="mt-1 text-xs text-center text-green-600 font-medium">Subir factura</span>
+            </div>
+            <div class="flex-1 h-0.5 mx-2 mb-4 bg-green-400" />
+          </li>
+          <!-- Paso 2: Revisar información -->
+          <li class="flex items-center flex-1">
+            <div class="flex flex-col items-center">
+              <span
+                class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ring-2"
+                :class="step >= 3 ? 'bg-green-500 ring-green-500 text-white' : step === 2 ? 'bg-blue-600 ring-blue-600 text-white' : 'bg-white ring-gray-300 text-gray-400'"
+              >
+                <svg v-if="step >= 3" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                </svg>
+                <span v-else>2</span>
+              </span>
+              <span class="mt-1 text-xs text-center" :class="step === 2 ? 'text-blue-600 font-medium' : step >= 3 ? 'text-green-600 font-medium' : 'text-gray-400'">Revisar información</span>
+            </div>
+            <div class="flex-1 h-0.5 mx-2 mb-4" :class="step >= 3 ? 'bg-green-400' : 'bg-gray-200'" />
+          </li>
+          <!-- Paso 3: Descargar documento -->
+          <li class="flex items-center">
+            <div class="flex flex-col items-center">
+              <span
+                class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ring-2"
+                :class="step >= 4 ? 'bg-green-500 ring-green-500 text-white' : step === 3 || step === 4 ? 'bg-blue-600 ring-blue-600 text-white' : 'bg-white ring-gray-300 text-gray-400'"
+              >
+                <svg v-if="step > 4" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                </svg>
+                <span v-else>3</span>
+              </span>
+              <span class="mt-1 text-xs text-center" :class="step === 3 || step === 4 ? 'text-blue-600 font-medium' : 'text-gray-400'">Descargar documento</span>
+            </div>
+          </li>
+        </ol>
+      </nav>
     </div>
 
     <!-- Step 1: Seleccionar factura -->
@@ -82,46 +112,67 @@
       <div class="bg-white shadow rounded-lg p-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Paso 2: Tipo de reclamación</h2>
 
-        <div class="space-y-4">
+        <div class="space-y-6">
           <!-- Tipo de documento -->
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2"
+            <label class="block text-sm font-medium text-gray-700 mb-3"
               >Tipo de documento legal</label
             >
-            <div class="grid gap-3 sm:grid-cols-2">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <!-- Derecho de Petición (plan free, seleccionado y bloqueado) -->
               <label
-                v-for="(label, type) in documentTypes"
-                :key="type"
-                class="flex items-start p-3 rounded-lg border cursor-pointer transition-colors"
-                :class="
-                  form.documentType === type
-                    ? 'border-orange-300 bg-orange-50'
-                    : 'border-gray-200 hover:bg-gray-50'
-                "
+                class="flex items-start p-4 rounded-lg border border-orange-300 bg-orange-50 cursor-default"
               >
                 <input
                   v-model="form.documentType"
                   type="radio"
-                  :value="type"
+                  value="PETICION_INICIAL"
+                  disabled
                   class="mt-0.5 h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300"
                 />
-                <div class="ml-3">
-                  <p class="text-sm font-medium text-gray-900">{{ label.title }}</p>
-                  <p class="text-xs text-gray-500">{{ label.description }}</p>
+                <div class="ml-3 flex-1">
+                  <div class="flex items-center gap-2 mb-1">
+                    <p class="text-sm font-medium text-gray-900">Derecho de Petición</p>
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-green-100 text-green-700">Gratis</span>
+                  </div>
+                  <p class="text-xs text-gray-500">Solicitud formal a la empresa (Art. 152-153, Ley 142/94). Primer paso recomendado.</p>
                 </div>
+              </label>
+              <!-- Opciones Pro (bloqueadas) -->
+              <label
+                v-for="(label, type) in Object.fromEntries(Object.entries(documentTypes).filter(([k]) => k !== 'PETICION_INICIAL'))"
+                :key="type"
+                class="relative flex items-start p-4 rounded-lg border border-gray-200 bg-gray-50 cursor-not-allowed opacity-60"
+              >
+                <input
+                  type="radio"
+                  :value="type"
+                  disabled
+                  class="mt-0.5 h-4 w-4 text-gray-300 border-gray-300"
+                />
+                <div class="ml-3 flex-1">
+                  <div class="flex items-center gap-2 mb-1">
+                    <p class="text-sm font-medium text-gray-500">{{ label.title }}</p>
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-gray-200 text-gray-500">Pro</span>
+                  </div>
+                  <p class="text-xs text-gray-400">{{ label.description }}</p>
+                </div>
+                <svg class="absolute top-3 right-3 w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+                </svg>
               </label>
             </div>
           </div>
 
           <!-- Motivo -->
           <div>
-            <label for="reason" class="block text-sm font-medium text-gray-700"
+            <label for="reason" class="block text-sm font-medium text-gray-700 mb-1.5"
               >Motivo de la reclamación</label
             >
             <select
               id="reason"
               v-model="form.reason"
-              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
             >
               <option value="">Seleccionar motivo...</option>
               <option value="FACTURACION_ESTIMADA">Facturación por estimación (Art. 146)</option>
@@ -137,34 +188,34 @@
 
           <!-- Detalle del motivo -->
           <div>
-            <label for="reasonDetail" class="block text-sm font-medium text-gray-700">
+            <label for="reasonDetail" class="block text-sm font-medium text-gray-700 mb-1.5">
               Descripción detallada del motivo
             </label>
             <textarea
               id="reasonDetail"
               v-model="form.reasonDetail"
-              rows="4"
+              rows="5"
               placeholder="Describa detalladamente la situación que motiva esta reclamación..."
-              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
             ></textarea>
 
             <!-- Filtro emocional -->
             <div
               v-if="form.reasonDetail.length > 20 && emotionalAnalysis.emotionalScore > 30"
-              class="mt-3 p-3 rounded-lg bg-yellow-50 border border-yellow-200"
+              class="mt-3 p-4 rounded-lg bg-yellow-50 border border-yellow-200"
             >
-              <div class="flex items-start gap-2">
+              <div class="flex items-start gap-3">
                 <span class="text-lg">⚠️</span>
                 <div class="flex-1">
-                  <p class="text-xs font-medium text-yellow-800">
+                  <p class="text-sm font-medium text-yellow-800">
                     Detectamos lenguaje emocional ({{ emotionalAnalysis.emotionalScore }}%) — Esto
                     puede debilitar tu reclamación
                   </p>
-                  <p class="text-xs text-yellow-600 mt-1">
+                  <p class="text-sm text-yellow-600 mt-1">
                     Los recursos legales son más efectivos cuando usan lenguaje técnico y objetivo.
                   </p>
                   <button
-                    class="mt-2 text-xs px-3 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                    class="mt-3 text-sm px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                     @click="applyEmotionalFilter"
                   >
                     🛡️ Convertir a lenguaje técnico
@@ -176,7 +227,7 @@
 
           <!-- Monto reclamado -->
           <div>
-            <label for="claimedAmount" class="block text-sm font-medium text-gray-700">
+            <label for="claimedAmount" class="block text-sm font-medium text-gray-700 mb-1.5">
               Monto reclamado (COP)
             </label>
             <input
@@ -185,9 +236,9 @@
               type="number"
               min="0"
               :placeholder="`Total factura: ${formatCurrency(selectedBill?.totalAmount)}`"
-              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
             />
-            <p class="mt-1 text-xs text-gray-500">
+            <p class="mt-2 text-xs text-gray-500">
               Use el
               <NuxtLink
                 :to="`/bills/calculator-${selectedBill?.id}`"
@@ -220,14 +271,14 @@
     <!-- Step 3: Datos del reclamante -->
     <div v-else-if="step === 3" class="space-y-6">
       <div class="bg-white shadow rounded-lg p-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">Paso 3: Sus datos</h2>
-        <p class="text-sm text-gray-600 mb-4">
+        <h2 class="text-lg font-semibold text-gray-900 mb-2">Paso 3: Sus datos</h2>
+        <p class="text-sm text-gray-500 mb-6">
           Estos datos aparecerán en el documento legal generado.
         </p>
 
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div>
-            <label for="fullName" class="block text-sm font-medium text-gray-700"
+            <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1.5"
               >Nombre completo *</label
             >
             <input
@@ -235,29 +286,17 @@
               v-model="claimantData.fullName"
               type="text"
               required
-              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
             />
           </div>
           <div>
-            <label for="idNumber" class="block text-sm font-medium text-gray-700"
-              >Número de identificación *</label
-            >
-            <input
-              id="idNumber"
-              v-model="claimantData.identificationNumber"
-              type="text"
-              required
-              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-            />
-          </div>
-          <div>
-            <label for="idType" class="block text-sm font-medium text-gray-700"
+            <label for="idType" class="block text-sm font-medium text-gray-700 mb-1.5"
               >Tipo de documento</label
             >
             <select
               id="idType"
               v-model="claimantData.identificationType"
-              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
             >
               <option value="C.C.">Cédula de Ciudadanía</option>
               <option value="C.E.">Cédula de Extranjería</option>
@@ -266,7 +305,19 @@
             </select>
           </div>
           <div>
-            <label for="email" class="block text-sm font-medium text-gray-700"
+            <label for="idNumber" class="block text-sm font-medium text-gray-700 mb-1.5"
+              >Número de identificación *</label
+            >
+            <input
+              id="idNumber"
+              v-model="claimantData.identificationNumber"
+              type="text"
+              required
+              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
+            />
+          </div>
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-1.5"
               >Correo electrónico *</label
             >
             <input
@@ -274,30 +325,30 @@
               v-model="claimantData.email"
               type="email"
               required
-              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
             />
           </div>
           <div>
-            <label for="phone" class="block text-sm font-medium text-gray-700">Teléfono</label>
+            <label for="phone" class="block text-sm font-medium text-gray-700 mb-1.5">Teléfono</label>
             <input
               id="phone"
               v-model="claimantData.phone"
               type="tel"
-              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
             />
           </div>
           <div>
-            <label for="city" class="block text-sm font-medium text-gray-700">Ciudad *</label>
+            <label for="city" class="block text-sm font-medium text-gray-700 mb-1.5">Ciudad *</label>
             <input
               id="city"
               v-model="claimantData.city"
               type="text"
               required
-              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
             />
           </div>
           <div class="sm:col-span-2">
-            <label for="address" class="block text-sm font-medium text-gray-700"
+            <label for="address" class="block text-sm font-medium text-gray-700 mb-1.5"
               >Dirección de notificación *</label
             >
             <input
@@ -305,7 +356,7 @@
               v-model="claimantData.address"
               type="text"
               required
-              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
             />
           </div>
         </div>
@@ -379,7 +430,7 @@
 
 <script setup lang="ts">
 import type { Bill } from '~/types/bill'
-import type { ClaimDocumentType, ClaimReason, ClaimTemplateVariables } from '~/types/claim'
+import type { Claim, ClaimDocumentType, ClaimReason, ClaimTemplateVariables } from '~/types/claim'
 import { CLAIM_REASON_LABELS } from '~/types/claim'
 
 definePageMeta({
@@ -412,7 +463,7 @@ const generatedDoc = ref<ReturnType<typeof generateDocument> | null>(null)
 
 // Formulario de reclamación
 const form = reactive({
-  documentType: '' as ClaimDocumentType | '',
+  documentType: 'PETICION_INICIAL' as ClaimDocumentType | '',
   reason: '' as ClaimReason | '',
   reasonDetail: '',
   claimedAmount: 0
@@ -433,21 +484,25 @@ const documentTypes = {
   PETICION_INICIAL: {
     title: 'Derecho de Petición',
     description:
-      'Solicitud formal a la empresa (Art. 152-153, Ley 142/94). Primer paso recomendado.'
+      'Solicitud formal a la empresa (Art. 152-153, Ley 142/94). Primer paso recomendado.',
+    free: true
   },
   RECURSO_REPOSICION: {
     title: 'Recurso de Reposición',
-    description: 'Recurso ante la empresa dentro de 5 días hábiles (Art. 154, Ley 142/94).'
+    description: 'Recurso ante la empresa dentro de 5 días hábiles (Art. 154, Ley 142/94).',
+    free: false
   },
   RECURSO_APELACION: {
     title: 'Recurso de Apelación',
-    description: 'Apelación ante Superservicios si la empresa niega el recurso (Art. 158).'
+    description: 'Apelación ante Superservicios si la empresa niega el recurso (Art. 158).',
+    free: false
   },
   QUEJA_SUPERSERVICIOS: {
     title: 'Queja ante Superservicios',
-    description: 'Queja formal ante la Superintendencia de Servicios Públicos.'
+    description: 'Queja formal ante la Superintendencia de Servicios Públicos.',
+    free: false
   }
-} as Record<string, { title: string; description: string }>
+} as Record<string, { title: string; description: string; free: boolean }>
 
 const canGenerate = computed(() => {
   return (
@@ -468,12 +523,64 @@ const applyEmotionalFilter = () => {
   }
 }
 
-// Cargar factura si viene en query params
+// Cargar factura si viene en query params O desde datos OCR del store
 onMounted(() => {
+  // 1️⃣ Intentar autocompletar desde datos OCR guardados en store (flujo principal)
+  const ocrInvoice = claimsStore.ocrInvoice
+  if (ocrInvoice) {
+    // Construir objeto Bill a partir del invoice OCR
+    selectedBill.value = {
+      id: ocrInvoice.id ?? 0,
+      fullTextDetected: ocrInvoice.fullTextDetected ?? undefined,
+      imagePath: ocrInvoice.imagePath ?? undefined,
+      invoiceNumber: ocrInvoice.invoiceNumber ?? undefined,
+      billingPeriod: ocrInvoice.billingPeriod ?? undefined,
+      issueDate: ocrInvoice.issueDate ?? undefined,
+      dueDate: ocrInvoice.dueDate ?? undefined,
+      serviceProvider: ocrInvoice.serviceProvider ?? undefined,
+      providerNit: ocrInvoice.providerNit ?? undefined,
+      serviceAddress: ocrInvoice.serviceAddress ?? undefined,
+      nic: ocrInvoice.nic ?? undefined,
+      stratum: ocrInvoice.stratum != null ? String(ocrInvoice.stratum) : undefined,
+      totalAmount: ocrInvoice.totalAmount ?? undefined,
+      energyCharge: ocrInvoice.energyCharge ?? undefined,
+      publicLighting: ocrInvoice.publicLighting ?? undefined,
+      kwhUsage: ocrInvoice.kwhUsage ?? undefined,
+      previousReading: ocrInvoice.previousReading ?? undefined,
+      currentReading: ocrInvoice.currentReading ?? undefined,
+      averageConsumption: ocrInvoice.averageConsumption ?? undefined,
+    } as Bill
+
+    // Auto-detectar motivo y monto
+    if (selectedBill.value) {
+      const analysis = analyzeBill(selectedBill.value)
+      if (analysis.billingType === 'ESTIMADA' && !form.reason) {
+        form.reason = 'FACTURACION_ESTIMADA'
+      }
+      if (!form.claimedAmount && selectedBill.value.totalAmount) {
+        form.claimedAmount = selectedBill.value.totalAmount
+      }
+      if (!form.reasonDetail && analysis.reasons.length > 0) {
+        form.reasonDetail = analysis.reasons.join('. ') + '.'
+      }
+    }
+
+    // Limpiar datos OCR del store (ya los usamos)
+    claimsStore.clearOcrInvoice()
+
+    // Pasar directamente al paso 2 si tenemos la factura pre-cargada
+    step.value = 2
+    return
+  }
+
+  // 2️⃣ Si no hay datos OCR y no hay billId en query → redirigir a subir factura
   const billId = route.query.billId as string
   if (billId) {
     billIdInput.value = billId
     loadBill()
+  } else {
+    // Sin datos OCR y sin query param → volver a upload
+    router.replace('/bills/upload')
   }
 
   const claimedAmount = route.query.claimedAmount
@@ -587,8 +694,10 @@ const saveClaim = async (status: 'BORRADOR' | 'GENERADO') => {
   saveError.value = ''
 
   try {
-    // Enviar todo en una sola llamada: datos + documento + estado
-    const claim = await claimsStore.create({
+    const { $api } = useNuxtApp()
+
+    // Enviar al endpoint del backend
+    const response = await $api.post('/api/v1/claims', {
       billId: selectedBill.value.id,
       claimType: form.documentType as ClaimDocumentType,
       argumentText: [
@@ -601,13 +710,41 @@ const saveClaim = async (status: 'BORRADOR' | 'GENERADO') => {
       status
     })
 
-    if (claim) {
-      router.push(`/claims/${claim.id}`)
-    } else {
-      saveError.value = claimsStore.error || 'Error al guardar la reclamación'
+    const claim: Claim = response.data?.data || response.data
+
+    // Intentar descargar PDF automáticamente si el backend devuelve URL o blob
+    const pdfUrl: string | null =
+      response.data?.pdfUrl || response.data?.data?.pdfUrl || null
+
+    if (pdfUrl) {
+      // Abrir descarga automática
+      const link = document.createElement('a')
+      link.href = pdfUrl
+      link.download = `reclamacion-${claim.id || 'documento'}.pdf`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
     }
-  } catch {
-    saveError.value = 'Error inesperado al guardar'
+
+    // También actualizar el store local
+    if (claim) {
+      claimsStore.claims.push(claim)
+      router.push(`/claims/${claim.id}`)
+    }
+  } catch (err: unknown) {
+    const axiosErr = err as {
+      response?: { status?: number; data?: { message?: string } }
+    }
+    const status = axiosErr.response?.status
+    if (status === 403) {
+      saveError.value =
+        axiosErr.response?.data?.message ||
+        'Has alcanzado el límite del plan gratuito. Actualiza tu plan para continuar.'
+    } else if (status === 401) {
+      saveError.value = 'Tu sesión ha expirado. Por favor, vuelve a iniciar sesión.'
+    } else {
+      saveError.value = axiosErr.response?.data?.message || 'Error inesperado al guardar'
+    }
   } finally {
     saving.value = false
   }

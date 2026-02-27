@@ -562,8 +562,11 @@
 import type { Bill } from '~/types/bill'
 
 // Proteger la ruta con middleware de autenticación
+// La ruta raíz redirige al flujo principal de subir factura
 definePageMeta({
-  middleware: 'auth'
+  middleware: ['auth', function () {
+    return navigateTo('/bills/upload', { redirectCode: 302 })
+  }]
 })
 
 // Meta tags para SEO

@@ -19,8 +19,8 @@ export const useAuth = () => {
       const response = await $api.post('/auth/login', credentials)
       authStore.setAuth(response.data)
 
-      // Redirigir al dashboard después del login
-      await router.push('/')
+      // Redirigir al flujo principal: subir factura
+      await router.push('/bills/upload')
 
       return { success: true, data: response.data }
     } catch (error: unknown) {

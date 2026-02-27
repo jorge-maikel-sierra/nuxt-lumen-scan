@@ -223,9 +223,9 @@ const onSubmit = handleSubmit(async values => {
     })
 
     if (result.success) {
-      // Redirigir a la ruta de destino o al dashboard
+      // Redirigir a la ruta de destino o al flujo principal
       const redirect = route.query.redirect as string
-      await router.push(redirect || '/')
+      await router.push(redirect || '/bills/upload')
     } else {
       errorMessage.value = result.error || 'Error al iniciar sesión'
     }

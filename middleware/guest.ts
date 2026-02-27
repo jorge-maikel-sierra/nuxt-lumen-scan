@@ -12,9 +12,9 @@ export default defineNuxtRouteMiddleware(() => {
     authStore.init()
   }
 
-  // Si el usuario ya está autenticado, redirigir al dashboard
+  // Si el usuario ya está autenticado, redirigir al flujo principal
   if (authStore.isLoggedIn) {
     // @ts-ignore - navigateTo es proporcionado por Nuxt
-    return navigateTo('/')
+    return navigateTo('/bills/upload')
   }
 })
