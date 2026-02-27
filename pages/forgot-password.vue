@@ -97,6 +97,16 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
+// Ocultar layout (header + sidebar) y marcar como página de guest
+definePageMeta({
+  middleware: 'guest',
+  layout: false
+})
+
+useHead({
+  title: 'Recuperar contraseña - Lumen Scan'
+})
+
 const email = ref('')
 const isSubmitting = ref(false)
 const errorMessage = ref<string | null>(null)
