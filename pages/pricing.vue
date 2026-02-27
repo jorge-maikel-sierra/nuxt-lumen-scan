@@ -141,14 +141,16 @@
 
         <p v-if="checkoutError" class="mt-3 text-sm text-red-200 text-center">{{ checkoutError }}</p>
 
-        <!-- Logos de pago -->
-        <div class="mt-5 flex items-center justify-center gap-2 opacity-70">
-          <svg class="h-5" viewBox="0 0 512 204" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="512" height="204" rx="16" fill="white"/>
-            <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" fill="#009ee3" font-size="60" font-family="Arial" font-weight="bold">Mercado Pago</text>
-          </svg>
-          <span class="text-xs text-blue-200">Pago seguro con Mercado Pago</span>
+        <!-- Logos de pago — Logo oficial de Mercado Pago -->
+        <div class="mt-5 flex items-center justify-center gap-2 opacity-80">
+          <img
+            src="https://http2.mlstatic.com/frontend-assets/mp-web-navigation/badge/blue@2x.png"
+            alt="Mercado Pago - Medios de pago"
+            class="h-8"
+            loading="lazy"
+          />
         </div>
+        <p class="mt-2 text-center text-xs text-blue-200 opacity-70">Pago 100% seguro con Mercado Pago</p>
       </div>
     </div>
 

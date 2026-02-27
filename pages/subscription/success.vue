@@ -10,6 +10,7 @@
           </svg>
         </div>
         <p class="mt-4 text-gray-600">Verificando tu suscripción...</p>
+        <p v-if="retryCount > 0" class="mt-1 text-xs text-gray-400">Intento {{ retryCount }}/{{ maxRetries }}...</p>
       </div>
 
       <!-- Premium activado -->
@@ -21,6 +22,12 @@
         </div>
         <h1 class="text-2xl font-bold text-gray-900 mb-2">¡Bienvenido a Premium!</h1>
         <p class="text-gray-600 mb-6">Tu suscripción fue activada correctamente. Ya puedes generar documentos legales ilimitados.</p>
+
+        <!-- Detalles del pago desde query params de Mercado Pago -->
+        <div v-if="paymentId" class="mb-4 p-3 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-500">
+          <p>ID de pago: <span class="font-mono font-medium text-gray-700">{{ paymentId }}</span></p>
+          <p v-if="paymentStatus" class="mt-0.5">Estado: <span class="font-medium text-green-700">{{ statusLabel }}</span></p>
+        </div>
 
         <div v-if="subscriptionStore.currentPeriodEnd" class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-sm text-green-800">
           Próxima renovación: <strong>{{ formatDate(subscriptionStore.currentPeriodEnd) }}</strong>
@@ -42,9 +49,21 @@
           </svg>
         </div>
         <h1 class="text-2xl font-bold text-gray-900 mb-2">Pago recibido</h1>
-        <p class="text-gray-600 mb-6">
-          Tu pago fue procesado. Si la activación no aparece en unos minutos, revisa tu correo o contáctanos.
+        <p class="text-gray-600 mb-4">
+          Tu pago fue procesado. La activación puede tardar unos segundos.
         </p>
+
+        <!-- Información del pago de Mercado Pago -->
+        <div v-if="paymentId" class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-left">
+          <p class="text-blue-700">ID de pago: <span class="font-mono font-medium">{{ paymentId }}</span></p>
+          <p v-if="paymentStatus" class="text-blue-600 mt-0.5">Estado MP: <span class="font-medium">{{ statusLabel }}</span></p>
+          <p v-if="externalReference" class="text-blue-600 mt-0.5">Referencia: <span class="font-mono">{{ externalReference }}</span></p>
+        </div>
+
+        <p class="text-sm text-gray-500 mb-6">
+          Si la activación no aparece en unos minutos, revisa tu correo o contáctanos.
+        </p>
+
         <NuxtLink
           to="/bills/upload"
           class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
@@ -65,26 +84,48 @@ useHead({
   title: 'Pago exitoso - Lumen Scan'
 })
 
+const route = useRoute()
 const subscriptionStore = useSubscriptionStore()
 const loading = ref(true)
 const isPremium = ref(false)
+const retryCount = ref(0)
+const maxRetries = 5
+
+// Parsear parámetros de retorno de Mercado Pago
+const paymentId = computed(() => (route.query.payment_id || route.query.collection_id || '') as string)
+const paymentStatus = computed(() => (route.query.status || route.query.collection_status || '') as string)
+const externalReference = computed(() => (route.query.external_reference || '') as string)
+
+const statusLabel = computed(() => {
+  const labels: Record<string, string> = {
+    approved: 'Aprobado ✅',
+    pending: 'Pendiente ⏳',
+    in_process: 'En proceso ⏳',
+    rejected: 'Rechazado ❌',
+    refunded: 'Reembolsado',
+    cancelled: 'Cancelado',
+    charged_back: 'Contracargo',
+  }
+  return labels[paymentStatus.value] || paymentStatus.value
+})
 
 onMounted(async () => {
   await subscriptionStore.fetchSubscription()
   isPremium.value = subscriptionStore.isPremium
-  loading.value = false
 
-  // Reintentar hasta 3 veces si el webhook de MP aún no llegó
+  // Reintentar hasta maxRetries veces si el webhook de MP aún no llegó
   if (!isPremium.value) {
-    let attempts = 0
     const interval = setInterval(async () => {
-      attempts++
+      retryCount.value++
       await subscriptionStore.fetchSubscription()
-      if (subscriptionStore.isPremium || attempts >= 3) {
+      if (subscriptionStore.isPremium || retryCount.value >= maxRetries) {
         isPremium.value = subscriptionStore.isPremium
+        loading.value = false
         clearInterval(interval)
       }
-    }, 5000)
+    }, 3000)
+  } else {
+    loading.value = false
   }
 })
 
