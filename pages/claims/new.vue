@@ -189,7 +189,7 @@
             <select
               id="reason"
               v-model="form.reason"
-              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             >
               <option value="">Seleccionar motivo...</option>
               <option value="FACTURACION_ESTIMADA">Facturación por estimación (Art. 146)</option>
@@ -213,7 +213,7 @@
               v-model="form.reasonDetail"
               rows="5"
               placeholder="Describa detalladamente la situación que motiva esta reclamación..."
-              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             ></textarea>
 
             <!-- Filtro emocional -->
@@ -254,7 +254,7 @@
               type="text"
               inputmode="numeric"
               :placeholder="`Total factura: ${formatCurrency(selectedBill?.totalAmount)}`"
-              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
               @input="onClaimedInput"
               @blur="formatClaimedOnBlur"
             />
@@ -318,27 +318,25 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <!-- Primer grid: 4 columnas en escritorio -->
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1.5"
-              >Nombre completo *</label
-            >
+            <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1.5">Nombre completo *</label>
             <input
               id="fullName"
               v-model="claimantData.fullName"
               type="text"
               required
-              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             />
           </div>
+
           <div>
-            <label for="idType" class="block text-sm font-medium text-gray-700 mb-1.5"
-              >Tipo de documento</label
-            >
+            <label for="idType" class="block text-sm font-medium text-gray-700 mb-1.5">Tipo de documento</label>
             <select
               id="idType"
               v-model="claimantData.identificationType"
-              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             >
               <option value="C.C.">Cédula de Ciudadanía</option>
               <option value="C.E.">Cédula de Extranjería</option>
@@ -346,39 +344,42 @@
               <option value="Pasaporte">Pasaporte</option>
             </select>
           </div>
+
           <div>
-            <label for="idNumber" class="block text-sm font-medium text-gray-700 mb-1.5"
-              >Número de identificación *</label
-            >
+            <label for="idNumber" class="block text-sm font-medium text-gray-700 mb-1.5">Número de identificación *</label>
             <input
               id="idNumber"
               v-model="claimantData.identificationNumber"
               type="text"
               required
-              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             />
           </div>
+
           <div>
-            <label for="email" class="block text-sm font-medium text-gray-700 mb-1.5"
-              >Correo electrónico *</label
-            >
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-1.5">Correo electrónico *</label>
             <input
               id="email"
               v-model="claimantData.email"
               type="email"
               required
-              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             />
           </div>
+        </div>
+
+        <!-- Segundo grid: 3 columnas en escritorio -->
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 mt-2">
           <div>
             <label for="phone" class="block text-sm font-medium text-gray-700 mb-1.5">Teléfono</label>
             <input
               id="phone"
               v-model="claimantData.phone"
               type="tel"
-              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             />
           </div>
+
           <div>
             <label for="city" class="block text-sm font-medium text-gray-700 mb-1.5">Ciudad *</label>
             <input
@@ -386,19 +387,18 @@
               v-model="claimantData.city"
               type="text"
               required
-              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             />
           </div>
-          <div class="sm:col-span-2">
-            <label for="address" class="block text-sm font-medium text-gray-700 mb-1.5"
-              >Dirección de notificación *</label
-            >
+
+          <div class="sm:col-span-2 lg:col-span-1">
+            <label for="address" class="block text-sm font-medium text-gray-700 mb-1.5">Dirección de notificación *</label>
             <input
               id="address"
               v-model="claimantData.address"
               type="text"
               required
-              class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-2.5"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             />
           </div>
         </div>
@@ -767,7 +767,7 @@ const generateAndPreview = () => {
     kwhUsage: bill.kwhUsage ?? undefined,
     previousReading: bill.previousReading ?? undefined,
     currentReading: bill.currentReading ?? undefined,
-    averageConsumption: bill.averageConsumption,
+  averageConsumption: bill.averageConsumption ?? undefined,
     currentDate: new Date().toISOString(),
     currentDateFormatted: new Date().toLocaleDateString('es-CO', {
       year: 'numeric',

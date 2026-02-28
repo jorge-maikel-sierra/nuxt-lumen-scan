@@ -65,6 +65,20 @@ export interface Bill {
   kwhUsage?: number | null
   previousReading?: number | null
   currentReading?: number | null
+  // Factor multiplicador usado en la lectura
+  multiplier?: number | null
+  // Promedio de consumo histórico (últimos 6 meses)
+  averageConsumption?: number | null
+  // Días de consumo en el periodo
+  consumptionDays?: number | null
+  // Tipo de energía (p.ej. 'Energía activa')
+  energyType?: string | null
+  // Número de medidor
+  meterNumber?: string | null
+  // Documentos vencidos (cantidad)
+  overdueDocuments?: number | null
+  // Documento del suscriptor (NIT o CC)
+  subscriberDocument?: string | null
 
   // Número de factura/documento
   invoiceNumber?: string
@@ -128,6 +142,14 @@ export interface BillFormData {
 
   // Consumo
   kwhUsage?: number | null
+  previousReading?: number | null
+  currentReading?: number | null
+  multiplier?: number | null
+  consumptionDays?: number | null
+  energyType?: string | null
+  meterNumber?: string | null
+  overdueDocuments?: number | null
+  subscriberDocument?: string | null
 
   // Número de factura
   invoiceNumber?: string

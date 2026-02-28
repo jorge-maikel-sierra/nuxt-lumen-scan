@@ -138,7 +138,7 @@
         </div>
 
         <!-- Operador de Red -->
-        <div class="sm:col-span-2">
+  <div class="sm:col-span-2 lg:col-span-1">
           <label for="serviceProvider" class="block text-sm font-medium text-gray-700">
             Operador de Red
           </label>
@@ -147,7 +147,7 @@
             v-model="formData.serviceProvider"
             type="text"
             placeholder="Ej: Air-e S.A.S. E.S.P."
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
           />
         </div>
 
@@ -159,7 +159,7 @@
             v-model="formData.providerNit"
             type="text"
             placeholder="Ej: 901.380.930-2"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
           />
         </div>
 
@@ -173,16 +173,16 @@
         </div>
 
         <!-- Titular de Pago -->
-        <div class="sm:col-span-2">
+  <div class="sm:col-span-2 lg:col-span-1">
           <label for="accountHolder" class="block text-sm font-medium text-gray-700">
-            Titular de Pago / Usuario
+            Nombre del titular
           </label>
           <input
             id="accountHolder"
             v-model="formData.accountHolder"
             type="text"
             placeholder="Nombre del titular"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
           />
         </div>
 
@@ -196,7 +196,7 @@
             v-model="formData.stratum"
             type="text"
             placeholder="Ej: Comercial, Estrato 3"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
           />
         </div>
 
@@ -211,7 +211,7 @@
             v-model="formData.niu"
             type="text"
             placeholder="Ej: 18604606"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
           />
         </div>
 
@@ -226,7 +226,7 @@
             v-model="formData.nic"
             type="text"
             placeholder="Ej: 6854207"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
           />
         </div>
 
@@ -239,21 +239,13 @@
             id="invoiceNumber"
             v-model="formData.invoiceNumber"
             type="text"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
           />
-        </div>
-
-        <!-- ═══════════════════════════════════════════════════════════════ -->
-        <!-- SECCIÓN: Direcciones -->
-        <!-- ═══════════════════════════════════════════════════════════════ -->
-        <div class="sm:col-span-2 lg:col-span-3 mt-4">
-          <h3 class="text-lg font-medium text-gray-900 border-b border-gray-200 pb-2 mb-4">
-            📍 Direcciones
-          </h3>
+          
         </div>
 
         <!-- Dirección de Suministro -->
-        <div class="sm:col-span-2 lg:col-span-2">
+  <div class="sm:col-span-2 lg:col-span-1">
           <label for="serviceAddress" class="block text-sm font-medium text-gray-700">
             Dirección de Suministro
           </label>
@@ -262,21 +254,7 @@
             v-model="formData.serviceAddress"
             type="text"
             placeholder="Dirección donde se presta el servicio"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-          />
-        </div>
-
-        <!-- Dirección de Correspondencia -->
-        <div class="lg:col-span-1">
-          <label for="mailingAddress" class="block text-sm font-medium text-gray-700">
-            Dirección de Correspondencia
-          </label>
-          <input
-            id="mailingAddress"
-            v-model="formData.mailingAddress"
-            type="text"
-            placeholder="Dirección para envío de facturas"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+            class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
           />
         </div>
 
@@ -289,57 +267,50 @@
           </h3>
         </div>
 
-        <!-- Fecha de Emisión -->
-        <div>
-          <label for="issueDate" class="block text-sm font-medium text-gray-700">
-            Fecha de Emisión
-          </label>
-          <input
-            id="issueDate"
-            v-model="formData.issueDate"
-            type="date"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-          />
-        </div>
+        <!-- Grid anidado: 4 campos en una fila en escritorio -->
+        <div class="sm:col-span-2 lg:col-span-3">
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label for="issueDate" class="block text-sm font-medium text-gray-700">Fecha de Emisión</label>
+              <input
+                id="issueDate"
+                v-model="formData.issueDate"
+                type="date"
+                class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
+              />
+            </div>
 
-        <!-- Fecha Oportuna de Pago -->
-        <div>
-          <label for="dueDate" class="block text-sm font-medium text-gray-700">
-            Fecha Oportuna de Pago
-          </label>
-          <input
-            id="dueDate"
-            v-model="formData.dueDate"
-            type="date"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-          />
-        </div>
+            <div>
+              <label for="dueDate" class="block text-sm font-medium text-gray-700">Fecha Oportuna de Pago</label>
+              <input
+                id="dueDate"
+                v-model="formData.dueDate"
+                type="date"
+                class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
+              />
+            </div>
 
-        <!-- Suspensión a partir de -->
-        <div>
-          <label for="suspensionDate" class="block text-sm font-medium text-gray-700">
-            Suspensión a partir de
-          </label>
-          <input
-            id="suspensionDate"
-            v-model="formData.suspensionDate"
-            type="date"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-          />
-        </div>
+            <div>
+              <label for="suspensionDate" class="block text-sm font-medium text-gray-700">Suspensión a partir de</label>
+              <input
+                id="suspensionDate"
+                v-model="formData.suspensionDate"
+                type="date"
+                class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
+              />
+            </div>
 
-        <!-- Periodo de Consumo -->
-        <div>
-          <label for="billingPeriod" class="block text-sm font-medium text-gray-700">
-            Periodo de Consumo
-          </label>
-          <input
-            id="billingPeriod"
-            v-model="formData.billingPeriod"
-            type="text"
-            placeholder="Ej: Sep.-25"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-          />
+            <div>
+              <label for="billingPeriod" class="block text-sm font-medium text-gray-700">Periodo de Consumo</label>
+              <input
+                id="billingPeriod"
+                v-model="formData.billingPeriod"
+                type="text"
+                placeholder="Ej: Sep.-25"
+                class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
+              />
+            </div>
+          </div>
         </div>
 
         <!-- ═══════════════════════════════════════════════════════════════ -->
@@ -351,111 +322,96 @@
           </h3>
         </div>
 
-        <!-- Consumo del Mes (kWh) -->
-        <div>
-          <label for="kwhUsage" class="block text-sm font-medium text-gray-700">
-            Consumo del Mes (kWh)
-          </label>
-          <input
-            id="kwhUsage"
-            v-model="formattedKwhUsage"
-            type="text"
-            inputmode="numeric"
-            placeholder="Ej: 445"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-          />
-        </div>
+        <!-- Grid anidado: en lg mostrar 4 columnas en la primera fila y 3 en la segunda -->
+        <div class="sm:col-span-2 lg:col-span-3">
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <!-- Primera fila (4 elementos) -->
+            <div>
+              <label for="kwhUsage" class="block text-sm font-medium text-gray-700">Consumo del Mes (kWh)</label>
+              <input
+                id="kwhUsage"
+                v-model="formattedKwhUsage"
+                type="text"
+                inputmode="numeric"
+                placeholder="Ej: 445"
+                class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
+              />
+            </div>
 
-        <!-- Energía Mes -->
-        <div>
-          <label for="energyCharge" class="block text-sm font-medium text-gray-700">
-            Energía Mes ($)
-          </label>
-          <input
-            id="energyCharge"
-            v-model="formattedEnergyCharge"
-            type="text"
-            inputmode="numeric"
-            placeholder="Ej: 472.931"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-          />
-        </div>
+            <div>
+              <label for="energyCharge" class="block text-sm font-medium text-gray-700">Energía Mes ($)</label>
+              <input
+                id="energyCharge"
+                v-model="formattedEnergyCharge"
+                type="text"
+                inputmode="numeric"
+                placeholder="Ej: 472.931"
+                class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
+              />
+            </div>
 
-        <!-- Otros Servicios (Aseo) -->
-        <div>
-          <label for="cleaningService" class="block text-sm font-medium text-gray-700">
-            Otros Servicios (Aseo) ($)
-          </label>
-          <input
-            id="cleaningService"
-            v-model="formattedCleaningService"
-            type="text"
-            inputmode="numeric"
-            placeholder="Ej: 175.991"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-          />
-        </div>
+            <div>
+              <label for="cleaningService" class="block text-sm font-medium text-gray-700">Otros Servicios (Aseo) ($)</label>
+              <input
+                id="cleaningService"
+                v-model="formattedCleaningService"
+                type="text"
+                inputmode="numeric"
+                placeholder="Ej: 175.991"
+                class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
+              />
+            </div>
 
-        <!-- Impuesto Alumbrado Público -->
-        <div>
-          <label for="publicLighting" class="block text-sm font-medium text-gray-700">
-            Alumbrado Público ($)
-          </label>
-          <input
-            id="publicLighting"
-            v-model="formattedPublicLighting"
-            type="text"
-            inputmode="numeric"
-            placeholder="Ej: 723.620"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-          />
-        </div>
+            <div>
+              <label for="publicLighting" class="block text-sm font-medium text-gray-700">Alumbrado Público ($)</label>
+              <input
+                id="publicLighting"
+                v-model="formattedPublicLighting"
+                type="text"
+                inputmode="numeric"
+                placeholder="Ej: 723.620"
+                class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
+              />
+            </div>
 
-        <!-- Tasa de Seguridad -->
-        <div>
-          <label for="securityFee" class="block text-sm font-medium text-gray-700">
-            Tasa de Seguridad ($)
-          </label>
-          <input
-            id="securityFee"
-            v-model="formattedSecurityFee"
-            type="text"
-            inputmode="numeric"
-            placeholder="Ej: 0"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-          />
-        </div>
+            <!-- Segunda fila (3 elementos) -->
+            <div class="lg:col-span-1">
+              <label for="securityFee" class="block text-sm font-medium text-gray-700">Tasa de Seguridad ($)</label>
+              <input
+                id="securityFee"
+                v-model="formattedSecurityFee"
+                type="text"
+                inputmode="numeric"
+                placeholder="Ej: 0"
+                class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
+              />
+            </div>
 
-        <!-- TOTAL A PAGAR -->
-        <div class="sm:col-span-2 lg:col-span-1">
-          <label for="totalAmount" class="block text-sm font-medium text-gray-700">
-            TOTAL A PAGAR ($)
-            <span class="text-red-500">*</span>
-          </label>
-          <input
-            id="totalAmount"
-            v-model="formattedTotalAmount"
-            type="text"
-            inputmode="numeric"
-            required
-            placeholder="Ej: 723.620"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm font-bold text-lg"
-          />
-        </div>
+            <div class="lg:col-span-1">
+              <label for="totalAmount" class="block text-sm font-medium text-gray-700">TOTAL A PAGAR ($) <span class="text-red-500">*</span></label>
+              <input
+                id="totalAmount"
+                v-model="formattedTotalAmount"
+                type="text"
+                inputmode="numeric"
+                required
+                placeholder="Ej: 723.620"
+                class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
+              />
+            </div>
 
-        <!-- Total Mes (sin tasa) -->
-        <div class="sm:col-span-2 lg:col-span-1">
-          <label for="monthlyTotal" class="block text-sm font-medium text-gray-700">
-            Total Mes ($)
-          </label>
-          <input
-            id="monthlyTotal"
-            v-model="formattedMonthlyTotal"
-            type="text"
-            inputmode="numeric"
-            placeholder="Ej: 279.530"
-            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-          />
+            <div class="lg:col-span-1">
+              <label for="monthlyTotal" class="block text-sm font-medium text-gray-700">Total Mes ($)</label>
+              <input
+                id="monthlyTotal"
+                v-model="formattedMonthlyTotal"
+                type="text"
+                inputmode="numeric"
+                placeholder="Ej: 279.530"
+                class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
+              />
+            </div>
+          </div>
         </div>
       </div>
 

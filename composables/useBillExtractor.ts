@@ -138,9 +138,10 @@ export function useBillExtractor() {
     // Normalizar texto OCR antes de procesar
     const normalizedText = normalizeOCRText(fullText)
 
-    const data: ExtractedBillData = { confidence: 0 }
-    let fieldsExtracted = 0
-    const totalFields = 19 // Número total de campos que intentamos extraer (agregado monthlyTotal)
+  const data: ExtractedBillData = { confidence: 0 }
+  let fieldsExtracted = 0
+  // Actualizado: incluimos campos técnicos y documento del suscriptor
+  const totalFields = 28 // Número total de campos que intentamos extraer (extendido)
 
     // ═══════════════════════════════════════════════════════════════
     // EMPRESA DE SERVICIOS
@@ -589,6 +590,85 @@ export function useBillExtractor() {
           value = value.replace('.', '').replace(',', '.')
         }
         data.kwhUsage = parseFloat(value)
+        fieldsExtracted++
+        break
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // LECTURAS Y DATOS TÉCNICOS (Lectura actual, anterior, factor, medidor, etc.)
+    // ═══════════════════════════════════════════════════════════════
+
+    // Lectura anterior
+    const prevReadingMatch = normalizedText.match(/Lectura\s*anterior[:\s]*\n?\s*([\d.,]+)/i)
+    if (prevReadingMatch && prevReadingMatch[1]) {
+      data.previousReading = parseFloat(prevReadingMatch[1].replace(/\./g, '').replace(/,/g, '.'))
+      fieldsExtracted++
+    }
+
+    // Lectura actual
+    const currReadingMatch = normalizedText.match(/Lectura\s*actual[:\s]*\n?\s*([\d.,]+)/i)
+    if (currReadingMatch && currReadingMatch[1]) {
+      data.currentReading = parseFloat(currReadingMatch[1].replace(/\./g, '').replace(/,/g, '.'))
+      fieldsExtracted++
+    }
+
+    // Factor multiplicador
+    const multiplierMatch = normalizedText.match(/Factor\s*multiplicador[:\s]*\n?\s*([\d.,]+)/i)
+    if (multiplierMatch && multiplierMatch[1]) {
+      data.multiplier = parseFloat(multiplierMatch[1].replace(/\./g, '').replace(/,/g, '.'))
+      fieldsExtracted++
+    }
+
+    // Promedio últimos 6 meses (en kWh)
+    const avg6mMatch = normalizedText.match(/Promedio\s+\u00faltimos?\s*6\s*meses[:\s]*\n?\s*([\d.,]+)\s*kWh?/i)
+    if (avg6mMatch && avg6mMatch[1]) {
+      data.averageConsumption = parseFloat(avg6mMatch[1].replace(/\./g, '').replace(/,/g, '.'))
+      fieldsExtracted++
+    }
+
+    // Días de consumo
+    const daysMatch = normalizedText.match(/D[ií]as?\s+de\s+consumo[:\s]*\n?\s*(\d+)/i)
+    if (daysMatch && daysMatch[1]) {
+      data.consumptionDays = parseInt(daysMatch[1], 10)
+      fieldsExtracted++
+    }
+
+    // Tipo de energía
+    const energyTypeMatch = normalizedText.match(/Tipo\s+de\s+energ[ií]a[:\s]*([A-Za-z0-9\s]+)/i)
+    if (energyTypeMatch && energyTypeMatch[1]) {
+      data.energyType = cleanText(energyTypeMatch[1])
+      fieldsExtracted++
+    }
+
+    // Número de medidor
+    const meterMatch = normalizedText.match(/N[\u00fam]mero\s+de\s+medidor[:\s]*\n?\s*([\d-]+)/i)
+    if (meterMatch && meterMatch[1]) {
+      data.meterNumber = meterMatch[1].replace(/\s+/g, '')
+      fieldsExtracted++
+    }
+
+    // Documentos vencidos
+    const overdueMatch = normalizedText.match(/Documentos?\s+vencidos[:\s]*\n?\s*([\d,]+)/i)
+    if (overdueMatch && overdueMatch[1]) {
+      data.overdueDocuments = parseInt(overdueMatch[1].replace(/[,.]/g, ''), 10)
+      fieldsExtracted++
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // DOCUMENTO DEL SUSCRIPTOR (NIT / CC)
+    // Buscar cerca del bloque del suscriptor o del titular de pago
+    // ═══════════════════════════════════════════════════════════════
+    const subscriberDocPatterns = [
+      /Usuario o suscriptor[\s\S]{0,80}NIT[:\s]*([\d.-]+)/i,
+      /Titular de Pago[\s\S]{0,80}NIT[:\s]*([\d.-]+)/i,
+      /C\.?C[:\s]*([\d.-]+)/i,
+      /C[ée]dula[:\s]*([\d.-]+)/i
+    ]
+    for (const pattern of subscriberDocPatterns) {
+      const match = normalizedText.match(pattern)
+      if (match && match[1]) {
+        data.subscriberDocument = match[1].replace(/\s+/g, '')
         fieldsExtracted++
         break
       }
