@@ -51,42 +51,96 @@
             </NuxtLink>
 
             <!-- Divisor Pro -->
-            <div class="pt-3 pb-1 px-4">
+            <div v-if="!subscriptionStore.isPremium" class="pt-3 pb-1 px-4">
               <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Plan Pro</p>
             </div>
 
-            <!-- Ítems bloqueados (Pro) -->
-            <div
-              v-for="item in navigationItems.filter(i => !i.free)"
-              :key="item.name"
-              class="flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium text-gray-300 cursor-not-allowed select-none"
-              :title="`${item.name} — disponible en Plan Pro`"
-            >
-              <div class="flex items-center">
-                <component :is="item.icon" class="mr-3 h-5 w-5 shrink-0 text-gray-300" />
+            <!-- Ítems Pro: desbloqueados si Premium, bloqueados si Free -->
+            <template v-if="subscriptionStore.isPremium">
+              <!-- Premium: los ítems Pro se muestran como links normales navegables -->
+              <NuxtLink
+                v-for="item in navigationItems.filter(i => !i.free)"
+                :key="item.name"
+                :to="item.to"
+                class="flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors"
+                :class="
+                  isActive(item.to)
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                "
+                @click="$emit('navigate')"
+              >
+                <component
+                  :is="item.icon"
+                  class="mr-3 h-5 w-5 shrink-0"
+                  :class="isActive(item.to) ? 'text-blue-600' : 'text-gray-400'"
+                />
                 {{ item.name }}
+              </NuxtLink>
+            </template>
+            <template v-else>
+              <!-- Free: ítems bloqueados con candado -->
+              <div
+                v-for="item in navigationItems.filter(i => !i.free)"
+                :key="item.name"
+                class="flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium text-gray-300 cursor-not-allowed select-none"
+                :title="`${item.name} — disponible en Plan Pro`"
+              >
+                <div class="flex items-center">
+                  <component :is="item.icon" class="mr-3 h-5 w-5 shrink-0 text-gray-300" />
+                  {{ item.name }}
+                </div>
+                <svg
+                  class="w-3.5 h-3.5 shrink-0 text-gray-300"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
               </div>
-              <svg class="w-3.5 h-3.5 shrink-0 text-gray-300" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
-              </svg>
-            </div>
+            </template>
           </ClientOnly>
         </nav>
 
         <!-- Footer del sidebar -->
         <div class="p-4 border-t border-gray-200 space-y-2">
           <ClientOnly>
-            <!-- Banner de upgrade para usuarios del plan free -->
+            <!-- Banner de upgrade: solo visible para usuarios Free -->
             <NuxtLink
+              v-if="!subscriptionStore.isPremium"
               to="/pricing"
               class="flex items-center gap-3 px-3 py-3 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-medium hover:from-blue-700 hover:to-indigo-700 transition-all"
               @click="$emit('navigate')"
             >
               <svg class="w-5 h-5 shrink-0 text-amber-300" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                <path
+                  d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"
+                />
               </svg>
               <span>Actualizar a Premium</span>
             </NuxtLink>
+            <!-- Badge Premium: visible cuando ya es Premium -->
+            <div
+              v-else
+              class="flex items-center gap-3 px-3 py-3 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-sm font-medium"
+            >
+              <svg
+                class="w-5 h-5 shrink-0 text-emerald-200"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+              <span>Plan Premium ✨</span>
+            </div>
           </ClientOnly>
           <div class="text-xs text-gray-500 text-center pt-1">
             <p>Lumen Scan v1.0.0</p>
@@ -108,6 +162,9 @@
 import { h } from 'vue'
 import { useRoute } from 'vue-router'
 import type { Component } from 'vue'
+
+// @ts-ignore - auto-import de Nuxt
+const subscriptionStore = useSubscriptionStore()
 
 interface NavigationItem {
   name: string

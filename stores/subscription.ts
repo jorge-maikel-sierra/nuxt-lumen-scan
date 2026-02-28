@@ -29,8 +29,7 @@ export const useSubscriptionStore = defineStore('subscription', {
 
     isFree: (state): boolean => state.plan === 'free',
 
-    isAtLimit: (state): boolean =>
-      state.plan === 'free' && state.documentsUsed >= state.limit,
+    isAtLimit: (state): boolean => state.plan === 'free' && state.documentsUsed >= state.limit,
 
     remainingDocuments: (state): number =>
       state.plan === 'premium' ? Infinity : Math.max(0, state.limit - state.documentsUsed)
@@ -52,13 +51,32 @@ export const useSubscriptionStore = defineStore('subscription', {
 
         const raw = response.data?.data || response.data
 
+        // Debug: ver exactamente qué llega del backend
+        console.log('[SubscriptionStore] raw response:', JSON.stringify(raw, null, 2))
+
         // El backend devuelve { plan: { name, ... }, status, currentPeriodEnd, usage: { usedThisMonth, limit } }
-        this.plan = raw.plan?.name ?? raw.plan ?? 'free'
+        // o puede devolver { plan: 'premium', status: 'active', ... }
+        const planValue =
+          typeof raw.plan === 'object' && raw.plan !== null
+            ? (raw.plan.name ?? raw.plan.slug ?? 'free')
+            : (raw.plan ?? 'free')
+
+        this.plan = planValue as SubscriptionPlan
         this.status = raw.status ?? 'active'
         this.currentPeriodEnd = raw.currentPeriodEnd ?? raw.current_period_end ?? null
-        this.documentsUsed = raw.usage?.usedThisMonth ?? raw.documentsUsed ?? raw.documents_used ?? 0
+        this.documentsUsed =
+          raw.usage?.usedThisMonth ?? raw.documentsUsed ?? raw.documents_used ?? 0
         this.limit = raw.usage?.limit ?? raw.limit ?? 1
         this.loaded = true
+
+        console.log(
+          '[SubscriptionStore] parsed → plan:',
+          this.plan,
+          'status:',
+          this.status,
+          'isPremium:',
+          this.isPremium
+        )
       } catch (error) {
         // Si falla, asumir plan free para no bloquear la UI
         console.warn('No se pudo obtener estado de suscripción:', error)
