@@ -1,12 +1,16 @@
 <template>
   <div>
     <!-- Banner plan FREE al límite -->
-    <div v-if="subscriptionStore.isAtLimit" class="mb-6 p-5 bg-amber-50 border border-amber-300 rounded-xl flex items-start gap-4">
+    <div
+      v-if="subscriptionStore.isAtLimit"
+      class="mb-6 p-5 bg-amber-50 border border-amber-300 rounded-xl flex items-start gap-4"
+    >
       <span class="text-2xl shrink-0">⚠️</span>
       <div class="flex-1">
         <p class="font-semibold text-amber-900">Límite del plan gratuito alcanzado</p>
         <p class="text-sm text-amber-700 mt-1">
-          Has generado {{ subscriptionStore.documentsUsed }}/{{ subscriptionStore.limit }} documento de tu plan FREE. Actualiza a Premium para generar documentos legales sin límite.
+          Has generado {{ subscriptionStore.documentsUsed }}/{{ subscriptionStore.limit }} documento
+          de tu plan FREE. Actualiza a Premium para generar documentos legales sin límite.
         </p>
       </div>
       <NuxtLink
@@ -24,9 +28,15 @@
           <!-- Paso 1: Subir factura (completado) -->
           <li class="flex items-center flex-1">
             <div class="flex flex-col items-center">
-              <span class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ring-2 bg-green-500 ring-green-500 text-white">
+              <span
+                class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ring-2 bg-green-500 ring-green-500 text-white"
+              >
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  <path
+                    fill-rule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
               </span>
               <span class="mt-1 text-xs text-center text-green-600 font-medium">Subir factura</span>
@@ -38,30 +48,67 @@
             <div class="flex flex-col items-center">
               <span
                 class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ring-2"
-                :class="step >= 3 ? 'bg-green-500 ring-green-500 text-white' : step === 2 ? 'bg-blue-600 ring-blue-600 text-white' : 'bg-white ring-gray-300 text-gray-400'"
+                :class="
+                  step >= 3
+                    ? 'bg-green-500 ring-green-500 text-white'
+                    : step === 2
+                      ? 'bg-blue-600 ring-blue-600 text-white'
+                      : 'bg-white ring-gray-300 text-gray-400'
+                "
               >
                 <svg v-if="step >= 3" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  <path
+                    fill-rule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
                 <span v-else>2</span>
               </span>
-              <span class="mt-1 text-xs text-center" :class="step === 2 ? 'text-blue-600 font-medium' : step >= 3 ? 'text-green-600 font-medium' : 'text-gray-400'">Revisar información</span>
+              <span
+                class="mt-1 text-xs text-center"
+                :class="
+                  step === 2
+                    ? 'text-blue-600 font-medium'
+                    : step >= 3
+                      ? 'text-green-600 font-medium'
+                      : 'text-gray-400'
+                "
+                >Revisar información</span
+              >
             </div>
-            <div class="flex-1 h-0.5 mx-2 mb-4" :class="step >= 3 ? 'bg-green-400' : 'bg-gray-200'" />
+            <div
+              class="flex-1 h-0.5 mx-2 mb-4"
+              :class="step >= 3 ? 'bg-green-400' : 'bg-gray-200'"
+            />
           </li>
           <!-- Paso 3: Descargar documento -->
           <li class="flex items-center">
             <div class="flex flex-col items-center">
               <span
                 class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ring-2"
-                :class="step >= 4 ? 'bg-green-500 ring-green-500 text-white' : step === 3 || step === 4 ? 'bg-blue-600 ring-blue-600 text-white' : 'bg-white ring-gray-300 text-gray-400'"
+                :class="
+                  step >= 4
+                    ? 'bg-green-500 ring-green-500 text-white'
+                    : step === 3 || step === 4
+                      ? 'bg-blue-600 ring-blue-600 text-white'
+                      : 'bg-white ring-gray-300 text-gray-400'
+                "
               >
                 <svg v-if="step > 4" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  <path
+                    fill-rule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
                 <span v-else>3</span>
               </span>
-              <span class="mt-1 text-xs text-center" :class="step === 3 || step === 4 ? 'text-blue-600 font-medium' : 'text-gray-400'">Descargar documento</span>
+              <span
+                class="mt-1 text-xs text-center"
+                :class="step === 3 || step === 4 ? 'text-blue-600 font-medium' : 'text-gray-400'"
+                >Descargar documento</span
+              >
             </div>
           </li>
         </ol>
@@ -136,46 +183,96 @@
               >Tipo de documento legal</label
             >
             <div class="grid gap-4 sm:grid-cols-2">
-              <!-- Derecho de Petición (plan free, seleccionado y bloqueado) -->
+              <!-- Derecho de Petición (siempre disponible) -->
               <label
-                class="flex items-start p-4 rounded-lg border border-orange-300 bg-orange-50 cursor-default"
+                class="flex items-start p-4 rounded-lg border cursor-pointer transition-colors"
+                :class="
+                  form.documentType === 'PETICION_INICIAL'
+                    ? 'border-orange-300 bg-orange-50'
+                    : 'border-gray-200 bg-white hover:bg-gray-50'
+                "
               >
                 <input
                   v-model="form.documentType"
                   type="radio"
                   value="PETICION_INICIAL"
-                  disabled
                   class="mt-0.5 h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300"
                 />
                 <div class="ml-3 flex-1">
                   <div class="flex items-center gap-2 mb-1">
                     <p class="text-sm font-medium text-gray-900">Derecho de Petición</p>
-                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-green-100 text-green-700">Gratis</span>
+                    <span
+                      class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-green-100 text-green-700"
+                      >Gratis</span
+                    >
                   </div>
-                  <p class="text-xs text-gray-500">Solicitud formal a la empresa (Art. 152-153, Ley 142/94). Primer paso recomendado.</p>
+                  <p class="text-xs text-gray-500">
+                    Solicitud formal a la empresa (Art. 152-153, Ley 142/94). Primer paso
+                    recomendado.
+                  </p>
                 </div>
               </label>
-              <!-- Opciones Pro (bloqueadas) -->
+              <!-- Opciones Pro: desbloqueadas si Premium, bloqueadas si Free -->
               <label
-                v-for="(label, type) in Object.fromEntries(Object.entries(documentTypes).filter(([k]) => k !== 'PETICION_INICIAL'))"
+                v-for="(label, type) in Object.fromEntries(
+                  Object.entries(documentTypes).filter(([k]) => k !== 'PETICION_INICIAL')
+                )"
                 :key="type"
-                class="relative flex items-start p-4 rounded-lg border border-gray-200 bg-gray-50 cursor-not-allowed opacity-60"
+                class="relative flex items-start p-4 rounded-lg border transition-colors"
+                :class="
+                  subscriptionStore.isPremium
+                    ? form.documentType === type
+                      ? 'border-blue-400 bg-blue-50 cursor-pointer'
+                      : 'border-gray-200 bg-white hover:bg-gray-50 cursor-pointer'
+                    : 'border-gray-200 bg-gray-50 cursor-not-allowed opacity-60'
+                "
               >
                 <input
+                  v-model="form.documentType"
                   type="radio"
                   :value="type"
-                  disabled
-                  class="mt-0.5 h-4 w-4 text-gray-300 border-gray-300"
+                  :disabled="!subscriptionStore.isPremium"
+                  class="mt-0.5 h-4 w-4 border-gray-300"
+                  :class="subscriptionStore.isPremium ? 'text-blue-600' : 'text-gray-300'"
                 />
                 <div class="ml-3 flex-1">
                   <div class="flex items-center gap-2 mb-1">
-                    <p class="text-sm font-medium text-gray-500">{{ label.title }}</p>
-                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-gray-200 text-gray-500">Pro</span>
+                    <p
+                      class="text-sm font-medium"
+                      :class="subscriptionStore.isPremium ? 'text-gray-900' : 'text-gray-500'"
+                    >
+                      {{ label.title }}
+                    </p>
+                    <span
+                      v-if="!subscriptionStore.isPremium"
+                      class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-gray-200 text-gray-500"
+                      >Pro</span
+                    >
+                    <span
+                      v-else
+                      class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700"
+                      >Premium</span
+                    >
                   </div>
-                  <p class="text-xs text-gray-400">{{ label.description }}</p>
+                  <p
+                    class="text-xs"
+                    :class="subscriptionStore.isPremium ? 'text-gray-500' : 'text-gray-400'"
+                  >
+                    {{ label.description }}
+                  </p>
                 </div>
-                <svg class="absolute top-3 right-3 w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+                <!-- Candado solo si no es Premium -->
+                <svg
+                  v-if="!subscriptionStore.isPremium"
+                  class="absolute top-3 right-3 w-4 h-4 text-gray-400"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
               </label>
             </div>
@@ -260,7 +357,10 @@
             />
             <!-- Mostrar el valor formateado como ayuda (fallback a total de factura) -->
             <p class="mt-2 text-xs text-gray-500">
-              Valor mostrado: <span class="font-medium">{{ claimedAmountDisplay || formatCurrency(selectedBill?.totalAmount) }}</span>
+              Valor mostrado:
+              <span class="font-medium">{{
+                claimedAmountDisplay || formatCurrency(selectedBill?.totalAmount)
+              }}</span>
             </p>
             <p class="mt-2 text-xs text-gray-500">
               Use el
@@ -301,10 +401,7 @@
         </p>
 
         <!-- Banner: datos faltantes para mejorar aprobación MP -->
-        <div
-          v-if="missingPayerData"
-          class="mb-6 p-4 rounded-lg bg-blue-50 border border-blue-200"
-        >
+        <div v-if="missingPayerData" class="mb-6 p-4 rounded-lg bg-blue-50 border border-blue-200">
           <div class="flex items-start gap-3">
             <span class="text-lg">ℹ️</span>
             <div class="flex-1">
@@ -321,7 +418,9 @@
         <!-- Primer grid: 4 columnas en escritorio -->
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1.5">Nombre completo *</label>
+            <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1.5"
+              >Nombre completo *</label
+            >
             <input
               id="fullName"
               v-model="claimantData.fullName"
@@ -332,7 +431,9 @@
           </div>
 
           <div>
-            <label for="idType" class="block text-sm font-medium text-gray-700 mb-1.5">Tipo de documento</label>
+            <label for="idType" class="block text-sm font-medium text-gray-700 mb-1.5"
+              >Tipo de documento</label
+            >
             <select
               id="idType"
               v-model="claimantData.identificationType"
@@ -346,7 +447,9 @@
           </div>
 
           <div>
-            <label for="idNumber" class="block text-sm font-medium text-gray-700 mb-1.5">Número de identificación *</label>
+            <label for="idNumber" class="block text-sm font-medium text-gray-700 mb-1.5"
+              >Número de identificación *</label
+            >
             <input
               id="idNumber"
               v-model="claimantData.identificationNumber"
@@ -357,7 +460,9 @@
           </div>
 
           <div>
-            <label for="email" class="block text-sm font-medium text-gray-700 mb-1.5">Correo electrónico *</label>
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-1.5"
+              >Correo electrónico *</label
+            >
             <input
               id="email"
               v-model="claimantData.email"
@@ -371,7 +476,9 @@
         <!-- Segundo grid: 3 columnas en escritorio -->
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 mt-2">
           <div>
-            <label for="phone" class="block text-sm font-medium text-gray-700 mb-1.5">Teléfono</label>
+            <label for="phone" class="block text-sm font-medium text-gray-700 mb-1.5"
+              >Teléfono</label
+            >
             <input
               id="phone"
               v-model="claimantData.phone"
@@ -381,7 +488,9 @@
           </div>
 
           <div>
-            <label for="city" class="block text-sm font-medium text-gray-700 mb-1.5">Ciudad *</label>
+            <label for="city" class="block text-sm font-medium text-gray-700 mb-1.5"
+              >Ciudad *</label
+            >
             <input
               id="city"
               v-model="claimantData.city"
@@ -392,7 +501,9 @@
           </div>
 
           <div class="sm:col-span-2 lg:col-span-1">
-            <label for="address" class="block text-sm font-medium text-gray-700 mb-1.5">Dirección de notificación *</label>
+            <label for="address" class="block text-sm font-medium text-gray-700 mb-1.5"
+              >Dirección de notificación *</label
+            >
             <input
               id="address"
               v-model="claimantData.address"
@@ -465,17 +576,25 @@
         </div>
       </div>
 
-      <p v-if="saveError && !planLimitReached" class="text-sm text-red-600 text-right">{{ saveError }}</p>
+      <p v-if="saveError && !planLimitReached" class="text-sm text-red-600 text-right">
+        {{ saveError }}
+      </p>
 
       <!-- Banner de límite alcanzado con descarga local -->
-      <div v-if="planLimitReached" class="p-5 bg-amber-50 border border-amber-300 rounded-xl space-y-4">
+      <div
+        v-if="planLimitReached"
+        class="p-5 bg-amber-50 border border-amber-300 rounded-xl space-y-4"
+      >
         <div class="flex items-start gap-3">
           <span class="text-2xl shrink-0">⚠️</span>
           <div class="flex-1">
             <p class="font-semibold text-amber-900">Límite del plan gratuito alcanzado</p>
             <p class="text-sm text-amber-700 mt-1">
-              Has usado {{ planLimitUsed }}/{{ planLimitMax }} documento{{ planLimitMax > 1 ? 's' : '' }} de tu plan FREE.
-              Tu documento fue generado correctamente, pero no se guardó en el servidor.
+              Has usado {{ planLimitUsed }}/{{ planLimitMax }} documento{{
+                planLimitMax > 1 ? 's' : ''
+              }}
+              de tu plan FREE. Tu documento fue generado correctamente, pero no se guardó en el
+              servidor.
             </p>
           </div>
         </div>
@@ -653,13 +772,16 @@ const formatClaimedOnBlur = () => {
 // Mantener sincronización si el valor numérico cambia desde código (ej. carga desde store o query)
 watch(
   () => form.claimedAmount,
-  (val) => {
+  val => {
     claimedAmountDisplay.value = val ? formatCurrency(val) : ''
   }
 )
 
 // Cargar factura si viene en query params O desde datos OCR del store
-onMounted(() => {
+onMounted(async () => {
+  // Refrescar estado de suscripción para desbloquear opciones Pro si aplica
+  await subscriptionStore.fetchSubscription()
+
   // 1️⃣ Intentar autocompletar desde datos OCR guardados en store (flujo principal)
   const ocrInvoice = claimsStore.ocrInvoice
   if (ocrInvoice) {
@@ -683,7 +805,7 @@ onMounted(() => {
       kwhUsage: ocrInvoice.kwhUsage ?? undefined,
       previousReading: ocrInvoice.previousReading ?? undefined,
       currentReading: ocrInvoice.currentReading ?? undefined,
-      averageConsumption: ocrInvoice.averageConsumption ?? undefined,
+      averageConsumption: ocrInvoice.averageConsumption ?? undefined
     } as Bill
 
     // Auto-detectar motivo y monto
@@ -800,7 +922,7 @@ const generateAndPreview = () => {
     kwhUsage: bill.kwhUsage ?? undefined,
     previousReading: bill.previousReading ?? undefined,
     currentReading: bill.currentReading ?? undefined,
-  averageConsumption: bill.averageConsumption ?? undefined,
+    averageConsumption: bill.averageConsumption ?? undefined,
     currentDate: new Date().toISOString(),
     currentDateFormatted: new Date().toLocaleDateString('es-CO', {
       year: 'numeric',
@@ -931,8 +1053,7 @@ const saveClaim = async (status: 'BORRADOR' | 'GENERADO') => {
     const claim: Claim = response.data?.data || response.data
 
     // Intentar descargar PDF automáticamente si el backend devuelve URL o blob
-    const pdfUrl: string | null =
-      response.data?.pdfUrl || response.data?.data?.pdfUrl || null
+    const pdfUrl: string | null = response.data?.pdfUrl || response.data?.data?.pdfUrl || null
 
     if (pdfUrl) {
       // Abrir descarga automática
@@ -957,7 +1078,8 @@ const saveClaim = async (status: 'BORRADOR' | 'GENERADO') => {
       // Pero también puede ser útil que el backend incluya un flag en la respuesta
       // indicando que tras la descarga debe redirigirse. Si deseas soportarlo,
       // busca response.data.redirectAfterDownload === true.
-      const shouldRedirectAfterDownload = (response.data && (response.data.redirectAfterDownload === true)) || false
+      const shouldRedirectAfterDownload =
+        (response.data && response.data.redirectAfterDownload === true) || false
       if (shouldRedirectAfterDownload) {
         try {
           sessionStorage.setItem('redirect_after_download', 'pricing_limit')
@@ -994,18 +1116,30 @@ const saveClaim = async (status: 'BORRADOR' | 'GENERADO') => {
       // Caso 1: PLAN_LIMIT_EXCEEDED sin datos de claim → activar descarga local
       if (code === 'PLAN_LIMIT_EXCEEDED' || (!respData?.['data'] && !respData?.['pdfUrl'])) {
         // Extraer used/limit del payload del servidor para mostrar info precisa
-        planLimitUsed.value = typeof respData?.['used'] === 'number' ? respData['used'] as number : subscriptionStore.documentsUsed
-        planLimitMax.value = typeof respData?.['limit'] === 'number' ? respData['limit'] as number : subscriptionStore.limit
+        planLimitUsed.value =
+          typeof respData?.['used'] === 'number'
+            ? (respData['used'] as number)
+            : subscriptionStore.documentsUsed
+        planLimitMax.value =
+          typeof respData?.['limit'] === 'number'
+            ? (respData['limit'] as number)
+            : subscriptionStore.limit
         planLimitReached.value = true
         // No asignar saveError para que el banner sea la UI principal
         return
       }
 
       // Caso 2: 403 con datos parciales (claim o pdfUrl) → navegar al detalle
-      if (respData && (Object.prototype.hasOwnProperty.call(respData, 'data') || Object.prototype.hasOwnProperty.call(respData, 'pdfUrl'))) {
+      if (
+        respData &&
+        (Object.prototype.hasOwnProperty.call(respData, 'data') ||
+          Object.prototype.hasOwnProperty.call(respData, 'pdfUrl'))
+      ) {
         console.warn('Servidor devolvió 403 con payload parcial, navegando al detalle', respData)
 
-        const claimObj = Object.prototype.hasOwnProperty.call(respData, 'data') ? respData['data'] : respData
+        const claimObj = Object.prototype.hasOwnProperty.call(respData, 'data')
+          ? respData['data']
+          : respData
 
         const shouldRedirectAfterDownload = Boolean(respData['redirectAfterDownload'])
         if (shouldRedirectAfterDownload) {
@@ -1035,7 +1169,9 @@ const saveClaim = async (status: 'BORRADOR' | 'GENERADO') => {
         }
       }
 
-      saveError.value = axiosErr.response?.data?.message || 'Has alcanzado el límite del plan gratuito. Actualiza tu plan para continuar.'
+      saveError.value =
+        axiosErr.response?.data?.message ||
+        'Has alcanzado el límite del plan gratuito. Actualiza tu plan para continuar.'
     } else if (status === 401) {
       saveError.value = 'Tu sesión ha expirado. Por favor, vuelve a iniciar sesión.'
     } else {
