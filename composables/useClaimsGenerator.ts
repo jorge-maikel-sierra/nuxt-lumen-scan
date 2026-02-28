@@ -44,6 +44,7 @@ export const useClaimsGenerator = () => {
       PETICION_INICIAL: () => generatePeticion(variables),
       RECURSO_REPOSICION: () => generateRecursoReposicion(variables),
       RECURSO_APELACION: () => generateRecursoApelacion(variables),
+      RECURSO_QUEJA: () => generateQuejaSuperservicios(variables),
       QUEJA_SUPERSERVICIOS: () => generateQuejaSuperservicios(variables),
       ACCION_TUTELA: () => generateAccionTutela(variables)
     }
@@ -60,89 +61,90 @@ export const useClaimsGenerator = () => {
    * Generar Derecho de Petición (Art. 23, Constitución; Art. 152, Ley 142/94)
    */
   const generatePeticion = (vars: ClaimTemplateVariables): GeneratedDocument => {
-    const today = formatLongDate(new Date())
-
+    // Helper local para formatear montos en COP
+    const formatAmount = (val?: number | null) => {
+      if (val == null) return ''
+      return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(val)
+    }
     const content = `
 <div class="document-legal">
   <div class="text-right mb-8">
-    <p><strong>${vars.city || 'Ciudad'}, ${today}</strong></p>
+    <p><strong>${(vars.city || 'RIOHACHA').toUpperCase()}, ${formatLongDate(new Date()).toUpperCase()}</strong></p>
   </div>
 
-  <div class="mb-6">
+  <div class="mb-4">
     <p><strong>Señores</strong></p>
-    <p><strong>${vars.companyName}</strong></p>
-    <p>${vars.companyAddress || 'Oficina de Atención al Usuario'}</p>
-    <p>${vars.companyCity || vars.city || 'Ciudad'}</p>
+    <p><strong>${(vars.companyName || 'AIR-e S.A.S. E.S.P.').toUpperCase()}</strong></p>
+    <p>${(vars.companyCity || vars.city || 'Ciudad').toUpperCase()}</p>
   </div>
 
   <div class="mb-4">
-    <p><strong>Asunto:</strong> DERECHO DE PETICIÓN - Revisión de facturación del servicio de energía eléctrica</p>
-    <p><strong>NIC:</strong> ${vars.nic}</p>
-    <p><strong>Factura No.:</strong> ${vars.invoiceNumber || 'N/A'}</p>
-    <p><strong>Período:</strong> ${vars.billingPeriod || 'N/A'}</p>
+    <p><strong>REF:</strong> DERECHO DE PETICIÓN – RECLAMACIÓN FACTURACIÓN</p>
+    <p><strong>NIC:</strong> ${vars.nic || ''}</p>
+    <p><strong>Documento equivalente electrónico:</strong> ${vars.invoiceNumber || ''}</p>
+    <p><strong>Periodo facturado:</strong> ${vars.billingPeriod || ''}</p>
   </div>
 
   <div class="mb-4">
-    <p>Respetados señores,</p>
-  </div>
-
-  <div class="mb-4">
-    <p><strong>${vars.fullName}</strong>, identificado(a) con ${vars.identificationType || 'C.C.'} No. ${vars.identificationNumber || '________'}, actuando en calidad de suscriptor/usuario del servicio de energía eléctrica del inmueble ubicado en <strong>${vars.serviceAddress}</strong>, con NIC <strong>${vars.nic}</strong>${vars.meterSerial ? `, medidor serie <strong>${vars.meterSerial}</strong>` : ''}, estrato <strong>${vars.stratum}</strong>, me dirijo a ustedes en ejercicio del derecho fundamental de petición consagrado en el Artículo 23 de la Constitución Política de Colombia y los Artículos 152 y 153 de la Ley 142 de 1994, con el fin de solicitar lo siguiente:</p>
+    <p>Yo, <strong>${vars.fullName}</strong>, identificado(a) como aparece al pie de mi firma, en calidad de suscriptor del servicio de energía eléctrica correspondiente al NIC <strong>${vars.nic}</strong>, actuando en ejercicio del derecho consagrado en el artículo 23 de la Constitución Política y en los artículos 152 y siguientes de la Ley 142 de 1994, presento DERECHO DE PETICIÓN en interés particular con fundamento en los siguientes:</p>
   </div>
 
   <div class="mb-6">
-    <p><strong>HECHOS:</strong></p>
+    <p><strong>HECHOS</strong></p>
     <ol class="list-decimal ml-6 space-y-2">
-      <li>Soy suscriptor/usuario del servicio público domiciliario de energía eléctrica prestado por <strong>${vars.companyName}</strong> en el inmueble identificado con NIC ${vars.nic}.</li>
-      <li>Recibí la factura correspondiente al período <strong>${vars.billingPeriod || 'indicado'}</strong>, con fecha de expedición <strong>${vars.issueDate || 'N/A'}</strong>, por un valor total de <strong>${vars.totalAmountFormatted}</strong>.</li>
-      <li>${vars.reasonDetail}</li>
-      ${vars.kwhUsage ? `<li>El consumo facturado es de <strong>${vars.kwhUsage} kWh</strong>${vars.averageConsumption ? `, mientras que mi consumo promedio histórico es de aproximadamente <strong>${vars.averageConsumption} kWh</strong>, lo que representa una desviación significativa.` : '.'}</li>` : ''}
-      ${vars.previousReading && vars.currentReading ? `<li>Las lecturas registradas son: anterior <strong>${vars.previousReading}</strong> y actual <strong>${vars.currentReading}</strong>.</li>` : ''}
+      <li>Mediante factura No. <strong>${vars.invoiceNumber || ''}</strong>, emitida el <strong>${vars.issueDate || ''}</strong>, correspondiente al periodo <strong>${vars.billingPeriod || ''}</strong>, se me factura un consumo de <strong>${vars.kwhUsage || ''} kWh</strong>, por un valor total de <strong>${vars.totalAmountFormatted || ''}</strong>.</li>
+      <li>En dicha factura se registra:
+        <ul class="list-disc ml-6">
+          <li>Lectura anterior: <strong>${vars.previousReading ?? ''}</strong></li>
+          <li>Lectura actual: <strong>${vars.currentReading ?? ''}</strong></li>
+          <li>Factor multiplicador: <strong>${vars.multiplier ?? ''}</strong></li>
+          <li>Días facturados: <strong>${vars.consumptionDays ?? ''}</strong></li>
+        </ul>
+      </li>
+  <li>El valor facturado por concepto de energía del mes asciende a <strong>${formatAmount(vars.energyCharge)}</strong>, suma que representa un incremento significativo frente al comportamiento histórico del consumo.</li>
+      <li>En la factura no se detalla de manera técnica y comprensible la estructura tarifaria aplicada ni la resolución específica de la CREG que sustenta el valor del kWh cobrado.</li>
+      <li>Requiero claridad técnica respecto del cálculo del consumo, la tarifa aplicada y la confiabilidad del equipo de medición.</li>
     </ol>
   </div>
 
   <div class="mb-6">
-    <p><strong>PETICIONES:</strong></p>
+    <p><strong>PETICIONES</strong></p>
     <ol class="list-decimal ml-6 space-y-2">
-      <li>Se realice una <strong>revisión técnica del medidor</strong> instalado en el inmueble, verificando su correcto funcionamiento y calibración.</li>
-      <li>Se efectúe la <strong>verificación de las lecturas</strong> tomadas y se determine si la facturación corresponde a consumo real o estimado.</li>
-      <li>En caso de encontrar que la facturación fue por estimación, se proceda a la <strong>refacturación</strong> con base en lecturas reales, conforme al Artículo 146 de la Ley 142 de 1994.</li>
-      <li>Se me informe de manera clara y detallada los <strong>valores cobrados</strong> en la factura objeto de esta petición.</li>
-      <li>Se ajuste el valor de la factura conforme a derecho, si se encuentra mérito para ello.</li>
+      <li>Se me remita explicación detallada y desglosada del cálculo de la tarifa aplicada al kWh en el periodo facturado, indicando expresamente la resolución CREG vigente que sustenta cada componente del costo (generación, transmisión, distribución, comercialización, pérdidas y restricciones).</li>
+      <li>Se me suministre el historial detallado de consumo de los últimos doce (12) meses asociados al NIC <strong>${vars.nic}</strong>.</li>
+      <li>Se me entregue copia del acta de revisión técnica más reciente del medidor No. <strong>${vars.meterNumber ?? ''}</strong>, indicando fecha de inspección, estado del equipo y resultado de pruebas realizadas.</li>
+      <li>Se me informe si el medidor ha sido objeto de calibración o verificación metrológica en el último año, adjuntando certificación correspondiente.</li>
+      <li>En caso de detectarse error en lectura, facturación o cálculo tarifario, se realice el ajuste correspondiente conforme a la Ley 142 de 1994.</li>
+      <li>Se certifique si a la fecha el suscriptor presenta obligaciones vencidas distintas al periodo en reclamación.</li>
     </ol>
   </div>
 
   <div class="mb-6">
-    <p><strong>FUNDAMENTOS DE DERECHO:</strong></p>
-    <ul class="list-disc ml-6 space-y-1">
-      ${vars.applicableLaws.map(law => `<li>${law}</li>`).join('\n      ')}
-      <li>Artículo 23, Constitución Política de Colombia (Derecho de Petición)</li>
-      <li>Artículos 152 y 153, Ley 142 de 1994 (Régimen de Servicios Públicos)</li>
-    </ul>
+    <p>Solicito que la respuesta sea emitida de fondo, clara, precisa y congruente con lo solicitado, dentro de los términos establecidos por la Ley 1755 de 2015 y la Ley 142 de 1994.</p>
+    <p>Adjunto copia de la factura objeto de reclamación.</p>
   </div>
 
   <div class="mb-6">
-    <p><strong>NOTIFICACIONES:</strong></p>
-    <p>Recibiré notificaciones en:</p>
-    <p>Dirección: ${vars.address}</p>
-    <p>Correo electrónico: ${vars.email}</p>
-    ${vars.phone ? `<p>Teléfono: ${vars.phone}</p>` : ''}
+    <p><strong>NOTIFICACIONES</strong></p>
+    <p>Dirección del servicio: ${vars.serviceAddress || ''}</p>
+    <p>Correo electrónico: ${vars.email || ''}</p>
+    <p>Teléfono: ${vars.phone || ''}</p>
   </div>
 
-  <div class="mb-8">
-    <p>Agradezco su pronta respuesta dentro del término legal de <strong>quince (15) días hábiles</strong>, conforme a lo dispuesto en la ley.</p>
-  </div>
-
-  <div class="mb-4">
+  <div class="mt-8">
     <p>Atentamente,</p>
   </div>
 
-  <div class="mt-12">
+  <div class="mt-6">
     <p>_________________________________</p>
     <p><strong>${vars.fullName}</strong></p>
-    <p>${vars.identificationType || 'C.C.'} ${vars.identificationNumber || '________'}</p>
+    <p>${vars.identificationType || 'C.C.'} ${vars.identificationNumber || ''}</p>
+    <p>CC / NIT: ${vars.subscriberDocument || ''}</p>
+    <p>NIC: ${vars.nic || ''}</p>
+    <p>Dirección del servicio: ${vars.serviceAddress || ''}</p>
   </div>
-</div>`.trim()
+</div>
+`.trim()
 
     const plainText = content
       .replace(/<[^>]*>/g, '')

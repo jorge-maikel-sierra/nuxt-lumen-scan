@@ -173,6 +173,19 @@ export interface ClaimTemplateVariables {
   totalAmount: number
   totalAmountFormatted: string
 
+  // Valores desglosados
+  energyCharge?: number
+  cleaningService?: number
+  publicLighting?: number
+
+  // Datos técnicos de consumo
+  multiplier?: number
+  consumptionDays?: number
+  energyType?: string
+  meterNumber?: string
+  overdueDocuments?: number
+  subscriberDocument?: string // NIT o CC del suscriptor
+
   // Datos de la reclamación
   reason: string
   reasonDetail: string
