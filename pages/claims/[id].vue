@@ -492,7 +492,24 @@ const printDocument = () => {
 
 const handleDownloadPdf = async () => {
   if (!claim.value) return
-  await claimActions.downloadPdf(claim.value.id, claim.value)
+  const success = await claimActions.downloadPdf(claim.value.id, claim.value)
+  // Si la descarga se inició correctamente y existe la marca en sessionStorage,
+  // redirigimos al usuario a la página de pricing para que actualice su plan.
+  if (success && import.meta.client) {
+    try {
+      const flag = sessionStorage.getItem('redirect_after_download')
+      if (flag === 'pricing_limit') {
+        // Limpiar la marca e ir a pricing
+        sessionStorage.removeItem('redirect_after_download')
+        // Pequeño delay para asegurar que la descarga se inicie/complete en browsers
+        setTimeout(() => {
+          window.location.href = '/pricing?reason=limit'
+        }, 800)
+      }
+    } catch (e) {
+      console.warn('No se pudo leer redirect_after_download', e)
+    }
+  }
 }
 
 const handleEmailSent = () => {

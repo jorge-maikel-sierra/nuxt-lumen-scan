@@ -129,31 +129,29 @@ export default defineNuxtPlugin(() => {
       }
 
       if (status === 403) {
-        // Límite mensual del plan gratuito u otro error de permisos
+        // Límite mensual del plan gratuito u otro error de permisos.
+        // IMPORTANTE: NO reescribir el response.data completo porque el backend
+        // puede incluir datos útiles (claim creado, pdfUrl, redirectAfterDownload)
+        // que los componentes necesitan para manejar el flujo correctamente.
         const serverMsg = error.response?.data?.message || ''
         const isLimitError =
           serverMsg.toLowerCase().includes('limit') ||
-          serverMsg.toLowerCase().includes('l\u00edmite') ||
+          serverMsg.toLowerCase().includes('límite') ||
           serverMsg.toLowerCase().includes('plan') ||
-          serverMsg.toLowerCase().includes('suscripci\u00f3n') ||
+          serverMsg.toLowerCase().includes('suscripción') ||
           serverMsg.toLowerCase().includes('subscription')
 
         if (isLimitError || !serverMsg) {
-          // Inyectar mensaje amigable para que los componentes lo muestren
-          if (error.response) {
+          // Solo inyectar/actualizar el campo `message` sin destruir el resto del payload
+          if (error.response && error.response.data) {
+            const existingData = error.response.data as Record<string, unknown>
+            existingData['message'] =
+              'Has alcanzado el límite del plan gratuito. Actualiza tu plan para continuar.'
+          } else if (error.response) {
             ;(error.response as { data: ApiErrorResponse }).data = {
               message:
-                'Has alcanzado el l\u00edmite del plan gratuito. Actualiza tu plan para continuar.'
+                'Has alcanzado el límite del plan gratuito. Actualiza tu plan para continuar.'
             }
-          }
-          // Redirigir a la página de planes si no estamos ya ahí
-          const currentPath = window.location.pathname
-          if (
-            !currentPath.startsWith('/pricing') &&
-            !currentPath.startsWith('/payment') &&
-            !currentPath.startsWith('/subscription')
-          ) {
-            window.location.href = '/pricing?reason=limit'
           }
         }
       }

@@ -465,7 +465,35 @@
         </div>
       </div>
 
-      <p v-if="saveError" class="text-sm text-red-600 text-right">{{ saveError }}</p>
+      <p v-if="saveError && !planLimitReached" class="text-sm text-red-600 text-right">{{ saveError }}</p>
+
+      <!-- Banner de límite alcanzado con descarga local -->
+      <div v-if="planLimitReached" class="p-5 bg-amber-50 border border-amber-300 rounded-xl space-y-4">
+        <div class="flex items-start gap-3">
+          <span class="text-2xl shrink-0">⚠️</span>
+          <div class="flex-1">
+            <p class="font-semibold text-amber-900">Límite del plan gratuito alcanzado</p>
+            <p class="text-sm text-amber-700 mt-1">
+              Has usado {{ planLimitUsed }}/{{ planLimitMax }} documento{{ planLimitMax > 1 ? 's' : '' }} de tu plan FREE.
+              Tu documento fue generado correctamente, pero no se guardó en el servidor.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button
+            class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition-colors"
+            @click="downloadLocalPdf"
+          >
+            📄 Descargar documento PDF
+          </button>
+          <NuxtLink
+            to="/pricing"
+            class="inline-flex items-center px-4 py-2 bg-amber-500 hover:bg-amber-400 text-white text-sm font-semibold rounded-lg transition-colors"
+          >
+            ⭐ Actualizar a Premium
+          </NuxtLink>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -503,6 +531,11 @@ const billError = ref('')
 const saving = ref(false)
 const saveError = ref('')
 const generatedDoc = ref<ReturnType<typeof generateDocument> | null>(null)
+
+// Estado de límite de plan (cuando el backend devuelve 403 PLAN_LIMIT_EXCEEDED)
+const planLimitReached = ref(false)
+const planLimitUsed = ref(0)
+const planLimitMax = ref(1)
 
 // Formulario de reclamación
 const form = reactive({
@@ -781,6 +814,85 @@ const generateAndPreview = () => {
   step.value = 4
 }
 
+/**
+ * Genera un PDF local desde el contenido HTML del documento generado.
+ * Usa un iframe oculto + window.print() para que el navegador abra
+ * el diálogo "Guardar como PDF" sin necesidad de librerías externas.
+ */
+const downloadLocalPdf = () => {
+  if (!generatedDoc.value) return
+
+  const title = generatedDoc.value.title || 'Reclamación'
+  const content = generatedDoc.value.content || ''
+
+  const htmlContent = `
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="UTF-8">
+      <title>${title}</title>
+      <style>
+        @page { margin: 2cm; size: letter; }
+        body {
+          font-family: 'Times New Roman', Georgia, serif;
+          font-size: 12pt;
+          line-height: 1.6;
+          color: #000;
+          max-width: 100%;
+          padding: 0;
+          margin: 0;
+        }
+        h1, h2, h3 { font-family: Arial, Helvetica, sans-serif; }
+        h1 { font-size: 16pt; text-align: center; margin-bottom: 1.5em; }
+        h2 { font-size: 14pt; margin-top: 1.5em; }
+        p { text-align: justify; margin: 0.5em 0; }
+        strong { font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin: 1em 0; }
+        th, td { border: 1px solid #333; padding: 6px 8px; text-align: left; font-size: 11pt; }
+        th { background: #f0f0f0; font-weight: bold; }
+      </style>
+    </head>
+    <body>
+      <h1>${title}</h1>
+      ${content}
+    </body>
+    </html>
+  `
+
+  // Crear iframe oculto para imprimir
+  const iframe = document.createElement('iframe')
+  iframe.style.position = 'fixed'
+  iframe.style.top = '-10000px'
+  iframe.style.left = '-10000px'
+  iframe.style.width = '0'
+  iframe.style.height = '0'
+  document.body.appendChild(iframe)
+
+  const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document
+  if (!iframeDoc) {
+    console.error('No se pudo acceder al documento del iframe')
+    document.body.removeChild(iframe)
+    return
+  }
+
+  iframeDoc.open()
+  iframeDoc.write(htmlContent)
+  iframeDoc.close()
+
+  // Esperar a que el contenido se renderice y luego abrir diálogo de impresión
+  setTimeout(() => {
+    try {
+      iframe.contentWindow?.print()
+    } catch (printErr) {
+      console.error('Error al abrir diálogo de impresión:', printErr)
+    }
+    // Limpiar iframe tras un momento
+    setTimeout(() => {
+      document.body.removeChild(iframe)
+    }, 1000)
+  }, 500)
+}
+
 const saveAsDraft = async () => {
   await saveClaim('BORRADOR')
 }
@@ -794,6 +906,7 @@ const saveClaim = async (status: 'BORRADOR' | 'GENERADO') => {
 
   saving.value = true
   saveError.value = ''
+  planLimitReached.value = false
 
   try {
     const { $api } = useNuxtApp()
@@ -829,11 +942,31 @@ const saveClaim = async (status: 'BORRADOR' | 'GENERADO') => {
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
+      // Si el servidor indicó que el usuario alcanzó el límite del plan,
+      // dejamos una marca temporal para redirigir ALTERNATIVAMENTE después
+      // de que el usuario descargue el PDF en la vista de detalle.
+      // No redirigimos automáticamente desde aquí porque la descarga ya
+      // fue iniciada y queremos que el usuario vea la página de reclamaciones.
     }
 
     // También actualizar el store local
     if (claim) {
       claimsStore.claims.push(claim)
+      // Si el backend respondió con status 403 o con un mensaje indicando límite
+      // (esto lo manejamos en el catch más abajo), el saveError se asignará.
+      // Pero también puede ser útil que el backend incluya un flag en la respuesta
+      // indicando que tras la descarga debe redirigirse. Si deseas soportarlo,
+      // busca response.data.redirectAfterDownload === true.
+      const shouldRedirectAfterDownload = (response.data && (response.data.redirectAfterDownload === true)) || false
+      if (shouldRedirectAfterDownload) {
+        try {
+          sessionStorage.setItem('redirect_after_download', 'pricing_limit')
+        } catch (e) {
+          console.warn('No se pudo setear flag en sessionStorage', e)
+        }
+      }
+
+      // Navegar al detalle para que el usuario pueda descargar el PDF
       router.push(`/claims/${claim.id}`)
     }
   } catch (err: unknown) {
@@ -841,10 +974,68 @@ const saveClaim = async (status: 'BORRADOR' | 'GENERADO') => {
       response?: { status?: number; data?: { message?: string } }
     }
     const status = axiosErr.response?.status
+    // Log completo para debugging: esto nos ayudará a ver el body real que devuelve
+    // el servidor cuando responde 403 y entender por qué la petición fue rechazada.
+    if (axiosErr.response) {
+      // No debemos imprimir secretos; aquí mostramos solo status + body para debug local
+      console.error('saveClaim - error response:', {
+        status: axiosErr.response.status,
+        data: axiosErr.response.data
+      })
+    }
+    // Manejo especial: algunos backends devuelven 403 (límite) pero incluyen
+    // en el body información útil como el reclamo creado o la URL del PDF.
+    // En ese caso queremos permitir la navegación al detalle para que el
+    // usuario pueda descargar el PDF y no quede bloqueado en este formulario.
     if (status === 403) {
-      saveError.value =
-        axiosErr.response?.data?.message ||
-        'Has alcanzado el límite del plan gratuito. Actualiza tu plan para continuar.'
+      const respData = axiosErr.response?.data as Record<string, unknown> | undefined
+      const code = respData ? String(respData['code'] || '') : ''
+
+      // Caso 1: PLAN_LIMIT_EXCEEDED sin datos de claim → activar descarga local
+      if (code === 'PLAN_LIMIT_EXCEEDED' || (!respData?.['data'] && !respData?.['pdfUrl'])) {
+        // Extraer used/limit del payload del servidor para mostrar info precisa
+        planLimitUsed.value = typeof respData?.['used'] === 'number' ? respData['used'] as number : subscriptionStore.documentsUsed
+        planLimitMax.value = typeof respData?.['limit'] === 'number' ? respData['limit'] as number : subscriptionStore.limit
+        planLimitReached.value = true
+        // No asignar saveError para que el banner sea la UI principal
+        return
+      }
+
+      // Caso 2: 403 con datos parciales (claim o pdfUrl) → navegar al detalle
+      if (respData && (Object.prototype.hasOwnProperty.call(respData, 'data') || Object.prototype.hasOwnProperty.call(respData, 'pdfUrl'))) {
+        console.warn('Servidor devolvió 403 con payload parcial, navegando al detalle', respData)
+
+        const claimObj = Object.prototype.hasOwnProperty.call(respData, 'data') ? respData['data'] : respData
+
+        const shouldRedirectAfterDownload = Boolean(respData['redirectAfterDownload'])
+        if (shouldRedirectAfterDownload) {
+          try {
+            sessionStorage.setItem('redirect_after_download', 'pricing_limit')
+          } catch (e) {
+            console.warn('No se pudo setear flag en sessionStorage', e)
+          }
+        }
+
+        let claimId: number | string | undefined
+        if (claimObj && typeof claimObj === 'object') {
+          const asRecord = claimObj as Record<string, unknown>
+          const maybeId = asRecord['id']
+          if (typeof maybeId === 'number' || typeof maybeId === 'string') claimId = maybeId
+        }
+
+        if (claimId) {
+          try {
+            const claim = claimObj as Claim
+            claimsStore.claims.push(claim)
+          } catch (pushErr) {
+            console.warn('No se pudo añadir claim al store automáticamente', pushErr)
+          }
+          router.push(`/claims/${claimId}`)
+          return
+        }
+      }
+
+      saveError.value = axiosErr.response?.data?.message || 'Has alcanzado el límite del plan gratuito. Actualiza tu plan para continuar.'
     } else if (status === 401) {
       saveError.value = 'Tu sesión ha expirado. Por favor, vuelve a iniciar sesión.'
     } else {
