@@ -4,41 +4,59 @@ export type SubscriptionPlan = 'free' | 'premium'
 export type SubscriptionStatus = 'active' | 'inactive' | 'pending' | 'cancelled'
 
 export interface SubscriptionState {
+  // Estado premium real desde el backend (fuente de verdad)
+  isPremium: boolean
+  monthlyPdfCount: number
+  pdfLimit: number
+  premiumExpiresAt: string | null
+  premiumSince: string | null
+  // Estado legacy para compatibilidad con componentes existentes
   plan: SubscriptionPlan
   status: SubscriptionStatus
   currentPeriodEnd: string | null
-  documentsUsed: number
-  limit: number
   loaded: boolean
   loading: boolean
 }
 
 export const useSubscriptionStore = defineStore('subscription', {
   state: (): SubscriptionState => ({
+    isPremium: false,
+    monthlyPdfCount: 0,
+    pdfLimit: 10,
+    premiumExpiresAt: null,
+    premiumSince: null,
+    // Legacy
     plan: 'free',
     status: 'active',
     currentPeriodEnd: null,
-    documentsUsed: 0,
-    limit: 1,
     loaded: false,
-    loading: false
+    loading: false,
   }),
 
   getters: {
-    isPremium: (state): boolean => state.plan === 'premium' && state.status === 'active',
+    /** El usuario tiene premium activo y no expirado */
+    isActivePremium: (state): boolean => state.isPremium,
 
-    isFree: (state): boolean => state.plan === 'free',
+    /** Alias para compatibilidad */
+    isFree: (state): boolean => !state.isPremium,
 
-    isAtLimit: (state): boolean => state.plan === 'free' && state.documentsUsed >= state.limit,
+    /** PDFs restantes este mes (Infinity si no hay límite configurado) */
+    remainingPdfs: (state): number => {
+      if (!state.isPremium) return 0
+      return Math.max(0, state.pdfLimit - state.monthlyPdfCount)
+    },
 
-    remainingDocuments: (state): number =>
-      state.plan === 'premium' ? Infinity : Math.max(0, state.limit - state.documentsUsed)
+    /** Ha alcanzado el límite mensual de PDFs */
+    isAtPdfLimit: (state): boolean => {
+      return state.isPremium && state.monthlyPdfCount >= state.pdfLimit
+    },
   },
 
   actions: {
     /**
-     * Obtiene el estado actual de la suscripción desde el backend.
-     * Debe llamarse al iniciar sesión y al regresar del pago.
+     * Obtiene el estado de suscripción premium desde el backend.
+     * Usa /api/subscription/status — única fuente de verdad.
+     * Debe llamarse al iniciar sesión, al regresar del pago, y al montar páginas que muestran PDF.
      */
     async fetchSubscription() {
       if (this.loading) return
@@ -47,39 +65,27 @@ export const useSubscriptionStore = defineStore('subscription', {
 
       try {
         const { $api } = useNuxtApp()
-        const response = await $api.get('/api/subscription')
 
-        const raw = response.data?.data || response.data
+        // Endpoint principal: estado premium con contador y límite desde env
+        const response = await $api.get('/api/subscription/status')
+        const data = response.data?.data || response.data
 
-        // Debug: ver exactamente qué llega del backend
-        console.log('[SubscriptionStore] raw response:', JSON.stringify(raw, null, 2))
+        this.isPremium = data.isPremium ?? false
+        this.monthlyPdfCount = data.monthlyPdfCount ?? 0
+        this.pdfLimit = data.pdfLimit ?? 10
+        this.premiumExpiresAt = data.premiumExpiresAt ?? null
+        this.premiumSince = data.premiumSince ?? null
 
-        // El backend devuelve { plan: { name, ... }, status, currentPeriodEnd, usage: { usedThisMonth, limit } }
-        // o puede devolver { plan: 'premium', status: 'active', ... }
-        const planValue =
-          typeof raw.plan === 'object' && raw.plan !== null
-            ? (raw.plan.name ?? raw.plan.slug ?? 'free')
-            : (raw.plan ?? 'free')
+        // Actualizar campos legacy para compatibilidad con componentes existentes
+        this.plan = this.isPremium ? 'premium' : 'free'
+        this.status = 'active'
+        this.currentPeriodEnd = this.premiumExpiresAt
 
-        this.plan = planValue as SubscriptionPlan
-        this.status = raw.status ?? 'active'
-        this.currentPeriodEnd = raw.currentPeriodEnd ?? raw.current_period_end ?? null
-        this.documentsUsed =
-          raw.usage?.usedThisMonth ?? raw.documentsUsed ?? raw.documents_used ?? 0
-        this.limit = raw.usage?.limit ?? raw.limit ?? 1
         this.loaded = true
-
-        console.log(
-          '[SubscriptionStore] parsed → plan:',
-          this.plan,
-          'status:',
-          this.status,
-          'isPremium:',
-          this.isPremium
-        )
       } catch (error) {
         // Si falla, asumir plan free para no bloquear la UI
         console.warn('No se pudo obtener estado de suscripción:', error)
+        this.isPremium = false
         this.plan = 'free'
         this.loaded = true
       } finally {
@@ -88,30 +94,30 @@ export const useSubscriptionStore = defineStore('subscription', {
     },
 
     /**
+     * Alias explícito para refrescar el estado tras regresar del pago.
+     * El frontend NUNCA activa premium manualmente — solo consulta al backend.
+     */
+    async refreshSubscription() {
+      this.loaded = false
+      await this.fetchSubscription()
+    },
+
+    /**
      * Inicia el proceso de pago con Mercado Pago.
-     * Llama al backend para obtener el init_point y redirige al checkout.
+     * El backend devuelve sandbox_init_point automáticamente si el token es TEST-.
      */
     async startCheckout() {
       try {
         const { $api } = useNuxtApp()
         const response = await $api.post('/api/payments/create-preference')
 
-        // El backend resuelve condicionalmente:
-        //   - TOKEN empieza con TEST- → devuelve sandbox_init_point como initPoint
-        //   - TOKEN de producción     → devuelve init_point como initPoint
-        // El interceptor de axios convierte snake_case → camelCase automáticamente,
-        // por eso init_point llega como initPoint y sandbox_init_point como sandboxInitPoint.
-        const initPoint: string =
-          response.data?.initPoint ||
-          response.data?.sandboxInitPoint ||
-          response.data?.init_point ||
-          response.data?.sandbox_init_point
+        const initPoint: string = response.data?.initPoint || response.data?.init_point
 
         if (!initPoint) {
           throw new Error('No se recibió URL de pago del servidor')
         }
 
-        // Redirección segura, sin SDK de Mercado Pago ni Bricks
+        // Redirección segura, sin SDK de Mercado Pago
         window.location.href = initPoint
       } catch (error) {
         console.error('Error al iniciar checkout:', error)
@@ -123,13 +129,16 @@ export const useSubscriptionStore = defineStore('subscription', {
      * Resetea el estado (útil al cerrar sesión)
      */
     reset() {
+      this.isPremium = false
+      this.monthlyPdfCount = 0
+      this.pdfLimit = 10
+      this.premiumExpiresAt = null
+      this.premiumSince = null
       this.plan = 'free'
       this.status = 'active'
       this.currentPeriodEnd = null
-      this.documentsUsed = 0
-      this.limit = 1
       this.loaded = false
       this.loading = false
-    }
-  }
+    },
+  },
 })
