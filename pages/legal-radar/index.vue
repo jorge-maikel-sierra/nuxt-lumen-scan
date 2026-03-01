@@ -3,7 +3,9 @@
     <!-- Header -->
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="min-w-0">
-        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight">⏱️ Control de Plazos Legales</h1>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight">
+          ⏱️ Control de Plazos Legales
+        </h1>
         <p class="mt-1 text-sm text-gray-600 leading-snug">
           No pierdas tu derecho a reclamar — actúa antes de que venza el plazo
         </p>
@@ -55,19 +57,27 @@
     <!-- Resumen de alertas -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 sm:p-4 text-center">
-        <p class="text-2xl sm:text-3xl font-bold text-blue-600">{{ radarStore.alertSummary.totalActive }}</p>
+        <p class="text-2xl sm:text-3xl font-bold text-blue-600">
+          {{ radarStore.alertSummary.totalActive }}
+        </p>
         <p class="text-xs text-gray-500 mt-1">Plazos activos</p>
       </div>
       <div class="bg-white rounded-xl shadow-sm border border-orange-200 p-3 sm:p-4 text-center">
-        <p class="text-2xl sm:text-3xl font-bold text-orange-600">{{ radarStore.alertSummary.urgent }}</p>
+        <p class="text-2xl sm:text-3xl font-bold text-orange-600">
+          {{ radarStore.alertSummary.urgent }}
+        </p>
         <p class="text-xs text-gray-500 mt-1">Urgentes (≤2 días)</p>
       </div>
       <div class="bg-white rounded-xl shadow-sm border border-red-200 p-3 sm:p-4 text-center">
-        <p class="text-2xl sm:text-3xl font-bold text-red-600">{{ radarStore.alertSummary.critical }}</p>
+        <p class="text-2xl sm:text-3xl font-bold text-red-600">
+          {{ radarStore.alertSummary.critical }}
+        </p>
         <p class="text-xs text-gray-500 mt-1">¡Último día!</p>
       </div>
       <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-3 sm:p-4 text-center">
-        <p class="text-2xl sm:text-3xl font-bold text-gray-400">{{ radarStore.alertSummary.expired }}</p>
+        <p class="text-2xl sm:text-3xl font-bold text-gray-400">
+          {{ radarStore.alertSummary.expired }}
+        </p>
         <p class="text-xs text-gray-500 mt-1">Vencidos</p>
       </div>
     </div>
@@ -145,7 +155,9 @@
           <div class="flex-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2 mb-1">
               <span class="text-base">{{ getStatusEmoji(event.status) }}</span>
-              <h3 class="font-semibold text-gray-900 text-sm sm:text-base leading-tight">{{ event.title }}</h3>
+              <h3 class="font-semibold text-gray-900 text-sm sm:text-base leading-tight">
+                {{ event.title }}
+              </h3>
               <span
                 class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium shrink-0"
                 :class="getStatusBadgeColor(event.status)"
@@ -156,7 +168,9 @@
             <p v-if="event.description" class="text-sm text-gray-600 mt-1">
               {{ event.description }}
             </p>
-            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 mt-2 text-xs text-gray-500">
+            <div
+              class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 mt-2 text-xs text-gray-500"
+            >
               <span>📅 Notificación: {{ formatDate(event.notificationDate) }}</span>
               <span>⏰ Vence: {{ formatDate(event.deadlineDate) }}</span>
               <span v-if="event.legalBasis">📜 {{ event.legalBasis }}</span>
@@ -211,7 +225,9 @@
       v-if="showCreateModal"
       class="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
-      <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-xl w-full sm:max-w-lg p-5 sm:p-6 max-h-[90dvh] overflow-y-auto">
+      <div
+        class="bg-white rounded-t-2xl sm:rounded-2xl shadow-xl w-full sm:max-w-lg p-5 sm:p-6 max-h-[90dvh] overflow-y-auto"
+      >
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg sm:text-xl font-bold text-gray-900">Agregar plazo</h2>
           <button
@@ -219,7 +235,12 @@
             @click="showCreateModal = false"
           >
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
@@ -229,7 +250,7 @@
             <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de documento</label>
             <select
               v-model="form.documentType"
-              class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             >
               <option value="RECURSO_REPOSICION">Recurso de Reposición (5 días hábiles)</option>
               <option value="PETICION_INICIAL">Derecho de Petición (15 días)</option>
@@ -248,7 +269,7 @@
             <input
               v-model="form.notificationDate"
               type="date"
-              class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             />
           </div>
 
@@ -258,7 +279,7 @@
               v-model="form.title"
               type="text"
               :placeholder="generatedTitle"
-              class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             />
           </div>
 
@@ -268,7 +289,7 @@
               v-model="form.description"
               rows="2"
               :placeholder="generatedDescription"
-              class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             ></textarea>
           </div>
 
@@ -277,7 +298,7 @@
             <input
               v-model="form.companyName"
               type="text"
-              class="w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             />
           </div>
 
@@ -287,7 +308,8 @@
               <strong>Fecha límite:</strong> {{ calculatedDeadline.deadlineFormatted }}
             </p>
             <p class="text-xs text-blue-600 mt-1">
-              {{ calculatedDeadline.businessDaysRemaining }} días hábiles restantes (sábados hábiles, sin domingos ni festivos)
+              {{ calculatedDeadline.businessDaysRemaining }} días hábiles restantes (sábados
+              hábiles, sin domingos ni festivos)
             </p>
           </div>
         </div>
@@ -405,7 +427,7 @@ watch(
 // Watch para detectar cuando el usuario edita manualmente el título
 watch(
   () => form.value.title,
-  (newTitle) => {
+  newTitle => {
     if (newTitle && newTitle !== generatedTitle.value) {
       titleManuallyEdited.value = true
     } else if (!newTitle) {
@@ -417,7 +439,7 @@ watch(
 // Watch para detectar cuando el usuario edita manualmente la descripción
 watch(
   () => form.value.description,
-  (newDescription) => {
+  newDescription => {
     if (newDescription && newDescription !== generatedDescription.value) {
       descriptionManuallyEdited.value = true
     } else if (!newDescription) {
