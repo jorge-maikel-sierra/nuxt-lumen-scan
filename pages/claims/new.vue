@@ -769,6 +769,27 @@ const formatClaimedOnBlur = () => {
   claimedAmountDisplay.value = form.claimedAmount ? formatCurrency(form.claimedAmount) : ''
 }
 
+const getCalculationKey = (id: string | number) => `bill_calculation_${id}`
+
+const readCalculation = (id: string | number) => {
+  try {
+    const raw = sessionStorage.getItem(getCalculationKey(id))
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as {
+      billId?: string | number
+      claimedAmount?: number
+      selectedConcepts?: string[]
+      calculatedAt?: string
+    }
+
+    if (!parsed || !parsed.billId) return null
+    return parsed
+  } catch (err) {
+    console.warn('No se pudo leer cálculo desde sesión', err)
+    return null
+  }
+}
+
 // Mantener sincronización si el valor numérico cambia desde código (ej. carga desde store o query)
 watch(
   () => form.claimedAmount,
@@ -785,6 +806,19 @@ onMounted(async () => {
   // 1️⃣ Intentar autocompletar desde datos OCR guardados en store (flujo principal)
   const ocrInvoice = claimsStore.ocrInvoice
   if (ocrInvoice) {
+    const ocrBillId = ocrInvoice.id
+    if (ocrBillId) {
+      const calculation = readCalculation(ocrBillId)
+      if (!calculation) {
+        router.replace(`/bills/calculator-${ocrBillId}`)
+        return
+      }
+
+      if (!form.claimedAmount && calculation.claimedAmount) {
+        form.claimedAmount = Number(calculation.claimedAmount)
+      }
+    }
+
     // Construir objeto Bill a partir del invoice OCR
     selectedBill.value = {
       id: ocrInvoice.id ?? 0,
@@ -833,6 +867,12 @@ onMounted(async () => {
   // 2️⃣ Si no hay datos OCR y no hay billId en query → redirigir a subir factura
   const billId = route.query.billId as string
   if (billId) {
+    const calculation = readCalculation(billId)
+    if (!calculation) {
+      router.replace(`/bills/calculator-${billId}`)
+      return
+    }
+
     billIdInput.value = billId
     loadBill()
   } else {
@@ -843,6 +883,11 @@ onMounted(async () => {
   const claimedAmount = route.query.claimedAmount
   if (claimedAmount) {
     form.claimedAmount = Number(claimedAmount)
+  } else if (billId) {
+    const calculation = readCalculation(billId)
+    if (calculation?.claimedAmount) {
+      form.claimedAmount = Number(calculation.claimedAmount)
+    }
   }
 })
 

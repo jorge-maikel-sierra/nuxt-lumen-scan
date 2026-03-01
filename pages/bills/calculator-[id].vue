@@ -218,13 +218,14 @@
 
       <!-- Acciones -->
       <div class="flex flex-wrap gap-3">
-        <NuxtLink
+        <button
           v-if="selectedConcepts.length > 0"
-          :to="`/claims/new?billId=${bill.id}&claimedAmount=${splitResult?.totalClaimed || 0}`"
           class="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 text-sm font-medium"
+          type="button"
+          @click="handleCreateClaim"
         >
           Crear reclamación con estos valores
-        </NuxtLink>
+        </button>
         <NuxtLink
           :to="`/bills/${billId}`"
           class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 text-sm font-medium"
@@ -249,6 +250,7 @@ useHead({
 
 const route = useRoute()
 const { $api } = useNuxtApp()
+const router = useRouter()
 const { extractBillData } = useBillExtractor()
 const { calculateSplit, calculateEstimatedSplit, getClaimOptions } = usePaymentSplit()
 const { formatCurrency } = useCurrencyFormat()
@@ -278,6 +280,39 @@ const splitResult = computed(() => {
 
   return calculateSplit(bill.value, selectedConcepts.value)
 })
+
+const getCalculationKey = (id: string | number) => `bill_calculation_${id}`
+
+const persistCalculation = () => {
+  if (!bill.value || !splitResult.value) return
+
+  const payload = {
+    billId: bill.value.id,
+    claimedAmount: splitResult.value.totalClaimed || 0,
+    selectedConcepts: [...selectedConcepts.value],
+    calculatedAt: new Date().toISOString()
+  }
+
+  try {
+    sessionStorage.setItem(getCalculationKey(bill.value.id), JSON.stringify(payload))
+  } catch (err) {
+    console.warn('No se pudo guardar el cálculo en sesión', err)
+  }
+}
+
+const handleCreateClaim = () => {
+  if (!bill.value || !splitResult.value) return
+
+  persistCalculation()
+
+  router.push({
+    path: '/claims/new',
+    query: {
+      billId: String(bill.value.id),
+      claimedAmount: String(splitResult.value.totalClaimed || 0)
+    }
+  })
+}
 
 // Cargar factura
 const fetchBill = async () => {
