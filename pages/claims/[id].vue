@@ -7,9 +7,15 @@
           <!-- Paso 1: Subir factura (completado) -->
           <li class="flex items-center flex-1">
             <div class="flex flex-col items-center">
-              <span class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ring-2 bg-green-500 ring-green-500 text-white">
+              <span
+                class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ring-2 bg-green-500 ring-green-500 text-white"
+              >
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  <path
+                    fill-rule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
               </span>
               <span class="mt-1 text-xs text-center text-green-600 font-medium">Subir factura</span>
@@ -19,20 +25,33 @@
           <!-- Paso 2: Revisar información (completado) -->
           <li class="flex items-center flex-1">
             <div class="flex flex-col items-center">
-              <span class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ring-2 bg-green-500 ring-green-500 text-white">
+              <span
+                class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ring-2 bg-green-500 ring-green-500 text-white"
+              >
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  <path
+                    fill-rule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clip-rule="evenodd"
+                  />
                 </svg>
               </span>
-              <span class="mt-1 text-xs text-center text-green-600 font-medium">Revisar información</span>
+              <span class="mt-1 text-xs text-center text-green-600 font-medium"
+                >Revisar información</span
+              >
             </div>
             <div class="flex-1 h-0.5 mx-2 mb-4 bg-green-400" />
           </li>
           <!-- Paso 3: Descargar documento (activo) -->
           <li class="flex items-center">
             <div class="flex flex-col items-center">
-              <span class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ring-2 bg-blue-600 ring-blue-600 text-white">3</span>
-              <span class="mt-1 text-xs text-center text-blue-600 font-medium">Descargar documento</span>
+              <span
+                class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ring-2 bg-blue-600 ring-blue-600 text-white"
+                >3</span
+              >
+              <span class="mt-1 text-xs text-center text-blue-600 font-medium"
+                >Descargar documento</span
+              >
             </div>
           </li>
         </ol>
@@ -266,13 +285,7 @@
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
               />
             </svg>
-            <svg
-              v-else
-              class="w-4 h-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
+            <svg v-else class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -323,7 +336,7 @@
               id="filingNumber"
               v-model="filingData.filingNumber"
               type="text"
-              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             />
           </div>
           <div>
@@ -334,7 +347,7 @@
               id="filingDate"
               v-model="filingData.filingDate"
               type="date"
-              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             />
           </div>
           <div>
@@ -344,7 +357,7 @@
             <select
               id="filingMethod"
               v-model="filingData.filingMethod"
-              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
             >
               <option value="presencial">Presencial</option>
               <option value="virtual">Virtual</option>
