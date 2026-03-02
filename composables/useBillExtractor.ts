@@ -571,28 +571,174 @@ export function useBillExtractor() {
     // ═══════════════════════════════════════════════════════════════
 
     // Consumo kWh
-    // En Air-e: "Consumo\nMES\n...\n445,00" o "x\n1\n445,00"
-    const kwhPatterns = [
-      // Patrón específico Air-e: tabla de lecturas con "x 1 445,00"
-      /x\s*\n?\s*1\s*\n?\s*([\d.,]+)/i,
-      // Consumo MES seguido del valor
-      /Consumo\s*\n?\s*MES[^\d]*([\d.,]+)/i,
-      // Patrón genérico kWh
-      /Consumo[:\s]*([\d.,]+)\s*kWh/i,
-      /([\d.,]+)\s*kWh/i
-    ]
-    for (const pattern of kwhPatterns) {
-      const match = normalizedText.match(pattern)
-      if (match && match[1]) {
-        // Parsear el número correctamente (formato colombiano: 445,00 = 445)
-        let value = match[1].trim()
-        // Si tiene coma como decimal (ej: 445,00), convertir
-        if (value.includes(',')) {
-          value = value.replace('.', '').replace(',', '.')
-        }
-        data.kwhUsage = parseFloat(value)
+    //
+    // En Air-e la factura tiene una tabla de lecturas con este formato en el OCR:
+    //
+    //   Lectura ACTUAL  | Lectura Anterior | Factor Multiplicador | Consumo MES
+    //        1669       |       713        |          1           |  (calculado)
+    //
+    // En el texto OCR aparece como líneas separadas:
+    //   "veces menor al nacional\n1669\n713\n1"
+    //
+    // El valor correcto del "Consumo MES" es:
+    //   (lecturaActual - lecturaAnterior) × factor = 956
+    //
+    // El mismo valor aparece después en el gráfico de consumo:
+    //   "Consumo Últimos 6 meses (kWh)\n×\n956,00"
+    //   "Consumo\nactual\n...\n956"
+    //
+    // ESTRATEGIA (por orden de prioridad):
+    //   1. Calcular desde la tabla: lecturaActual - lecturaAnterior × factor
+    //   2. Buscar "Consumo\nactual\n...\n956" en el gráfico de comparación
+    //   3. Buscar el valor explícito en la sección "Consumo Últimos 6 meses (kWh)"
+    //   4. Fallback: "Consumo MES" seguido del valor
+
+    let kwhExtracted = false
+
+    // ── Estrategia 1: Tabla de lecturas ──
+    //
+    // Air-e imprime: Lectura ACTUAL | Lectura Anterior | Factor Multiplicador | Consumo MES
+    //
+    // Google Vision genera variantes según la resolución/versión de la factura.
+    // Formatos reales observados en BD (el operador × puede ir solo en su línea
+    // o pegado con espacio al número anterior):
+    //
+    //   1A  — "N\n-\nN\n×\nF\n=\nR"   × en línea sola, con - y =   (bill 44)
+    //   1A' — "N\n-\nN ×\nF\nR"       × pegado a N_ant, con -       (bill 45)
+    //   1B  — "N\nN\n×\nF\nR"         × en línea sola, sin -        (bill 40)
+    //   1B' — "N\nN ×\nF\nR"          × pegado a N_ant, sin -       (bill 46)
+    //   1C  — "N\nN\nF" sin operadores → calcula (actual-anterior)×F (bill 43)
+
+    // 1A: × en línea sola, con - y = explícitos
+    const withOpsMatch = normalizedText.match(
+      /(\d{3,})\s*\n\s*[-–]\s*\n\s*(\d{3,})\s*\n\s*[×xX*]\s*\n\s*([\d.,]+)\s*\n\s*=\s*\n\s*([\d.,]+)/i
+    )
+    if (withOpsMatch?.[4]) {
+      const consumo = parseFloat(withOpsMatch[4].replace(',', '.'))
+      if (consumo > 0) {
+        data.kwhUsage = Math.round(consumo * 100) / 100
         fieldsExtracted++
-        break
+        kwhExtracted = true
+      }
+    }
+
+    // 1A': × pegado al número anterior ("870 X"), con - explícito
+    if (!kwhExtracted) {
+      const withDashInlineX = normalizedText.match(
+        /(\d{3,})\s*\n\s*[-–]\s*\n\s*(\d{3,})\s+[×xX*]\s*\n\s*([\d.,]+)\s*\n\s*([\d.,]+)/i
+      )
+      if (withDashInlineX?.[4]) {
+        const consumo = parseFloat(withDashInlineX[4].replace(',', '.'))
+        if (consumo > 0) {
+          data.kwhUsage = Math.round(consumo * 100) / 100
+          fieldsExtracted++
+          kwhExtracted = true
+        }
+      }
+    }
+
+    // 1B: × en línea sola, sin -
+    if (!kwhExtracted) {
+      const multOnlyMatch = normalizedText.match(
+        /(\d{3,})\s*\n\s*(\d{3,})\s*\n\s*[×xX*]\s*\n\s*([\d.,]+)\s*\n\s*([\d.,]+)/i
+      )
+      if (multOnlyMatch?.[4]) {
+        const consumo = parseFloat(multOnlyMatch[4].replace(',', '.'))
+        if (consumo > 0) {
+          data.kwhUsage = Math.round(consumo * 100) / 100
+          fieldsExtracted++
+          kwhExtracted = true
+        }
+      }
+    }
+
+    // 1B': × pegado al número anterior ("3771 X"), sin -
+    if (!kwhExtracted) {
+      const inlineXOnly = normalizedText.match(
+        /(\d{3,})\s*\n\s*(\d{3,})\s+[×xX*]\s*\n\s*([\d.,]+)\s*\n\s*([\d.,]+)/i
+      )
+      if (inlineXOnly?.[4]) {
+        const consumo = parseFloat(inlineXOnly[4].replace(',', '.'))
+        if (consumo > 0) {
+          data.kwhUsage = Math.round(consumo * 100) / 100
+          fieldsExtracted++
+          kwhExtracted = true
+        }
+      }
+    }
+
+    // 1C: sin operadores — los 3 valores (actual, anterior, factor) en líneas consecutivas
+    //   precedidos por las cabeceras de la tabla; se calcula (actual - anterior) × factor
+    if (!kwhExtracted) {
+      const readingTableMatch = normalizedText.match(
+        /Lectura\s*\n?\s*ACTUAL[\s\S]{0,80}?Lectura\s*\n?\s*Anterior[\s\S]{0,80}?Factor\s*\n?\s*Multiplicador[\s\S]{0,80}?Consumo\s*\n?\s*MES[\s\S]{0,30}?(\d+)\s*\n\s*(\d+)\s*\n\s*([\d.,]+)/i
+      )
+      if (readingTableMatch?.[1] && readingTableMatch[2] && readingTableMatch[3]) {
+        const lecturaActual = parseFloat(readingTableMatch[1])
+        const lecturaAnterior = parseFloat(readingTableMatch[2])
+        const factor = parseFloat(readingTableMatch[3].replace(',', '.'))
+        const consumo = (lecturaActual - lecturaAnterior) * factor
+        if (consumo > 0) {
+          data.kwhUsage = Math.round(consumo * 100) / 100
+          fieldsExtracted++
+          kwhExtracted = true
+        }
+      }
+    }
+
+    // ── Estrategia 2: "Consumo actual" en el bloque de comparación del gráfico ──
+    // Aparece como: "Consumo\nactual\n<número>" o "Consumo actual\n<número>"
+    if (!kwhExtracted) {
+      const consumoActualMatch = normalizedText.match(/Consumo\s*\n?\s*actual\s*\n\s*([\d.,]+)/i)
+      if (consumoActualMatch?.[1]) {
+        let val = consumoActualMatch[1].trim()
+        if (val.includes(',')) val = val.replace('.', '').replace(',', '.')
+        const parsed = parseFloat(val)
+        if (parsed > 0) {
+          data.kwhUsage = parsed
+          fieldsExtracted++
+          kwhExtracted = true
+        }
+      }
+    }
+
+    // ── Estrategia 3: "Consumo Últimos 6 meses (kWh)\n×\n956,00" ──
+    // El último valor de este bloque es el consumo del mes actual
+    if (!kwhExtracted) {
+      const ultimos6Match = normalizedText.match(
+        /Consumo\s+[ÚU]ltimos?\s*6\s*meses\s*\(kWh\)[\s\S]{0,20}?[×x]?\s*\n\s*([\d.,]+)/i
+      )
+      if (ultimos6Match?.[1]) {
+        let val = ultimos6Match[1].trim()
+        if (val.includes(',')) val = val.replace('.', '').replace(',', '.')
+        const parsed = parseFloat(val)
+        if (parsed > 0) {
+          data.kwhUsage = parsed
+          fieldsExtracted++
+          kwhExtracted = true
+        }
+      }
+    }
+
+    // ── Estrategia 4: "Consumo MES" seguido del valor (fallback) ──
+    if (!kwhExtracted) {
+      const kwhFallbackPatterns = [
+        /Consumo\s*\n?\s*MES[^\d]*([\d.,]+)/i,
+        /Consumo[:\s]*([\d.,]+)\s*kWh/i,
+        /([\d.,]+)\s*kWh/i
+      ]
+      for (const pattern of kwhFallbackPatterns) {
+        const match = normalizedText.match(pattern)
+        if (match?.[1]) {
+          let value = match[1].trim()
+          if (value.includes(',')) value = value.replace('.', '').replace(',', '.')
+          const parsed = parseFloat(value)
+          if (parsed > 0) {
+            data.kwhUsage = parsed
+            fieldsExtracted++
+            break
+          }
+        }
       }
     }
 
@@ -724,20 +870,34 @@ export function useBillExtractor() {
     if (!amountStr) return 0
     // Remover símbolo de peso y espacios
     let cleaned = amountStr.replace(/[$\s]/g, '')
-    // Si tiene punto como separador de miles (formato colombiano: 723.620)
-    // y no tiene coma, el punto es separador de miles
-    if (cleaned.includes('.') && !cleaned.includes(',')) {
-      // Verificar si parece ser separador de miles (ej: 723.620)
-      const parts = cleaned.split('.')
+
+    if (cleaned.includes(',') && cleaned.includes('.')) {
+      // Formato europeo/colombiano con miles y decimales: "1.234,56" → 1234.56
+      cleaned = cleaned.replace(/\./g, '').replace(',', '.')
+    } else if (cleaned.includes(',')) {
+      // Solo coma: puede ser decimal colombiano "445,00" → 445
+      // o separador de miles "1,234" → verificar por posición
+      const parts = cleaned.split(',')
       if (parts.length === 2 && parts[1]?.length === 3) {
+        // Coma como separador de miles: "1,234" → 1234
+        cleaned = cleaned.replace(/,/g, '')
+      } else {
+        // Coma como decimal: "445,00" → 445.00
+        cleaned = cleaned.replace(',', '.')
+      }
+    } else if (cleaned.includes('.')) {
+      // Solo puntos: detectar si son separadores de miles
+      const parts = cleaned.split('.')
+      // Es separador de miles si TODAS las partes después de la primera tienen 3 dígitos
+      // Cubre: "723.620" (2 partes), "1.091.610" (3 partes), "1.234.567.890" (4 partes)
+      const allPartsAre3Digits = parts.slice(1).every(p => p.length === 3)
+      if (allPartsAre3Digits && parts.length >= 2) {
+        // Punto como separador de miles → eliminar todos los puntos
         cleaned = cleaned.replace(/\./g, '')
       }
+      // Si no cumple la condición, es punto decimal → parseFloat lo maneja solo
     }
-    // Si tiene coma, puede ser decimal o separador de miles
-    if (cleaned.includes(',')) {
-      // Formato europeo/colombiano: 1.234,56
-      cleaned = cleaned.replace(/\./g, '').replace(',', '.')
-    }
+
     return parseFloat(cleaned) || 0
   }
 
