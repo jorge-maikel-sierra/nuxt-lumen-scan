@@ -85,8 +85,9 @@
       <div>
         <p class="font-semibold text-amber-800">Has alcanzado el límite de tu plan gratuito</p>
         <p class="text-sm text-amber-700 mt-0.5">
-          Con el plan FREE solo puedes generar {{ subscriptionStore.limit }} documento por mes.
-          Actualiza a Premium para tener acceso ilimitado.
+          Con el plan FREE la suscripción es mensual y se renovará automáticamente cada mes. En el
+          plan FREE puedes generar como máximo 5 PDFs por mes. Actualiza a Premium para tener acceso
+          ilimitado.
         </p>
       </div>
     </div>
@@ -199,7 +200,7 @@
         <div class="mb-6">
           <h2 class="text-xl font-bold">Premium</h2>
           <div class="mt-3 flex items-end gap-1">
-            <span class="text-4xl font-extrabold">$29.900</span>
+            <span class="text-4xl font-extrabold">$9.990</span>
             <span class="text-blue-200 mb-1">/mes COP</span>
           </div>
         </div>

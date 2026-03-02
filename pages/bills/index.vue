@@ -77,12 +77,7 @@
             <div
               class="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-sm flex-shrink-0 mt-1"
             >
-              <svg
-                class="h-5 w-5 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
+              <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -95,9 +90,7 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <p class="text-sm font-semibold text-gray-900">
                   {{
-                    bill.invoiceNumber
-                      ? `Factura #${bill.invoiceNumber}`
-                      : `Factura #${bill.id}`
+                    bill.invoiceNumber ? `Factura #${bill.invoiceNumber}` : `Factura #${bill.id}`
                   }}
                 </p>
                 <span

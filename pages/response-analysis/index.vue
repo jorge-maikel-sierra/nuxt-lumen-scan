@@ -359,7 +359,7 @@ const formatFileSize = (bytes: number): string => {
 const extractTextFromFile = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
-    reader.onload = (e) => {
+    reader.onload = e => {
       const text = e.target?.result as string
       resolve(text || '')
     }
@@ -402,8 +402,7 @@ const runAnalysis = async () => {
           'No se pudo extraer texto del archivo. Intenta pegando el texto manualmente y usando "Análisis rápido".'
       }
     } catch {
-      analysisError.value =
-        'No se pudo analizar el archivo. Intenta pegando el texto manualmente.'
+      analysisError.value = 'No se pudo analizar el archivo. Intenta pegando el texto manualmente.'
     }
   } finally {
     analyzing.value = false

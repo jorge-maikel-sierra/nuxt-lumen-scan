@@ -84,9 +84,7 @@
             minlength="5"
             maxlength="20"
           />
-          <p class="text-xs text-gray-400 mt-1">
-            Requerido para generar documentos legales (PDF)
-          </p>
+          <p class="text-xs text-gray-400 mt-1">Requerido para generar documentos legales (PDF)</p>
         </div>
 
         <!-- Teléfono -->

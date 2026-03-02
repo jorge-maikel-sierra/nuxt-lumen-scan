@@ -138,10 +138,10 @@ export function useBillExtractor() {
     // Normalizar texto OCR antes de procesar
     const normalizedText = normalizeOCRText(fullText)
 
-  const data: ExtractedBillData = { confidence: 0 }
-  let fieldsExtracted = 0
-  // Actualizado: incluimos campos técnicos y documento del suscriptor
-  const totalFields = 28 // Número total de campos que intentamos extraer (extendido)
+    const data: ExtractedBillData = { confidence: 0 }
+    let fieldsExtracted = 0
+    // Actualizado: incluimos campos técnicos y documento del suscriptor
+    const totalFields = 28 // Número total de campos que intentamos extraer (extendido)
 
     // ═══════════════════════════════════════════════════════════════
     // EMPRESA DE SERVICIOS
@@ -510,11 +510,12 @@ export function useBillExtractor() {
         for (const candidate of lightingCandidates) {
           const idx = candidate.index ?? 0
           const textBefore = normalizedText.substring(Math.max(0, idx - 80), idx)
-          const lastNonEmptyLine = textBefore
-            .split('\n')
-            .map(l => l.trim())
-            .filter(l => l.length > 0)
-            .pop() ?? ''
+          const lastNonEmptyLine =
+            textBefore
+              .split('\n')
+              .map(l => l.trim())
+              .filter(l => l.length > 0)
+              .pop() ?? ''
           if (!/Total Mes|TOTAL|A PAGAR/i.test(lastNonEmptyLine)) {
             data.publicLighting = parseAmount(candidate[1])
             fieldsExtracted++
@@ -621,7 +622,9 @@ export function useBillExtractor() {
     }
 
     // Promedio últimos 6 meses (en kWh)
-    const avg6mMatch = normalizedText.match(/Promedio\s+\u00faltimos?\s*6\s*meses[:\s]*\n?\s*([\d.,]+)\s*kWh?/i)
+    const avg6mMatch = normalizedText.match(
+      /Promedio\s+\u00faltimos?\s*6\s*meses[:\s]*\n?\s*([\d.,]+)\s*kWh?/i
+    )
     if (avg6mMatch && avg6mMatch[1]) {
       data.averageConsumption = parseFloat(avg6mMatch[1].replace(/\./g, '').replace(/,/g, '.'))
       fieldsExtracted++

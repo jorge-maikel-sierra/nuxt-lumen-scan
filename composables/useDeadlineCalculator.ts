@@ -150,12 +150,12 @@ export const useDeadlineCalculator = () => {
   const isBillStillAppealable = (billDate: Date | string): boolean => {
     const billDateObj = typeof billDate === 'string' ? new Date(billDate) : billDate
     const now = new Date()
-    
+
     // Calcular la diferencia en meses
-    const monthsDifference = 
-      (now.getFullYear() - billDateObj.getFullYear()) * 12 + 
+    const monthsDifference =
+      (now.getFullYear() - billDateObj.getFullYear()) * 12 +
       (now.getMonth() - billDateObj.getMonth())
-    
+
     // La factura es impugnable si tiene menos de 5 meses de antigüedad
     return monthsDifference < 5
   }

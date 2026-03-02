@@ -138,7 +138,7 @@
         </div>
 
         <!-- Operador de Red -->
-  <div class="sm:col-span-2 lg:col-span-1">
+        <div class="sm:col-span-2 lg:col-span-1">
           <label for="serviceProvider" class="block text-sm font-medium text-gray-700">
             Operador de Red
           </label>
@@ -173,7 +173,7 @@
         </div>
 
         <!-- Titular de Pago -->
-  <div class="sm:col-span-2 lg:col-span-1">
+        <div class="sm:col-span-2 lg:col-span-1">
           <label for="accountHolder" class="block text-sm font-medium text-gray-700">
             Nombre del titular
           </label>
@@ -241,11 +241,10 @@
             type="text"
             class="mt-2 block w-full rounded-xl border border-gray-300 bg-white/95 px-4 py-3 text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 sm:text-sm"
           />
-          
         </div>
 
         <!-- Dirección de Suministro -->
-  <div class="sm:col-span-2 lg:col-span-1">
+        <div class="sm:col-span-2 lg:col-span-1">
           <label for="serviceAddress" class="block text-sm font-medium text-gray-700">
             Dirección de Suministro
           </label>
@@ -271,7 +270,9 @@
         <div class="sm:col-span-2 lg:col-span-3">
           <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label for="issueDate" class="block text-sm font-medium text-gray-700">Fecha de Emisión</label>
+              <label for="issueDate" class="block text-sm font-medium text-gray-700"
+                >Fecha de Emisión</label
+              >
               <input
                 id="issueDate"
                 v-model="formData.issueDate"
@@ -281,7 +282,9 @@
             </div>
 
             <div>
-              <label for="dueDate" class="block text-sm font-medium text-gray-700">Fecha Oportuna de Pago</label>
+              <label for="dueDate" class="block text-sm font-medium text-gray-700"
+                >Fecha Oportuna de Pago</label
+              >
               <input
                 id="dueDate"
                 v-model="formData.dueDate"
@@ -291,7 +294,9 @@
             </div>
 
             <div>
-              <label for="suspensionDate" class="block text-sm font-medium text-gray-700">Suspensión a partir de</label>
+              <label for="suspensionDate" class="block text-sm font-medium text-gray-700"
+                >Suspensión a partir de</label
+              >
               <input
                 id="suspensionDate"
                 v-model="formData.suspensionDate"
@@ -301,7 +306,9 @@
             </div>
 
             <div>
-              <label for="billingPeriod" class="block text-sm font-medium text-gray-700">Periodo de Consumo</label>
+              <label for="billingPeriod" class="block text-sm font-medium text-gray-700"
+                >Periodo de Consumo</label
+              >
               <input
                 id="billingPeriod"
                 v-model="formData.billingPeriod"
@@ -327,7 +334,9 @@
           <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <!-- Primera fila (4 elementos) -->
             <div>
-              <label for="kwhUsage" class="block text-sm font-medium text-gray-700">Consumo del Mes (kWh)</label>
+              <label for="kwhUsage" class="block text-sm font-medium text-gray-700"
+                >Consumo del Mes (kWh)</label
+              >
               <input
                 id="kwhUsage"
                 v-model="formattedKwhUsage"
@@ -339,7 +348,9 @@
             </div>
 
             <div>
-              <label for="energyCharge" class="block text-sm font-medium text-gray-700">Energía Mes ($)</label>
+              <label for="energyCharge" class="block text-sm font-medium text-gray-700"
+                >Energía Mes ($)</label
+              >
               <input
                 id="energyCharge"
                 v-model="formattedEnergyCharge"
@@ -351,7 +362,9 @@
             </div>
 
             <div>
-              <label for="cleaningService" class="block text-sm font-medium text-gray-700">Otros Servicios (Aseo) ($)</label>
+              <label for="cleaningService" class="block text-sm font-medium text-gray-700"
+                >Otros Servicios (Aseo) ($)</label
+              >
               <input
                 id="cleaningService"
                 v-model="formattedCleaningService"
@@ -363,7 +376,9 @@
             </div>
 
             <div>
-              <label for="publicLighting" class="block text-sm font-medium text-gray-700">Alumbrado Público ($)</label>
+              <label for="publicLighting" class="block text-sm font-medium text-gray-700"
+                >Alumbrado Público ($)</label
+              >
               <input
                 id="publicLighting"
                 v-model="formattedPublicLighting"
@@ -376,7 +391,9 @@
 
             <!-- Segunda fila (3 elementos) -->
             <div class="lg:col-span-1">
-              <label for="securityFee" class="block text-sm font-medium text-gray-700">Tasa de Seguridad ($)</label>
+              <label for="securityFee" class="block text-sm font-medium text-gray-700"
+                >Tasa de Seguridad ($)</label
+              >
               <input
                 id="securityFee"
                 v-model="formattedSecurityFee"
@@ -388,7 +405,9 @@
             </div>
 
             <div class="lg:col-span-1">
-              <label for="totalAmount" class="block text-sm font-medium text-gray-700">TOTAL A PAGAR ($) <span class="text-red-500">*</span></label>
+              <label for="totalAmount" class="block text-sm font-medium text-gray-700"
+                >TOTAL A PAGAR ($) <span class="text-red-500">*</span></label
+              >
               <input
                 id="totalAmount"
                 v-model="formattedTotalAmount"
@@ -401,7 +420,9 @@
             </div>
 
             <div class="lg:col-span-1">
-              <label for="monthlyTotal" class="block text-sm font-medium text-gray-700">Total Mes ($)</label>
+              <label for="monthlyTotal" class="block text-sm font-medium text-gray-700"
+                >Total Mes ($)</label
+              >
               <input
                 id="monthlyTotal"
                 v-model="formattedMonthlyTotal"

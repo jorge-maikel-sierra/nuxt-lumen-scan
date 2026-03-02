@@ -44,7 +44,11 @@
           <div class="flex">
             <div class="flex-shrink-0">
               <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7.707 10.707a1 1 0 01-1.414-1.414L9 6.586l4.707 4.707a1 1 0 01-1.414 1.414L9 9.414 7.707 10.707z" clip-rule="evenodd" />
+                <path
+                  fill-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM7.707 10.707a1 1 0 01-1.414-1.414L9 6.586l4.707 4.707a1 1 0 01-1.414 1.414L9 9.414 7.707 10.707z"
+                  clip-rule="evenodd"
+                />
               </svg>
             </div>
             <div class="ml-3">
@@ -87,7 +91,9 @@
         </div>
 
         <div class="text-sm text-center">
-          <NuxtLink to="/login" class="font-medium text-blue-600 hover:text-blue-500">Volver al inicio de sesión</NuxtLink>
+          <NuxtLink to="/login" class="font-medium text-blue-600 hover:text-blue-500"
+            >Volver al inicio de sesión</NuxtLink
+          >
         </div>
       </form>
     </div>
@@ -126,7 +132,8 @@ const onSubmit = async () => {
   try {
     // Intentamos llamar al endpoint de recuperación
     await $api.post('/auth/forgot-password', { email: email.value })
-    successMessage.value = 'Si existe una cuenta con ese correo, recibirás un enlace para restablecer la contraseña.'
+    successMessage.value =
+      'Si existe una cuenta con ese correo, recibirás un enlace para restablecer la contraseña.'
   } catch (err: unknown) {
     // Mostrar mensaje genérico para no revelar si el email existe
     let message = 'No se pudo enviar el enlace. Por favor, intenta de nuevo.'

@@ -18,9 +18,7 @@
             <div class="flex items-center justify-between">
               <div>
                 <h2 class="text-lg font-semibold text-gray-900">Enviar por correo electrónico</h2>
-                <p class="text-xs text-gray-500 mt-0.5">
-                  📄 {{ documentTypeLabel }}
-                </p>
+                <p class="text-xs text-gray-500 mt-0.5">📄 {{ documentTypeLabel }}</p>
               </div>
               <button
                 class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
@@ -129,9 +127,7 @@
                 <p v-if="fieldErrors.subject" class="text-xs text-red-600">
                   {{ fieldErrors.subject }}
                 </p>
-                <span class="text-xs text-gray-400 ml-auto">
-                  {{ form.subject.length }}/200
-                </span>
+                <span class="text-xs text-gray-400 ml-auto"> {{ form.subject.length }}/200 </span>
               </div>
             </div>
 
@@ -156,9 +152,7 @@
                 <p v-if="fieldErrors.message" class="text-xs text-red-600">
                   {{ fieldErrors.message }}
                 </p>
-                <span class="text-xs text-gray-400 ml-auto">
-                  {{ form.message.length }}/5000
-                </span>
+                <span class="text-xs text-gray-400 ml-auto"> {{ form.message.length }}/5000 </span>
               </div>
             </div>
 
@@ -176,7 +170,12 @@
               class="p-3 bg-green-50 border border-green-200 rounded-lg"
             >
               <div class="flex items-center gap-2">
-                <svg class="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg
+                  class="w-5 h-5 text-green-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
@@ -228,13 +227,7 @@
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                 />
               </svg>
-              <svg
-                v-else
-                class="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
+              <svg v-else class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -332,7 +325,7 @@ const documentTypeLabel = computed(() => {
 // --- Pre-rellenar formulario cuando se abre el modal ---
 watch(
   () => props.isOpen,
-  (open) => {
+  open => {
     if (open && props.claim) {
       actions.clearErrors()
       prefillForm(props.claim)

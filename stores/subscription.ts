@@ -30,7 +30,7 @@ export const useSubscriptionStore = defineStore('subscription', {
     status: 'active',
     currentPeriodEnd: null,
     loaded: false,
-    loading: false,
+    loading: false
   }),
 
   getters: {
@@ -49,7 +49,7 @@ export const useSubscriptionStore = defineStore('subscription', {
     /** Ha alcanzado el límite mensual de PDFs */
     isAtPdfLimit: (state): boolean => {
       return state.isPremium && state.monthlyPdfCount >= state.pdfLimit
-    },
+    }
   },
 
   actions: {
@@ -139,6 +139,6 @@ export const useSubscriptionStore = defineStore('subscription', {
       this.currentPeriodEnd = null
       this.loaded = false
       this.loading = false
-    },
-  },
+    }
+  }
 })

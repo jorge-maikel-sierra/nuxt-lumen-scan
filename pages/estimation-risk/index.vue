@@ -8,72 +8,82 @@
       </p>
     </div>
 
-    <!-- Formulario de preguntas -->
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-      <h2 class="text-lg font-semibold text-gray-900 mb-4">
-        Evaluación según Art. 146, Ley 142/94
-      </h2>
-      <p class="text-sm text-gray-500 mb-6">
-        Responda cada pregunta con la mayor honestidad posible. La precisión del análisis depende de
-        sus respuestas.
-      </p>
+    <!-- Wizard stepper -->
+    <div class="wizard max-w-3xl mx-auto">
+      <div class="wizard-header mb-6">
+        <div class="progress h-2 bg-gray-200 rounded-full overflow-hidden">
+          <div
+            class="progress-bar h-2 rounded-full transition-all duration-300"
+            :style="{ width: `${Math.round((currentIndex / questions.length) * 100)}%` }"
+            :class="getProgressColor(assessment.riskLevel)"
+          ></div>
+        </div>
+        <div class="mt-2 text-sm text-gray-600 flex justify-between">
+          <div>Pregunta {{ currentIndex + 1 }} de {{ questions.length }}</div>
+          <div>{{ Math.round((currentIndex / questions.length) * 100) }}%</div>
+        </div>
+      </div>
 
-      <div class="space-y-6">
-        <div
-          v-for="(question, index) in questions"
-          :key="question.id"
-          class="border-b border-gray-100 pb-4 last:border-0"
+      <transition name="step">
+        <EstimationRiskCard
+          v-if="currentQuestion"
+          :key="currentQuestion.id"
+          :question="currentQuestion"
+          :index="currentIndex"
+          :total="questions.length"
+          :answer="answers[currentQuestion.id] ?? null"
+          @answered="onAnswered(currentQuestion.id, $event)"
+          @cleared="onCleared(currentQuestion.id)"
+        />
+      </transition>
+
+      <div class="mt-6 flex items-center justify-between">
+        <button
+          class="px-4 py-2 text-sm rounded-md bg-gray-100"
+          :disabled="currentIndex === 0"
+          @click="prev"
         >
-          <div class="flex items-start gap-3">
-            <span
-              class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-bold mt-0.5"
-            >
-              {{ index + 1 }}
-            </span>
-            <div class="flex-1">
-              <p class="font-medium text-gray-900">{{ question.question }}</p>
-              <p class="text-xs text-gray-500 mt-1">{{ question.helpText }}</p>
-              <p class="text-xs text-blue-600 mt-1">📜 {{ question.legalBasis }}</p>
+          ← Anterior
+        </button>
 
-              <div class="flex items-center gap-4 mt-3">
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    :name="`question_${question.id}`"
-                    :value="true"
-                    :checked="answers[question.id] === true"
-                    class="text-blue-600"
-                    @change="answers[question.id] = true"
-                  />
-                  <span class="text-sm text-gray-700">Sí</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    :name="`question_${question.id}`"
-                    :value="false"
-                    :checked="answers[question.id] === false"
-                    class="text-blue-600"
-                    @change="answers[question.id] = false"
-                  />
-                  <span class="text-sm text-gray-700">No</span>
-                </label>
-                <button
-                  v-if="answers[question.id] !== null"
-                  class="text-xs text-gray-400 hover:text-gray-600"
-                  @click="answers[question.id] = null"
-                >
-                  Limpiar
-                </button>
-              </div>
-            </div>
-          </div>
+        <div class="flex items-center gap-3">
+          <button
+            v-if="currentQuestion && answers[currentQuestion.id] === null"
+            class="px-4 py-2 text-sm rounded-md bg-gray-50"
+            @click="skip"
+          >
+            Omitir
+          </button>
+          <button
+            v-if="currentIndex < questions.length - 1"
+            class="px-4 py-2 text-sm rounded-md bg-blue-600 text-white"
+            @click="next"
+          >
+            Siguiente →
+          </button>
+          <button
+            v-else
+            class="px-4 py-2 text-sm rounded-md bg-green-600 text-white"
+            @click="finish"
+          >
+            Ver resultado
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- Resultado del análisis -->
-    <div v-if="answeredCount > 0" class="space-y-4">
+    <!-- Resultado del análisis (vista final) -->
+    <div v-if="showResult" class="mt-6">
+      <EstimationRiskResult
+        :score="assessment.riskScore"
+        :label="assessment.riskLabel"
+        :summary="assessment.riskLabel"
+        :answers="answers"
+        :can-claim="assessment.userHasDefense"
+      />
+    </div>
+
+    <div v-else-if="answeredCount > 0" class="space-y-4">
       <!-- Score general -->
       <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Resultado del análisis</h2>
@@ -227,7 +237,9 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, computed } from 'vue'
+import { reactive, computed, ref } from 'vue'
+import EstimationRiskCard from '~/components/EstimationRiskCard.vue'
+import EstimationRiskResult from '~/components/EstimationRiskResult.vue'
 
 definePageMeta({
   middleware: 'auth'
@@ -243,6 +255,45 @@ const answers = reactive<Record<string, boolean | null>>(
 const answeredCount = computed(() => Object.values(answers).filter(a => a !== null).length)
 
 const assessment = computed(() => evaluateRisk(answers))
+
+// Wizard state
+const currentIndex = ref(0)
+const showResult = ref(false)
+
+const onAnswered = (id: string, value: boolean) => {
+  answers[id] = value
+  // avanzar automáticamente al siguiente paso si lo hay
+  if (currentIndex.value < questions.length - 1) {
+    currentIndex.value++
+  } else {
+    // mostrar resultado al completar la última pregunta
+    showResult.value = true
+  }
+}
+
+const onCleared = (id: string) => {
+  answers[id] = null
+}
+
+const prev = () => {
+  if (currentIndex.value > 0) currentIndex.value--
+}
+
+const next = () => {
+  if (currentIndex.value < questions.length - 1) currentIndex.value++
+}
+
+const skip = () => {
+  const q = questions[currentIndex.value]
+  if (q) answers[q.id] = null
+  next()
+}
+
+const finish = () => {
+  showResult.value = true
+}
+
+const currentQuestion = computed(() => questions[currentIndex.value] ?? null)
 
 const getRiskColor = (level: string): string => {
   const colors: Record<string, string> = {
@@ -274,3 +325,36 @@ const getProgressColor = (level: string): string => {
   return colors[level] || 'bg-gray-500'
 }
 </script>
+
+<style scoped>
+/* step animations */
+.step-enter-active,
+.step-leave-active {
+  transition: all 320ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.step-enter-from {
+  opacity: 0;
+  transform: translateX(12px) scale(0.995);
+}
+.step-enter-to {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+.step-leave-from {
+  opacity: 1;
+  transform: translateX(0);
+}
+.step-leave-to {
+  opacity: 0;
+  transform: translateX(-12px);
+}
+
+.progress-bar {
+  min-width: 8px;
+}
+
+/* small responsive tweaks */
+.wizard {
+  padding: 0 1rem;
+}
+</style>

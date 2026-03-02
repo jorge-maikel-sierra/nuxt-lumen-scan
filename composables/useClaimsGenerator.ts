@@ -64,7 +64,11 @@ export const useClaimsGenerator = () => {
     // Helper local para formatear montos en COP
     const formatAmount = (val?: number | null) => {
       if (val == null) return ''
-      return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(val)
+      return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        maximumFractionDigits: 0
+      }).format(val)
     }
     const content = `
 <div class="document-legal">

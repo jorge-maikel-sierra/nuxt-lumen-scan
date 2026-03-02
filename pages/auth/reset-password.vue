@@ -10,7 +10,9 @@
     <form class="mt-8 space-y-6" @submit.prevent="onSubmit">
       <div class="rounded-md shadow-sm space-y-4">
         <div>
-          <label for="password" class="block text-sm font-medium text-gray-700">Nueva contraseña</label>
+          <label for="password" class="block text-sm font-medium text-gray-700"
+            >Nueva contraseña</label
+          >
           <input
             id="password"
             v-model="password"
@@ -22,7 +24,9 @@
         </div>
 
         <div>
-          <label for="passwordConfirmation" class="block text-sm font-medium text-gray-700">Confirmar contraseña</label>
+          <label for="passwordConfirmation" class="block text-sm font-medium text-gray-700"
+            >Confirmar contraseña</label
+          >
           <input
             id="passwordConfirmation"
             v-model="passwordConfirmation"
@@ -55,7 +59,11 @@
         <div class="flex">
           <div class="flex-shrink-0">
             <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7.707 10.707a1 1 0 01-1.414-1.414L9 6.586l4.707 4.707a1 1 0 01-1.414 1.414L9 9.414 7.707 10.707z" clip-rule="evenodd" />
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zM7.707 10.707a1 1 0 01-1.414-1.414L9 6.586l4.707 4.707a1 1 0 01-1.414 1.414L9 9.414 7.707 10.707z"
+                clip-rule="evenodd"
+              />
             </svg>
           </div>
           <div class="ml-3">
@@ -98,7 +106,9 @@
       </div>
 
       <div class="text-sm text-center">
-        <NuxtLink to="/login" class="font-medium text-blue-600 hover:text-blue-500">Volver al inicio de sesión</NuxtLink>
+        <NuxtLink to="/login" class="font-medium text-blue-600 hover:text-blue-500"
+          >Volver al inicio de sesión</NuxtLink
+        >
       </div>
     </form>
   </div>

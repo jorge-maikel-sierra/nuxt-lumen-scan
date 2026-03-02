@@ -1,9 +1,5 @@
 import { ref } from 'vue'
-import type {
-  SendClaimEmailPayload,
-  SendClaimEmailResponse,
-  Claim
-} from '~/types/claim'
+import type { SendClaimEmailPayload, SendClaimEmailResponse, Claim } from '~/types/claim'
 import { CLAIM_DOCUMENT_TYPE_LABELS, PROFILE_FIELD_LABELS } from '~/types/claim'
 
 /**
@@ -56,7 +52,10 @@ export const useClaimActions = () => {
   const getPdfFileName = (claim?: Claim | null): string => {
     if (!claim) return 'reclamo.pdf'
     const typeLabel = CLAIM_DOCUMENT_TYPE_LABELS[claim.claimType] || 'Reclamo'
-    const cleanLabel = typeLabel.replace(/\s+/g, '_').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    const cleanLabel = typeLabel
+      .replace(/\s+/g, '_')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
     const id = claim.id
     return `${cleanLabel}_${id}.pdf`
   }
@@ -207,10 +206,7 @@ export const useClaimActions = () => {
     try {
       // @ts-ignore — auto-import de Nuxt
       const { $api } = useNuxtApp()
-      const response = await $api.post(
-        `/api/v1/claims/${claimId}/send-email`,
-        payload
-      )
+      const response = await $api.post(`/api/v1/claims/${claimId}/send-email`, payload)
 
       const data = (response.data?.data || response.data) as SendClaimEmailResponse
       emailSuccess.value = `Correo enviado exitosamente a ${data.sentTo || payload.to}`
@@ -262,7 +258,8 @@ export const useClaimActions = () => {
 
         default:
           emailError.value =
-            errorData?.message || 'Error al enviar el correo. Verifica la conexión e intenta nuevamente.'
+            errorData?.message ||
+            'Error al enviar el correo. Verifica la conexión e intenta nuevamente.'
       }
 
       return false
