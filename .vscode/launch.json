@@ -1,6 +1,15 @@
 {
   "version": "0.2.0",
   "configurations": [
+    
+    {
+      "type": "chrome",
+      "request": "launch",
+      "name": "Depurar Dashboard en Chrome",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "nuxt:dev"
+    },
     {
       "name": "Depurar Nuxt en Chrome",
       "type": "chrome",
@@ -41,9 +50,16 @@
       "type": "node",
       "request": "launch",
       "autoAttachChildProcesses": true,
-      "skipFiles": ["<node_internals>/**", "**/node_modules/**"],
+      "skipFiles": [
+        "<node_internals>/**",
+        "**/node_modules/**"
+      ],
       "program": "${workspaceFolder}/node_modules/vitest/vitest.mjs",
-      "args": ["run", "--reporter", "verbose"],
+      "args": [
+        "run",
+        "--reporter",
+        "verbose"
+      ],
       "smartStep": true,
       "console": "integratedTerminal"
     }
